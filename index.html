@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>TradeSniper AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a101c;color:#e8eef8;font:15px Inter,system-ui,Arial,sans-serif}header{height:72px;padding:0 max(18px,calc((100vw - 1100px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #202c3e;background:#0c1422;position:sticky;top:0;z-index:5}.brand{font-size:21px;font-weight:800;letter-spacing:-.7px}.brand span{color:#56d8b0}header small{color:#8090a8;font-size:9px;letter-spacing:1.3px}button{border:0;border-radius:10px;background:#31c89a;color:#062219;padding:11px 18px;font-weight:800;font-size:13px}button.secondary{background:#1b2a3d;color:#dbe8f8;border:1px solid #2c3d55}main{max-width:1100px;margin:auto;padding:24px 18px}.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0 26px}.eyebrow,label{color:#8193ad;font-size:10px;font-weight:800;letter-spacing:1.4px}.hero h1{font-size:clamp(30px,6vw,48px);line-height:1.04;margin:12px 0}.hero h1 em{color:#55d8b1;font-style:normal}.hero p,.muted{color:#8797ad;font-size:12px}.status{font-size:11px;padding:9px 12px;border-radius:30px;background:#1b2a3d;white-space:nowrap}.status.ok{color:#61dfb8}.status.bad{color:#ff8090}.status.wait{color:#f3c76e}.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}.panel{background:#101a2a;border:1px solid #223149;border-radius:16px;padding:18px;min-width:0}.wide{grid-column:span 2}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.panel h2{margin:6px 0 12px;font-size:21px}.price{font-size:24px;font-weight:800;color:#61dfb8}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.controls input{flex:1;min-width:130px}input,select{background:#0b1422;border:1px solid #2a3a53;color:#dce7f5;border-radius:8px;padding:9px;max-width:100%;font-size:12px}.chart{height:210px;background:#0b1422;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}.chart svg{width:100%;height:100%}.metric-value{font-size:28px;font-weight:850;margin:12px 0}.green{color:#39d6a5}.red{color:#ff7187}.divider{height:1px;background:#25334a;margin:15px 0}h3{margin:8px 0 5px}.setting{display:flex;align-items:center;justify-content:space-between;margin:14px 0}.warning{font-size:11px;line-height:1.5;color:#e6bd72;background:#2b2418;padding:10px;border-radius:9px}.signal{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #233148}.signal small{display:block;color:#8494aa;margin-top:4px}.signal-prices{display:flex;flex-wrap:wrap;gap:10px;color:#b6c5d9;font-size:11px;align-items:center}.disclaimer p{font-size:11px;color:#91a0b5;line-height:1.6}footer{text-align:center;color:#61738d;padding:25px;font-size:10px}@media(max-width:700px){.hero{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.wide{grid-column:span 1}.signal{flex-direction:column}.panel{padding:15px}header{padding:0 16px}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+
+
+const WS_BASE = 'wss://ws.derivws.com/websockets/v3?app_id=';
+const state = {
+  ws:null, connected:false, symbols:[], selected:'frxXAUUSD',
+  timeframe:300, candles5:[], candles15:[], subs:[],
+  risk:0.5, rr:2, signals:[], lastSignalKey:''
+};
+const $ = q => document.querySelector(q);
+const fmt = (n,d=5) => Number.isFinite(Number(n)) ? Number(n).toFixed(d) : '—';
+const status = (s,cls='') => { $('#status').textContent=s; $('#status').className='status '+cls; };
+function send(obj){ if(state.ws?.readyState===WebSocket.OPEN) state.ws.send(JSON.stringify(obj)); }
+
+function connect(){
+  const appId = ($('#appId').value || '').trim();
+  if(!/^\d+$/.test(appId)){ status('Enter your Deriv App ID first','bad'); return; }
+  if(state.ws && [WebSocket.OPEN,WebSocket.CONNECTING].includes(state.ws.readyState)) state.ws.close();
+  localStorage.setItem('tsai_app_id',appId);
+  status('Connecting to Deriv…','wait');
+  state.ws = new WebSocket(WS_BASE + encodeURIComponent(appId));
+  state.ws.onopen = () => {
+    state.connected=true;
+    status('Connected · public market data','ok');
+    send({active_symbols:'brief'});
+    send({ping:1});
+  };
+  const keepAlive=setInterval(()=>{ if(state.ws?.readyState===WebSocket.OPEN) send({ping:1}); },45000);
+  state.ws.onclose=()=>{clearInterval(keepAlive);state.connected=false;status('Disconnected · tap Connect','bad');};
+  state.ws.onmessage = ev => {
+    let m; try { m=JSON.parse(ev.data); } catch { return; }
+    if(m.error){ status('Deriv API: '+m.error.message,'bad'); return; }
+    if(m.msg_type==='active_symbols'){
+      state.symbols=(m.active_symbols||[]).filter(x=>x.symbol);
+      if(!state.symbols.some(x=>x.symbol===state.selected)) state.selected=state.symbols[0]?.symbol||'';
+      renderSymbols();
+      $('#selectedName').textContent=state.symbols.find(x=>x.symbol===state.selected)?.display_name||state.selected;
+      startMarket();
+    }
+    if(m.msg_type==='tick') $('#price').textContent=fmt(m.tick.quote,m.tick.pip_size??5);
+    if(m.msg_type==='candles'){
+      const tf=Number(m.echo_req?.granularity||300);
+      const arr=(m.candles||[]).map(c=>({epoch:+c.epoch,open:+c.open,high:+c.high,low:+c.low,close:+c.close}));
+      if(tf===300) state.candles5=arr;
+      if(tf===900) state.candles15=arr;
+      if(m.subscription?.id) state.subs.push(m.subscription.id);
+      syncChart(); analyse();
+    }
+    if(m.msg_type==='ohlc'){
+      const c=m.ohlc, tf=Number(m.echo_req?.granularity||300);
+      if(c){
+        const arr=tf===900?state.candles15:state.candles5;
+        const item={epoch:+c.open_time,open:+c.open,high:+c.high,low:+c.low,close:+c.close};
+        const i=arr.findIndex(x=>x.epoch===item.epoch);
+        if(i>=0) arr[i]=item; else arr.push(item);
+        if(arr.length>120) arr.shift();
+        syncChart(); analyse();
+      }
+    }
+  };
+  state.ws.onclose=()=>{state.connected=false;status('Disconnected · tap Connect','bad');};
+  state.ws.onerror=()=>status('Connection error · check internet / App ID','bad');
+}
+
+function renderSymbols(){
+  const q=($('#search').value||'').toLowerCase();
+  const list=state.symbols.filter(s=>((s.display_name||'')+' '+s.symbol).toLowerCase().includes(q)).slice(0,300);
+  $('#symbols').innerHTML=list.map(s=>`<option value="${s.symbol}" ${s.symbol===state.selected?'selected':''}>${s.display_name||s.symbol} (${s.symbol})</option>`).join('');
+  $('#marketCount').textContent=`${state.symbols.length} markets returned`;
+}
+function startMarket(){
+  if(!state.connected||!state.selected)return;
+  state.subs.forEach(id=>send({forget:id})); state.subs=[];
+  state.candles5=[]; state.candles15=[];
+  send({ticks:state.selected,subscribe:1});
+  send({ticks_history:state.selected,adjust_start_time:1,count:100,end:'latest',granularity:300,style:'candles',subscribe:1});
+  send({ticks_history:state.selected,adjust_start_time:1,count:100,end:'latest',granularity:900,style:'candles',subscribe:1});
+  status('Streaming '+state.selected+' · M5 + M15','ok');
+}
+function syncChart(){
+  state.candles=state.timeframe===300?state.candles5:state.candles15;
+  renderMarket();
+}
+function renderMarket(){
+  const c=state.candles.slice(-40); if(!c.length)return;
+  const hi=Math.max(...c.map(x=>x.high)),lo=Math.min(...c.map(x=>x.low));
+  const span=hi-lo||1,w=720,h=210,step=w/c.length;
+  const bars=c.map((x,i)=>{
+    const y=v=>h-((v-lo)/span)*h,up=x.close>=x.open,color=up?'#27c995':'#ff667d',cx=i*step+step/2;
+    return `<line x1="${cx}" y1="${y(x.high)}" x2="${cx}" y2="${y(x.low)}" stroke="${color}" stroke-width="2"/><rect x="${cx-step*.27}" y="${Math.min(y(x.open),y(x.close))}" width="${step*.54}" height="${Math.max(2,Math.abs(y(x.open)-y(x.close)))}" fill="${color}" rx="1"/>`;
+  }).join('');
+  $('#chart').innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Candlestick chart">${[.25,.5,.75].map(t=>`<line x1="0" y1="${h*t}" x2="${w}" y2="${h*t}" stroke="#253247" stroke-dasharray="4 5"/>`).join('')}${bars}</svg>`;
+  $('#ohlc').textContent=`${c.length} candles · High ${fmt(hi)} · Low ${fmt(lo)} · ${state.timeframe===300?'M5':'M15'}`;
+}
+function ema(values,period){const k=2/(period+1),out=[];values.forEach((v,i)=>out.push(i?v*k+out[i-1]*(1-k):v));return out;}
+function analyse(){
+  // Ignore the currently-forming candle; evaluate only completed bars.
+  const m5=state.candles5.slice(0,-1),m15=state.candles15.slice(0,-1);
+  if(m5.length<20||m15.length<25)return;
+  const closes15=m15.map(x=>x.close),fast=ema(closes15,9),slow=ema(closes15,21);
+  const trend=fast.at(-1)>slow.at(-1)?'BULLISH':fast.at(-1)<slow.at(-1)?'BEARISH':'NEUTRAL';
+  const last=m5.at(-1),prev=m5.at(-2),recent=m5.slice(-13,-1);
+  const swingHigh=Math.max(...recent.map(x=>x.high)),swingLow=Math.min(...recent.map(x=>x.low));
+  const buy=trend==='BULLISH'&&last.close>swingHigh&&prev.close<=swingHigh;
+  const sell=trend==='BEARISH'&&last.close<swingLow&&prev.close>=swingLow;
+  $('#trend').textContent=trend;
+  $('#trend').className='metric-value '+(trend==='BULLISH'?'green':trend==='BEARISH'?'red':'');
+  $('#setup').textContent=buy?'BUY setup':sell?'SELL setup':'Waiting for confirmation';
+  if(!buy&&!sell)return;
+  const side=buy?'BUY':'SELL',entry=last.close;
+  const sl=buy?Math.min(last.low,...recent.map(x=>x.low)):Math.max(last.high,...recent.map(x=>x.high));
+  const distance=Math.abs(entry-sl); if(!distance)return;
+  const tp=buy?entry+distance*state.rr:entry-distance*state.rr;
+  const key=`${state.selected}-${last.epoch}-${side}`;
+  if(key===state.lastSignalKey)return;
+  state.lastSignalKey=key;
+  const sig={time:new Date().toLocaleTimeString(),symbol:state.selected,side,entry,sl,tp,rr:state.rr,risk:state.risk};
+  state.signals.unshift(sig);state.signals=state.signals.slice(0,30);renderSignals();notify(sig);
+}
+function notify(s){
+  if('Notification'in window&&Notification.permission==='granted')
+    new Notification(`TradeSniper ${s.side} · ${s.symbol}`,{body:`Entry ${fmt(s.entry)} | SL ${fmt(s.sl)} | TP ${fmt(s.tp)} · Signal only`});
+}
+function renderSignals(){
+  $('#signals').innerHTML=state.signals.length?state.signals.map(s=>`<div class="signal"><div><b class="${s.side==='BUY'?'green':'red'}">${s.side}</b> <b>${s.symbol}</b><small>${s.time} · ${s.rr}:1 R:R</small></div><div class="signal-prices"><span>Entry ${fmt(s.entry)}</span><span>SL ${fmt(s.sl)}</span><span>TP ${fmt(s.tp)}</span></div></div>`).join(''):'<p class="muted">No confirmed signals yet. Keep the dashboard open.</p>';
+}
+function init(){
+  $('#app').innerHTML=`<header><div><div class="brand">◈ TradeSniper <span>AI</span></div><small>DERIV · SIGNALS ONLY · MOBILE DASHBOARD</small></div><button id="connect">Connect</button></header>
+  <main><section class="hero"><div><div class="eyebrow">LIVE MARKET SCANNER</div><h1>Trade with a plan.<br><em>Not an impulse.</em></h1><p>Deriv public market data · M5/M15 technical signals · No trade execution</p></div><div id="status" class="status wait">Not connected</div></section>
+  <section class="grid"><article class="panel wide"><div class="panel-head"><div><label>MARKET</label><h2 id="selectedName">Select market</h2></div><div class="price" id="price">—</div></div>
+  <div class="controls"><input id="appId" inputmode="numeric" placeholder="Your Deriv App ID" value="${localStorage.getItem('tsai_app_id')||''}"><input id="search" placeholder="Search all available markets"><select id="symbols"></select><select id="tf"><option value="300">M5 chart</option><option value="900">M15 chart</option></select><span id="marketCount" class="muted"></span></div>
+  <div id="chart" class="chart"><div class="muted">Enter App ID and connect to load live candles</div></div><div id="ohlc" class="muted"></div></article>
+  <article class="panel"><label>M15 MARKET BIAS</label><div id="trend" class="metric-value">—</div><div class="divider"></div><label>M5 ENTRY STATUS</label><h3 id="setup">Waiting for data</h3><p class="muted">M15 EMA 9/21 direction + M5 12-candle breakout confirmation. Forming candles are excluded from signal checks.</p></article>
+  <article class="panel"><label>RISK PLANNING</label><div class="setting"><span>Risk per idea</span><select id="risk"><option value=".25">0.25%</option><option value=".5" selected>0.50%</option><option value="1">1.00%</option></select></div><div class="setting"><span>Reward / risk</span><select id="rr"><option value="1.5">1.5 : 1</option><option value="2" selected>2 : 1</option><option value="3">3 : 1</option></select></div><p class="warning">Signals only. No orders are sent. Risk settings are planning inputs, not a guarantee of loss limits.</p></article>
+  <article class="panel wide"><div class="panel-head"><div><label>RECENT SETUPS</label><h2>Signal feed</h2></div><button class="secondary" id="notify">Enable notifications</button></div><div id="signals"><p class="muted">No signals yet.</p></div></article>
+  <article class="panel wide disclaimer"><b>Safety notice</b><p>Use demo first. This is an educational prototype, not financial advice. It does not know your account balance, contract size, spread, margin or slippage, so it does not calculate reliable lot sizes. Verify every level and risk in MT5 before placing any trade.</p></article></section></main><footer>TradeSniper AI · Browser session only · Keep this page open for live scanning</footer>`;
+  $('#connect').onclick=connect;
+  $('#search').oninput=renderSymbols;
+  $('#symbols').onchange=e=>{state.selected=e.target.value;$('#selectedName').textContent=state.symbols.find(s=>s.symbol===state.selected)?.display_name||state.selected;startMarket();};
+  $('#tf').onchange=e=>{state.timeframe=+e.target.value;syncChart();};
+  $('#risk').onchange=e=>state.risk=+e.target.value;
+  $('#rr').onchange=e=>state.rr=+e.target.value;
+  $('#notify').onclick=async()=>{if('Notification'in window){const perm=await Notification.requestPermission();$('#notify').textContent=perm==='granted'?'Notifications enabled':'Notifications not enabled';}else $('#notify').textContent='Not supported in this browser';};
+}
+init();
+
+</script>
+</body>
+</html>
