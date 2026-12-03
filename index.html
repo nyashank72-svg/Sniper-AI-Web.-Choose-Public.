@@ -131,7 +131,7 @@ async function scan(){
     const target=direction==="BUY"?entry+distance*rr:direction==="SELL"?entry-distance*rr:null;
     $("signal").textContent=direction==="WAIT"?"WAIT":direction+" SIGNAL";
     $("signal").className="signal "+(direction==="BUY"?"buy":direction==="SELL"?"sell":"wait");
-    $("reason").textContent=reason+" ATR(14): "+fmt(av);
+    $("reason").textContent=reason+" | ATR(14): "+fmt(av)+" | EMA trend: "+(e9>e21?"Bullish":e9<e21?"Bearish":"Neutral")+" | RSI: "+fmt(rv);
     $("entry").textContent=fmt(entry); $("stop").textContent=fmt(stop); $("target").textContent=fmt(target);
     $("riskCash").textContent=$("currency").value+" "+fmt(riskCash);
     $("emas").textContent=fmt(e9)+" / "+fmt(e21); $("rsi").textContent=fmt(rv);
