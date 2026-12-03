@@ -115,7 +115,10 @@ async function scan(){
     if(!data.values||data.values.length<30) throw new Error("Not enough candles returned to calculate the indicators.");
     const candles=data.values.slice().reverse().map(v=>({open:+v.open,high:+v.high,low:+v.low,close:+v.close}));
     const closes=candles.map(c=>c.close), last=closes[closes.length-1];
-    const e9=ema(closes.slice(-60),9), e21=ema(closes.slice(-60),21), rv=rsi(closes,14), av=atr(candles,14);
+    const e9=ema(closes.slice(-60),9);
+    const e21=ema(closes.slice(-60),21);
+    const rv=rsi(closes,14);
+    const av=atr(candles,14);
     let direction="WAIT", reason="No clear alignment between trend and momentum.";
     if(e9>e21 && rv>=50 && rv<=70) {direction="BUY";reason="EMA 9 is above EMA 21 and RSI confirms positive momentum.";}
     if(e9<e21 && rv<=50 && rv>=30) {direction="SELL";reason="EMA 9 is below EMA 21 and RSI confirms negative momentum.";}
