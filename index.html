@@ -1,304 +1,211 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f">
 <title>TradeSniper AI</title>
 <style>
-:root{color-scheme:dark;--bg:#07111f;--panel:#101d2e;--line:#26374c;--muted:#9eb0c5;--text:#eef5ff;--green:#2bd39a;--red:#ff6b75}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}
-main{max-width:850px;margin:auto;padding:20px 14px 45px}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
-.brand{font-size:23px;font-weight:800}
-.brand span{color:var(--green)}
-.tag{font-size:11px;color:var(--green);border:1px solid #23634f;border-radius:20px;padding:7px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}
-h2{font-size:16px;margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}
-input,select,button{width:100%;padding:12px;border-radius:9px;border:1px solid #344b65;background:#091525;color:white;font:inherit}
-button{background:#167b61;font-weight:bold;margin-top:14px}
-button:disabled{opacity:.5}
-.metric{background:#091525;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
-.metric span{font-size:12px;color:var(--muted)}
-.metric b{display:block;font-size:19px;margin-top:5px;overflow-wrap:anywhere}
-.signal{font-size:23px;font-weight:800;margin-bottom:8px}
-.buy{color:var(--green)}
-.sell{color:var(--red)}
-.wait{color:#ffd479}
-.small{font-size:12px;color:var(--muted);line-height:1.6}
-.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px}
-hr{border:0;border-top:1px solid var(--line);margin:15px 0}
-footer{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
-@media(max-width:420px){.panel{padding:12px}.brand{font-size:20px}}
+:root{color-scheme:dark;--bg:#07111f;--panel:#101d2e;--line:#26374c;--muted:#9eb0c5;--text:#eef5ff;--blue:#56a6ff;--green:#35d39a;--red:#ff7185;--amber:#f4c66a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif;padding:18px}
+.wrap{max-width:760px;margin:auto}.top{margin:8px 0 18px}.top h1{margin:0 0 6px;font-size:27px}.muted,.hint{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+input,select{width:100%;background:#081525;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;font-size:16px}
+button{width:100%;border:0;border-radius:10px;background:var(--blue);color:#061323;font-weight:700;font-size:16px;padding:14px;margin-top:14px}
+button:disabled{opacity:.6}
+.status{padding:12px;border-radius:9px;background:#081525;border:1px solid var(--line);margin-top:12px;line-height:1.4;overflow-wrap:anywhere}
+.signal{font-size:25px;font-weight:800;margin:4px 0}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--amber)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#081525;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.stat small{display:block;color:var(--muted);margin-bottom:6px}.stat strong{font-size:17px;overflow-wrap:anywhere}
+h2{font-size:17px;margin:0 0 12px}.hint{font-size:12px;line-height:1.5;margin-top:12px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<main>
+<div class="wrap">
+  <header class="top">
+    <h1>TradeSniper AI</h1>
+    <div class="muted">Market analysis • M5 / M15 • Signals only</div>
+  </header>
 
-<header>
- <div>
-  <div class="brand">TradeSniper <span>AI</span></div>
-  <div class="small">Independent market signals</div>
- </div>
- <div class="tag">SIGNALS ONLY</div>
-</header>
+  <section class="panel">
+    <h2>Market settings</h2>
+    <div class="grid">
+      <div><label for="symbol">Market symbol</label><input id="symbol" value="QQQ" autocomplete="off" placeholder="e.g. QQQ, EUR/USD, XAU/USD"></div>
+      <div><label for="interval">Timeframe</label><select id="interval"><option value="5min">M5</option><option value="15min">M15</option></select></div>
+      <div><label for="balance">Account balance (R)</label><input id="balance" type="number" min="1" step="1" value="300"></div>
+      <div><label for="risk">Risk per trade (%)</label><input id="risk" type="number" min="0.1" max="1" step="0.1" value="0.5"></div>
+    </div>
+    <button id="scanBtn" type="button">SCAN MARKET</button>
+    <div id="status" class="status" role="status">Ready. Enter a symbol and tap Scan Market.</div>
+  </section>
 
-<section class="panel">
-<h2>Market scanner</h2>
-<div class="grid">
- <div>
-  <label for="symbol">Market symbol</label>
-  <input id="symbol" value="QQQ">
- </div>
- <div>
-  <label for="interval">Timeframe</label>
-  <select id="interval">
-   <option value="5min">M5</option>
-   <option value="15min">M15</option>
-  </select>
- </div>
- <div>
-  <label for="balance">Account balance</label>
-  <input id="balance" type="number" value="300" min="0">
- </div>
- <div>
-  <label for="currency">Currency</label>
-  <select id="currency">
-   <option>ZAR</option>
-   <option>USD</option>
-   <option>EUR</option>
-   <option>GBP</option>
-  </select>
- </div>
- <div>
-  <label for="risk">Risk (%)</label>
-  <input id="risk" type="number" value="0.5" min="0.1" max="1" step="0.1">
- </div>
- <div>
-  <label for="rr">Reward / Risk</label>
-  <select id="rr">
-   <option value="2">1 : 2</option>
-   <option value="1.5">1 : 1.5</option>
-   <option value="3">1 : 3</option>
-  </select>
- </div>
+  <section class="panel">
+    <h2>Trade signal</h2>
+    <div id="signal" class="signal wait">WAIT</div>
+    <div id="reason" class="muted">No market scan yet.</div>
+  </section>
+
+  <section class="panel">
+    <h2>Trade levels</h2>
+    <div class="stats">
+      <div class="stat"><small>Entry reference</small><strong id="entry">—</strong></div>
+      <div class="stat"><small>Stop loss</small><strong id="stop">—</strong></div>
+      <div class="stat"><small>Take profit</small><strong id="target">—</strong></div>
+      <div class="stat"><small>Risk budget</small><strong id="riskCash">—</strong></div>
+    </div>
+    <div class="hint">Levels are estimates based on ATR, not guaranteed execution prices. Confirm contract size, spread, and point value with your broker before calculating lot size.</div>
+  </section>
+
+  <section class="panel">
+    <h2>Market indicators</h2>
+    <div class="stats">
+      <div class="stat"><small>Last price</small><strong id="price">—</strong></div>
+      <div class="stat"><small>EMA 9 / EMA 21</small><strong id="ema">—</strong></div>
+      <div class="stat"><small>RSI (14)</small><strong id="rsi">—</strong></div>
+      <div class="stat"><small>ATR (14)</small><strong id="atr">—</strong></div>
+    </div>
+  </section>
+
+  <p class="hint">Educational analysis only. TradeSniper AI does not place trades or connect to Deriv. Test signals on a demo account first. Never risk money you cannot afford to lose.</p>
 </div>
-<button id="scan" type="button">SCAN MARKET</button>
-<div class="status" id="status">Ready to scan.</div>
-<p class="small">Examples: QQQ, EUR/USD, XAU/USD. Supported symbols depend on your data provider plan.</p>
-</section>
-
-<section class="panel">
-<h2>Signal result</h2>
-<div class="signal wait" id="signal">WAITING FOR DATA</div>
-<div class="small" id="reason">No analysis yet.</div>
-<hr>
-<div class="grid">
- <div class="metric"><span>Reference entry</span><b id="entry">—</b></div>
- <div class="metric"><span>Stop-loss</span><b id="stop">—</b></div>
- <div class="metric"><span>Take-profit</span><b id="target">—</b></div>
- <div class="metric"><span>Risk budget</span><b id="riskCash">—</b></div>
- <div class="metric"><span>EMA 9 / EMA 21</span><b id="emas">—</b></div>
- <div class="metric"><span>RSI (14)</span><b id="rsi">—</b></div>
- <div class="metric"><span>ATR (14)</span><b id="atr">—</b></div>
-</div>
-<p class="small" id="sizing">Position size requires verified instrument contract specifications.</p>
-</section>
-
-<section class="panel">
-<h2>Risk management</h2>
-<ul class="small">
- <li>Signals are not guaranteed predictions.</li>
- <li>Never risk more than your preset limit.</li>
- <li>Never revenge trade or increase risk to recover losses.</li>
- <li>Check spread, slippage and economic news.</li>
- <li>Demo-test before considering live trades.</li>
-</ul>
-</section>
-
-<footer>TradeSniper AI · Twelve Data · Private Cloudflare Worker · No broker execution</footer>
-
-</main>
 
 <script>
 "use strict";
 
-const WORKER_URL="https://tradesniper-ai-api.nyashank72.workers.dev";
-const $=id=>document.getElementById(id);
+const WORKER_URL = "https://tradesniper-ai-api.nyashank72.workers.dev";
+const $ = id => document.getElementById(id);
 
-function fmt(n){
- return Number.isFinite(n)
- ? n.toLocaleString(undefined,{maximumFractionDigits:5})
- : "—";
+function showStatus(message, isError=false) {
+  const el = $("status");
+  el.textContent = message;
+  el.style.borderColor = isError ? "#ff7185" : "#26374c";
 }
-
-function ema(values,period){
- const k=2/(period+1);
- let result=values[0];
- for(let i=1;i<values.length;i++){
-  result=values[i]*k+result*(1-k);
- }
- return result;
+function fmt(value) {
+  if (!Number.isFinite(value)) return "—";
+  return value.toLocaleString(undefined,{maximumFractionDigits:5});
 }
-
-function rsi(values,period=14){
- let gains=0,losses=0;
- for(let i=values.length-period;i<values.length;i++){
-  const d=values[i]-values[i-1];
-  if(d>0)gains+=d;
-  else losses-=d;
- }
- const g=gains/period,l=losses/period;
- if(l===0)return g===0?50:100;
- return 100-100/(1+g/l);
+function mean(values) {
+  return values.reduce((sum,v)=>sum+v,0)/values.length;
 }
-
-function atr(candles,period=14){
- const tr=[];
- for(let i=1;i<candles.length;i++){
-  const c=candles[i],p=candles[i-1];
-  tr.push(Math.max(
-   c.high-c.low,
-   Math.abs(c.high-p.close),
-   Math.abs(c.low-p.close)
-  ));
- }
- const values=tr.slice(-period);
- return values.reduce((a,b)=>a+b,0)/values.length;
+function ema(values, period) {
+  if (values.length < period) return NaN;
+  const k = 2/(period+1);
+  let result = mean(values.slice(0,period));
+  for (let i=period;i<values.length;i++) result = values[i]*k + result*(1-k);
+  return result;
 }
-
-function reset(){
- ["entry","stop","target","riskCash","emas","rsi","atr"]
- .forEach(id=>$(id).textContent="—");
- $("signal").textContent="WAITING FOR DATA";
- $("signal").className="signal wait";
- $("reason").textContent="Waiting for analysis.";
+function rsi(values, period=14) {
+  if (values.length <= period) return NaN;
+  let gains=0, losses=0;
+  for(let i=1;i<=period;i++){
+    const change=values[i]-values[i-1];
+    if(change>0) gains+=change; else losses-=change;
+  }
+  let avgGain=gains/period, avgLoss=losses/period;
+  for(let i=period+1;i<values.length;i++){
+    const change=values[i]-values[i-1];
+    avgGain=(avgGain*(period-1)+Math.max(change,0))/period;
+    avgLoss=(avgLoss*(period-1)+Math.max(-change,0))/period;
+  }
+  if(avgLoss===0) return 100;
+  const rs=avgGain/avgLoss;
+  return 100-(100/(1+rs));
 }
-
-async function scan(){
- const button=$("scan");
- button.disabled=true;
- reset();
- $("status").textContent="Connecting to market data...";
-
- try{
+function atr(candles, period=14) {
+  if(candles.length <= period) return NaN;
+  const trs=[];
+  for(let i=1;i<candles.length;i++){
+    const c=candles[i], prev=candles[i-1];
+    trs.push(Math.max(c.high-c.low,Math.abs(c.high-prev.close),Math.abs(c.low-prev.close)));
+  }
+  return mean(trs.slice(-period));
+}
+function setSignal(type, explanation) {
+  const el=$("signal");
+  el.textContent=type;
+  el.className="signal "+type.toLowerCase();
+  $("reason").textContent=explanation;
+}
+function clearLevels() {
+  ["entry","stop","target","riskCash","price","ema","rsi","atr"].forEach(id=>$(id).textContent="—");
+}
+async function scanMarket() {
+  const button=$("scanBtn");
   const symbol=$("symbol").value.trim();
   const interval=$("interval").value;
   const balance=Number($("balance").value);
-  const risk=Number($("risk").value);
+  let risk=Number($("risk").value);
 
-  if(!symbol)throw Error("Enter a market symbol.");
-  if(!Number.isFinite(balance)||balance<=0)
-   throw Error("Enter a valid account balance.");
-  if(!Number.isFinite(risk)||risk<0.1||risk>1)
-   throw Error("Risk must be between 0.1% and 1%.");
+  if(!symbol){showStatus("Enter a market symbol first.",true);return;}
+  if(!Number.isFinite(balance)||balance<=0){showStatus("Enter a valid account balance.",true);return;}
+  if(!Number.isFinite(risk)||risk<=0){showStatus("Enter a valid risk percentage.",true);return;}
+  risk=Math.min(risk,1);
+  $("risk").value=String(risk);
+  button.disabled=true;
+  button.textContent="SCANNING…";
+  showStatus("Requesting live market candles for "+symbol+"…");
+  clearLevels();
+  setSignal("WAIT","Waiting for market data.");
 
-  const url=WORKER_URL+"/api/time_series?symbol="+
-   encodeURIComponent(symbol)+"&interval="+
-   encodeURIComponent(interval);
+  try {
+    const url=WORKER_URL+"/api/time_series?symbol="+encodeURIComponent(symbol)+"&interval="+encodeURIComponent(interval);
+    const response=await fetch(url,{method:"GET",cache:"no-store"});
+    const raw=await response.text();
+    let data;
+    try { data=JSON.parse(raw); } catch(e) { throw new Error("The data service returned an unreadable response. Check the Cloudflare Worker."); }
 
-  const response=await fetch(url);
-  const data=await response.json();
+    if(!response.ok) throw new Error(data.message||data.error||("Data service HTTP "+response.status));
+    if(data.status==="error"||data.code||data.message && !data.values) throw new Error(data.message||"The data provider returned an error.");
+    if(!Array.isArray(data.values)||data.values.length<30) throw new Error("No candle data received. Check the symbol format and Worker connection.");
 
-  if(!response.ok)
-   throw Error(data.error||data.message||"Market data request failed.");
+    const candles=data.values.slice().reverse().map(v=>({
+      open:Number(v.open),high:Number(v.high),low:Number(v.low),close:Number(v.close)
+    })).filter(c=>[c.open,c.high,c.low,c.close].every(Number.isFinite));
+    if(candles.length<30) throw new Error("Not enough valid candles to calculate indicators.");
 
-  if(!Array.isArray(data.values)||data.values.length<30)
-   throw Error("Insufficient market candles. Check your symbol and data plan.");
+    const closes=candles.map(c=>c.close);
+    const last=closes[closes.length-1];
+    const e9=ema(closes,9), e21=ema(closes,21), rv=rsi(closes,14), av=atr(candles,14);
+    if(![last,e9,e21,rv,av].every(Number.isFinite)||av<=0) throw new Error("Indicator calculation failed. Try again after more candles arrive.");
 
-  const candles=data.values.slice().reverse().map(v=>({
-   high:Number(v.high),
-   low:Number(v.low),
-   close:Number(v.close)
-  }));
+    $("price").textContent=fmt(last);
+    $("ema").textContent=fmt(e9)+" / "+fmt(e21);
+    $("rsi").textContent=fmt(rv);
+    $("atr").textContent=fmt(av);
+    $("riskCash").textContent="R"+fmt(balance*risk/100);
 
-  if(!candles.every(c=>
-   Number.isFinite(c.high)&&
-   Number.isFinite(c.low)&&
-   Number.isFinite(c.close)&&
-   c.high>=c.low&&c.close>0
-  ))throw Error("Invalid market candle data.");
+    let direction="WAIT", explanation="No clear alignment between trend and momentum.";
+    if(e9>e21 && rv>=52 && rv<=70){
+      direction="BUY"; explanation="Uptrend confirmed by EMA 9 above EMA 21 and positive RSI momentum.";
+    } else if(e9<e21 && rv<=48 && rv>=30){
+      direction="SELL"; explanation="Downtrend confirmed by EMA 9 below EMA 21 and negative RSI momentum.";
+    }
+    setSignal(direction,explanation+" ATR(14): "+fmt(av));
 
-  const closes=candles.map(c=>c.close);
-  const last=closes[closes.length-1];
-
-  const e9=ema(closes.slice(-60),9);
-  const e21=ema(closes.slice(-60),21);
-  const rv=rsi(closes,14);
-  const av=atr(candles,14);
-
-  if(![e9,e21,rv,av,last].every(Number.isFinite)||av<=0)
-   throw Error("Indicator calculation failed.");
-
-  let direction="WAIT";
-  let reason="Trend and momentum are not aligned.";
-
-  if(e9>e21&&rv>=50&&rv<=70){
-   direction="BUY";
-   reason="Bullish EMA trend and positive RSI momentum.";
-  }else if(e9<e21&&rv>=30&&rv<=50){
-   direction="SELL";
-   reason="Bearish EMA trend and negative RSI momentum.";
+    $("entry").textContent=fmt(last);
+    if(direction==="BUY"){
+      $("stop").textContent=fmt(last-av*1.5);
+      $("target").textContent=fmt(last+av*3);
+    } else if(direction==="SELL"){
+      $("stop").textContent=fmt(last+av*1.5);
+      $("target").textContent=fmt(last-av*3);
+    } else {
+      $("stop").textContent="Wait for setup";
+      $("target").textContent="Wait for setup";
+    }
+    showStatus("Scan complete. Received "+candles.length+" candles for "+symbol+" ("+(interval==="5min"?"M5":"M15")+").");
+  } catch(error) {
+    setSignal("WAIT","No valid signal. Fix the data connection before using this dashboard.");
+    showStatus("Scan failed: "+(error.message||"Unknown error"),true);
+  } finally {
+    button.disabled=false;
+    button.textContent="SCAN MARKET";
   }
-
-  const distance=Math.max(av*1.5,last*0.001);
-  const rr=Number($("rr").value);
-  let stop=null,target=null;
-
-  if(direction==="BUY"){
-   stop=last-distance;
-   target=last+distance*rr;
-  }else if(direction==="SELL"){
-   stop=last+distance;
-   target=last-distance*rr;
-  }
-
-  const riskCash=balance*risk/100;
-
-  $("signal").textContent=direction==="WAIT"?"WAIT":direction+" SIGNAL";
-  $("signal").className="signal "+
-   (direction==="BUY"?"buy":direction==="SELL"?"sell":"wait");
-
-  $("entry").textContent=fmt(last);
-  $("stop").textContent=fmt(stop);
-  $("target").textContent=fmt(target);
-  $("riskCash").textContent=$("currency").value+" "+fmt(riskCash);
-  $("emas").textContent=fmt(e9)+" / "+fmt(e21);
-  $("rsi").textContent=fmt(rv);
-  $("atr").textContent=fmt(av);
-
-  $("reason").textContent=reason+
-   " Trend: "+(e9>e21?"Bullish":"Bearish")+
-   ". RSI: "+fmt(rv);
-
-  $("sizing").textContent=
-   "Risk budget: "+$("currency").value+" "+fmt(riskCash)+
-   ". This is not a calculated position size.";
-
-  $("status").textContent="Updated using "+
-   (data.meta?.symbol||symbol)+" · "+
-   (data.meta?.interval||interval)+
-   ". Check the latest candle before acting.";
-
- }catch(error){
-  $("status").textContent="ERROR: "+error.message;
-  $("signal").textContent="NO SIGNAL";
-  $("signal").className="signal wait";
- }finally{
-  button.disabled=false;
- }
 }
-
-$("scan").addEventListener("click",scan);
-
-$("interval").addEventListener("change",()=>{
- $("status").textContent="Timeframe changed. Scan again for new data.";
-});
-
+$("scanBtn").addEventListener("click",scanMarket);
 </script>
 </body>
 </html>
