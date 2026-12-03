@@ -1,153 +1,304 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07111f">
 <title>TradeSniper AI</title>
 <style>
-:root{color-scheme:dark;--bg:#07111f;--panel:#101d2e;--line:#26374c;--muted:#9eb0c5;--text:#eef5ff;--green:#2bd39a;--red:#ff6b75;--blue:#68a8ff}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#07111f,#0b1728 55%,#101d2e);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text)}
-main{max-width:850px;margin:auto;padding:20px 14px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 20px}.brand{font-size:23px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--green)}.tag{border:1px solid #23634f;color:#7cf0c4;border-radius:99px;padding:6px 10px;font-size:12px}
-.panel{background:rgba(16,29,46,.94);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 12px 35px #0002}
-h2{font-size:16px;margin:0 0 14px}label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}
-input,select,button{font:inherit;border-radius:10px;border:1px solid #344b65;padding:12px;background:#091525;color:var(--text);width:100%;min-width:0}
-button{background:#167b61;border-color:#209a76;font-weight:700;cursor:pointer;margin-top:14px}button:disabled{opacity:.55;cursor:wait}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted);line-height:1.5}
-.metric{background:#0a1727;border:1px solid #26374c;border-radius:12px;padding:12px}.metric b{display:block;font-size:20px;margin-top:4px;overflow-wrap:anywhere}
-.signal{font-size:20px;font-weight:800}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:#ffd479}
-.pill{font-size:11px;border-radius:99px;padding:5px 8px;background:#1b2c40;color:#b9cce0}
-hr{border:0;border-top:1px solid var(--line);margin:14px 0}.status{font-size:13px;color:var(--muted);min-height:20px;margin-top:10px}
-footer{font-size:11px;color:#8397ad;line-height:1.5;text-align:center;margin-top:22px}
-@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.brand{font-size:20px}.panel{padding:13px}}
+:root{color-scheme:dark;--bg:#07111f;--panel:#101d2e;--line:#26374c;--muted:#9eb0c5;--text:#eef5ff;--green:#2bd39a;--red:#ff6b75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}
+main{max-width:850px;margin:auto;padding:20px 14px 45px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+.brand{font-size:23px;font-weight:800}
+.brand span{color:var(--green)}
+.tag{font-size:11px;color:var(--green);border:1px solid #23634f;border-radius:20px;padding:7px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}
+h2{font-size:16px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}
+input,select,button{width:100%;padding:12px;border-radius:9px;border:1px solid #344b65;background:#091525;color:white;font:inherit}
+button{background:#167b61;font-weight:bold;margin-top:14px}
+button:disabled{opacity:.5}
+.metric{background:#091525;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.metric span{font-size:12px;color:var(--muted)}
+.metric b{display:block;font-size:19px;margin-top:5px;overflow-wrap:anywhere}
+.signal{font-size:23px;font-weight:800;margin-bottom:8px}
+.buy{color:var(--green)}
+.sell{color:var(--red)}
+.wait{color:#ffd479}
+.small{font-size:12px;color:var(--muted);line-height:1.6}
+.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
+@media(max-width:420px){.panel{padding:12px}.brand{font-size:20px}}
 </style>
 </head>
 <body>
 <main>
-  <div class="top">
-    <div><div class="brand">TradeSniper <span>AI</span></div><div class="small">Independent market analysis · signals only</div></div>
-    <div class="tag">NO BROKER CONNECTION</div>
-  </div>
 
-  <section class="panel">
-    <h2>Market scanner</h2>
-    <div class="grid">
-      <div><label for="symbol">Market symbol</label><input id="symbol" value="QQQ" autocomplete="off" placeholder="e.g. AAPL, EUR/USD, XAU/USD"></div>
-      <div><label for="interval">Entry timeframe</label><select id="interval"><option value="5min">M5</option><option value="15min">M15</option></select></div>
-      <div><label for="balance">Account balance</label><input id="balance" type="number" min="0" step="0.01" value="300"></div>
-      <div><label for="currency">Balance currency</label><select id="currency"><option>ZAR</option><option>USD</option><option>EUR</option><option>GBP</option></select></div>
-      <div><label for="risk">Risk per idea (%)</label><input id="risk" type="number" min="0.1" max="1" step="0.1" value="0.5"></div>
-      <div><label for="rr">Reward:risk target</label><select id="rr"><option value="2">1 : 2</option><option value="1.5">1 : 1.5</option><option value="3">1 : 3</option></select></div>
-    </div>
-    <button id="scan">Scan market</button>
-    <div id="status" class="status">Enter a symbol supported by Twelve Data, then scan.</div>
-    <p class="small">Examples depend on your Twelve Data plan and symbol catalogue. Try QQQ for a Nasdaq-100 ETF, EUR/USD for forex, or XAU/USD for gold. This app does not place trades.</p>
-  </section>
+<header>
+ <div>
+  <div class="brand">TradeSniper <span>AI</span></div>
+  <div class="small">Independent market signals</div>
+ </div>
+ <div class="tag">SIGNALS ONLY</div>
+</header>
 
-  <section class="panel">
-    <div class="row"><h2>Signal result</h2><span class="pill" id="tfBadge">M5</span></div>
-    <div class="signal wait" id="signal">WAITING FOR DATA</div>
-    <div class="small" id="reason">No analysis yet.</div>
-    <hr>
-    <div class="grid">
-      <div class="metric"><span class="small">Reference entry</span><b id="entry">—</b></div>
-      <div class="metric"><span class="small">Stop-loss</span><b id="stop">—</b></div>
-      <div class="metric"><span class="small">Take-profit</span><b id="target">—</b></div>
-      <div class="metric"><span class="small">Risk budget</span><b id="riskCash">—</b></div>
-      <div class="metric"><span class="small">EMA 9 / EMA 21</span><b id="emas">—</b></div>
-      <div class="metric"><span class="small">RSI (14)</span><b id="rsi">—</b></div>
-    </div>
-    <p class="small" id="sizing">Position size is not calculated because contract size, pip value, leverage and broker specifications vary by instrument. Confirm these with your own provider before sizing a trade.</p>
-  </section>
+<section class="panel">
+<h2>Market scanner</h2>
+<div class="grid">
+ <div>
+  <label for="symbol">Market symbol</label>
+  <input id="symbol" value="QQQ">
+ </div>
+ <div>
+  <label for="interval">Timeframe</label>
+  <select id="interval">
+   <option value="5min">M5</option>
+   <option value="15min">M15</option>
+  </select>
+ </div>
+ <div>
+  <label for="balance">Account balance</label>
+  <input id="balance" type="number" value="300" min="0">
+ </div>
+ <div>
+  <label for="currency">Currency</label>
+  <select id="currency">
+   <option>ZAR</option>
+   <option>USD</option>
+   <option>EUR</option>
+   <option>GBP</option>
+  </select>
+ </div>
+ <div>
+  <label for="risk">Risk (%)</label>
+  <input id="risk" type="number" value="0.5" min="0.1" max="1" step="0.1">
+ </div>
+ <div>
+  <label for="rr">Reward / Risk</label>
+  <select id="rr">
+   <option value="2">1 : 2</option>
+   <option value="1.5">1 : 1.5</option>
+   <option value="3">1 : 3</option>
+  </select>
+ </div>
+</div>
+<button id="scan" type="button">SCAN MARKET</button>
+<div class="status" id="status">Ready to scan.</div>
+<p class="small">Examples: QQQ, EUR/USD, XAU/USD. Supported symbols depend on your data provider plan.</p>
+</section>
 
-  <section class="panel">
-    <h2>Risk rules</h2>
-    <ul class="small">
-      <li>Signals are educational analysis, not guaranteed predictions.</li>
-      <li>Risk budget is a planning limit, not a recommended trade size.</li>
-      <li>Never increase risk to recover a loss; stop after your preset daily loss limit.</li>
-      <li>Check spread, slippage, market hours and news before acting.</li>
-      <li>Paper-test the signals before considering any live use.</li>
-    </ul>
-  </section>
-  <footer>TradeSniper AI · Data supplied by Twelve Data through your private backend. API credentials must never be placed in this public website.</footer>
+<section class="panel">
+<h2>Signal result</h2>
+<div class="signal wait" id="signal">WAITING FOR DATA</div>
+<div class="small" id="reason">No analysis yet.</div>
+<hr>
+<div class="grid">
+ <div class="metric"><span>Reference entry</span><b id="entry">—</b></div>
+ <div class="metric"><span>Stop-loss</span><b id="stop">—</b></div>
+ <div class="metric"><span>Take-profit</span><b id="target">—</b></div>
+ <div class="metric"><span>Risk budget</span><b id="riskCash">—</b></div>
+ <div class="metric"><span>EMA 9 / EMA 21</span><b id="emas">—</b></div>
+ <div class="metric"><span>RSI (14)</span><b id="rsi">—</b></div>
+ <div class="metric"><span>ATR (14)</span><b id="atr">—</b></div>
+</div>
+<p class="small" id="sizing">Position size requires verified instrument contract specifications.</p>
+</section>
+
+<section class="panel">
+<h2>Risk management</h2>
+<ul class="small">
+ <li>Signals are not guaranteed predictions.</li>
+ <li>Never risk more than your preset limit.</li>
+ <li>Never revenge trade or increase risk to recover losses.</li>
+ <li>Check spread, slippage and economic news.</li>
+ <li>Demo-test before considering live trades.</li>
+</ul>
+</section>
+
+<footer>TradeSniper AI · Twelve Data · Private Cloudflare Worker · No broker execution</footer>
+
 </main>
+
 <script>
-const WORKER_URL = "https://tradesniper-ai-api.nyashank72.workers.dev";
+"use strict";
 
-const $ = id => document.getElementById(id);
-const fmt = n => Number.isFinite(n) ? n.toLocaleString(undefined,{maximumFractionDigits:5}) : "—";
+const WORKER_URL="https://tradesniper-ai-api.nyashank72.workers.dev";
+const $=id=>document.getElementById(id);
 
-function ema(values, period){
-  const k=2/(period+1); let out=values[0];
-  for(let i=1;i<values.length;i++) out=values[i]*k+out*(1-k);
-  return out;
+function fmt(n){
+ return Number.isFinite(n)
+ ? n.toLocaleString(undefined,{maximumFractionDigits:5})
+ : "—";
 }
-function rsi(values, period=14){
-  let gains=0,losses=0;
-  for(let i=values.length-period;i<values.length;i++){
-    const d=values[i]-values[i-1]; if(d>=0) gains+=d; else losses-=d;
-  }
-  const avgG=gains/period, avgL=losses/period;
-  if(avgL===0) return 100;
-  return 100-(100/(1+avgG/avgL));
+
+function ema(values,period){
+ const k=2/(period+1);
+ let result=values[0];
+ for(let i=1;i<values.length;i++){
+  result=values[i]*k+result*(1-k);
+ }
+ return result;
 }
-function atr(candles, period=14){
-  const trs=[];
-  for(let i=1;i<candles.length;i++){
-    const c=candles[i],p=candles[i-1];
-    trs.push(Math.max(c.high-c.low,Math.abs(c.high-p.close),Math.abs(c.low-p.close)));
-  }
-  return trs.slice(-period).reduce((a,b)=>a+b,0)/Math.min(period,trs.length);
+
+function rsi(values,period=14){
+ let gains=0,losses=0;
+ for(let i=values.length-period;i<values.length;i++){
+  const d=values[i]-values[i-1];
+  if(d>0)gains+=d;
+  else losses-=d;
+ }
+ const g=gains/period,l=losses/period;
+ if(l===0)return g===0?50:100;
+ return 100-100/(1+g/l);
 }
-function showError(message){$("status").textContent=message;}
+
+function atr(candles,period=14){
+ const tr=[];
+ for(let i=1;i<candles.length;i++){
+  const c=candles[i],p=candles[i-1];
+  tr.push(Math.max(
+   c.high-c.low,
+   Math.abs(c.high-p.close),
+   Math.abs(c.low-p.close)
+  ));
+ }
+ const values=tr.slice(-period);
+ return values.reduce((a,b)=>a+b,0)/values.length;
+}
+
+function reset(){
+ ["entry","stop","target","riskCash","emas","rsi","atr"]
+ .forEach(id=>$(id).textContent="—");
+ $("signal").textContent="WAITING FOR DATA";
+ $("signal").className="signal wait";
+ $("reason").textContent="Waiting for analysis.";
+}
+
 async function scan(){
-  const btn=$("scan"); btn.disabled=true; showError("Fetching market candles…");
-  $("tfBadge").textContent=$("interval").value==="5min"?"M5":"M15";
-  try{
-    if(WORKER_URL.includes("PASTE_YOUR")) throw new Error("Backend URL is not configured yet. Deploy the Cloudflare Worker and paste its URL into index.html.");
-    const symbol=$("symbol").value.trim();
-    if(!symbol) throw new Error("Enter a market symbol.");
-    const url=WORKER_URL.replace(/\/$/,"")+"/api/time_series?symbol="+encodeURIComponent(symbol)+"&interval="+encodeURIComponent($("interval").value);
-    const res=await fetch(url);
-    const data=await res.json();
-    if(!res.ok) throw new Error(data.error||"Market data request failed.");
-    if(!data.values||data.values.length<30) throw new Error("Not enough candles returned to calculate the indicators.");
-    const candles=data.values.slice().reverse().map(v=>({open:+v.open,high:+v.high,low:+v.low,close:+v.close}));
-    const closes=candles.map(c=>c.close), last=closes[closes.length-1];
-    const e9=ema(closes.slice(-60),9);
-    const e21=ema(closes.slice(-60),21);
-    const rv=rsi(closes,14);
-    const av=atr(candles,14);
-    let direction="WAIT", reason="No clear alignment between trend and momentum.";
-    if(e9>e21 && rv>=50 && rv<=70) {direction="BUY";reason="EMA 9 is above EMA 21 and RSI confirms positive momentum.";}
-    if(e9<e21 && rv<=50 && rv>=30) {direction="SELL";reason="EMA 9 is below EMA 21 and RSI confirms negative momentum.";}
-    const riskPct=Math.min(1,Math.max(.1,Number($("risk").value)||.5));
-    const balance=Math.max(0,Number($("balance").value)||0);
-    const riskCash=balance*riskPct/100, rr=Number($("rr").value)||2;
-    const distance=Math.max(av*1.5,last*0.001);
-    const entry=Number(last);
-    const stop=direction==="BUY"?entry-distance:direction==="SELL"?entry+distance:null;
-    const target=direction==="BUY"?entry+distance*rr:direction==="SELL"?entry-distance*rr:null;
-    $("signal").textContent=direction==="WAIT"?"WAIT":direction+" SIGNAL";
-    $("signal").className="signal "+(direction==="BUY"?"buy":direction==="SELL"?"sell":"wait");
-    const entry = candles[candles.length - 1].close;
-     const stopLoss = entry - (av * 1.5);
-      const takeProfit = entry + (av * 3);
+ const button=$("scan");
+ button.disabled=true;
+ reset();
+ $("status").textContent="Connecting to market data...";
 
-   $("entry").textContent = fmt(entry);
-$("sl").textContent = fmt(stopLoss);
-$("tp").textContent = fmt(takeProfit);      | EMA trend: "+(e9>e21?"Bullish":e9<e21?"Bearish":"Neutral")+" | RSI: "+fmt(rv);
-    $("entry").textContent=fmt(entry); $("stop").textContent=fmt(stop); $("target").textContent=fmt(target);
-    $("riskCash").textContent=$("currency").value+" "+fmt(riskCash);
-    $("emas").textContent=fmt(e9)+" / "+fmt(e21); $("rsi").textContent=fmt(rv);
-    $("sizing").textContent="Risk budget only: "+$("currency").value+" "+fmt(riskCash)+". No position size is supplied; contract and pip values differ by instrument.";
-    showError("Updated using "+data.meta.symbol+" · "+data.meta.interval+". Candle timestamp: "+(data.values[0].datetime||"provider time")+".");
-  }catch(e){showError(e.message); $("signal").textContent="NO SIGNAL"; $("signal").className="signal wait";}
-  finally{btn.disabled=false;}
+ try{
+  const symbol=$("symbol").value.trim();
+  const interval=$("interval").value;
+  const balance=Number($("balance").value);
+  const risk=Number($("risk").value);
+
+  if(!symbol)throw Error("Enter a market symbol.");
+  if(!Number.isFinite(balance)||balance<=0)
+   throw Error("Enter a valid account balance.");
+  if(!Number.isFinite(risk)||risk<0.1||risk>1)
+   throw Error("Risk must be between 0.1% and 1%.");
+
+  const url=WORKER_URL+"/api/time_series?symbol="+
+   encodeURIComponent(symbol)+"&interval="+
+   encodeURIComponent(interval);
+
+  const response=await fetch(url);
+  const data=await response.json();
+
+  if(!response.ok)
+   throw Error(data.error||data.message||"Market data request failed.");
+
+  if(!Array.isArray(data.values)||data.values.length<30)
+   throw Error("Insufficient market candles. Check your symbol and data plan.");
+
+  const candles=data.values.slice().reverse().map(v=>({
+   high:Number(v.high),
+   low:Number(v.low),
+   close:Number(v.close)
+  }));
+
+  if(!candles.every(c=>
+   Number.isFinite(c.high)&&
+   Number.isFinite(c.low)&&
+   Number.isFinite(c.close)&&
+   c.high>=c.low&&c.close>0
+  ))throw Error("Invalid market candle data.");
+
+  const closes=candles.map(c=>c.close);
+  const last=closes[closes.length-1];
+
+  const e9=ema(closes.slice(-60),9);
+  const e21=ema(closes.slice(-60),21);
+  const rv=rsi(closes,14);
+  const av=atr(candles,14);
+
+  if(![e9,e21,rv,av,last].every(Number.isFinite)||av<=0)
+   throw Error("Indicator calculation failed.");
+
+  let direction="WAIT";
+  let reason="Trend and momentum are not aligned.";
+
+  if(e9>e21&&rv>=50&&rv<=70){
+   direction="BUY";
+   reason="Bullish EMA trend and positive RSI momentum.";
+  }else if(e9<e21&&rv>=30&&rv<=50){
+   direction="SELL";
+   reason="Bearish EMA trend and negative RSI momentum.";
+  }
+
+  const distance=Math.max(av*1.5,last*0.001);
+  const rr=Number($("rr").value);
+  let stop=null,target=null;
+
+  if(direction==="BUY"){
+   stop=last-distance;
+   target=last+distance*rr;
+  }else if(direction==="SELL"){
+   stop=last+distance;
+   target=last-distance*rr;
+  }
+
+  const riskCash=balance*risk/100;
+
+  $("signal").textContent=direction==="WAIT"?"WAIT":direction+" SIGNAL";
+  $("signal").className="signal "+
+   (direction==="BUY"?"buy":direction==="SELL"?"sell":"wait");
+
+  $("entry").textContent=fmt(last);
+  $("stop").textContent=fmt(stop);
+  $("target").textContent=fmt(target);
+  $("riskCash").textContent=$("currency").value+" "+fmt(riskCash);
+  $("emas").textContent=fmt(e9)+" / "+fmt(e21);
+  $("rsi").textContent=fmt(rv);
+  $("atr").textContent=fmt(av);
+
+  $("reason").textContent=reason+
+   " Trend: "+(e9>e21?"Bullish":"Bearish")+
+   ". RSI: "+fmt(rv);
+
+  $("sizing").textContent=
+   "Risk budget: "+$("currency").value+" "+fmt(riskCash)+
+   ". This is not a calculated position size.";
+
+  $("status").textContent="Updated using "+
+   (data.meta?.symbol||symbol)+" · "+
+   (data.meta?.interval||interval)+
+   ". Check the latest candle before acting.";
+
+ }catch(error){
+  $("status").textContent="ERROR: "+error.message;
+  $("signal").textContent="NO SIGNAL";
+  $("signal").className="signal wait";
+ }finally{
+  button.disabled=false;
+ }
 }
+
 $("scan").addEventListener("click",scan);
-$("interval").addEventListener("change",()=>{$("tfBadge").textContent=$("interval").value==="5min"?"M5":"M15";});
+
+$("interval").addEventListener("change",()=>{
+ $("status").textContent="Timeframe changed. Scan again for new data.";
+});
+
 </script>
 </body>
 </html>
