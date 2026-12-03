@@ -126,7 +126,7 @@ async function scan(){
     const balance=Math.max(0,Number($("balance").value)||0);
     const riskCash=balance*riskPct/100, rr=Number($("rr").value)||2;
     const distance=Math.max(av*1.5,last*0.001);
-    const entry=last;
+    const entry=Number(last);
     const stop=direction==="BUY"?entry-distance:direction==="SELL"?entry+distance:null;
     const target=direction==="BUY"?entry+distance*rr:direction==="SELL"?entry-distance*rr:null;
     $("signal").textContent=direction==="WAIT"?"WAIT":direction+" SIGNAL";
