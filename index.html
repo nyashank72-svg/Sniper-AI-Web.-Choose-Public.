@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -33,13 +34,19 @@ h2{font-size:17px;margin:0 0 12px}.hint{font-size:12px;line-height:1.5;margin-to
   <section class="panel">
     <h2>Market settings</h2>
     <div class="grid">
-      <div><label for="symbol">Market symbol</label><input id="symbol" value="QQQ" autocomplete="off" placeholder="e.g. QQQ, EUR/USD, XAU/USD"></div>
+      <div><label for="symbol">Choose market</label><select id="symbol">
+        <option value="QQQ">NASDAQ-100 (QQQ ETF proxy)</option>
+        <option value="XAU/USD">Gold spot (XAU/USD)</option>
+        <option value="EUR/USD">EUR/USD</option>
+        <option value="GBP/USD">GBP/USD</option>
+        <option value="USD/JPY">USD/JPY</option>
+      </select></div>
       <div><label for="interval">Timeframe</label><select id="interval"><option value="5min">M5</option><option value="15min">M15</option></select></div>
       <div><label for="balance">Account balance (R)</label><input id="balance" type="number" min="1" step="1" value="300"></div>
       <div><label for="risk">Risk per trade (%)</label><input id="risk" type="number" min="0.1" max="1" step="0.1" value="0.5"></div>
     </div>
     <button id="scanBtn" type="button">SCAN MARKET</button>
-    <div id="status" class="status" role="status">Ready. Enter a symbol and tap Scan Market.</div>
+    <div id="status" class="status" role="status">Ready. Choose a market and tap Scan Market.</div>
   </section>
 
   <section class="panel">
@@ -159,7 +166,7 @@ async function scanMarket() {
 
     if(!response.ok) throw new Error(data.message||data.error||("Data service HTTP "+response.status));
     if(data.status==="error"||data.code||data.message && !data.values) throw new Error(data.message||"The data provider returned an error.");
-    if(!Array.isArray(data.values)||data.values.length<30) throw new Error("No candle data received. Check the symbol format and Worker connection.");
+    if(!Array.isArray(data.values)||data.values.length<30) throw new Error("No candle data received for this market. It may not be included in your Twelve Data plan, or the Worker may not support it yet.");
 
     const candles=data.values.slice().reverse().map(v=>({
       open:Number(v.open),high:Number(v.high),low:Number(v.low),close:Number(v.close)
