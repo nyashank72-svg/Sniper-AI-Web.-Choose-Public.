@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4f7fb">
-<title>TradeSniper AI V5 — ICT Command Centre</title>
+<title>TradeSniper AI V6 — Smart Confirmation Engine</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#f4f7fb;--panel:#fff;--ink:#17243a;--muted:#718096;--line:#e5ebf3;--blue:#2864df;--green:#078b68;--red:#d94b62;--amber:#b7791f;--shadow:0 8px 26px #1b36500d}
@@ -18,8 +18,8 @@
 </head>
 <body>
 <header class="top"><div class="topin">
-  <div class="brand"><div class="logo">⌁</div><div>TradeSniper AI<small>V5 · ICT MARKET INTELLIGENCE</small></div></div>
-  <div class="status"><i class="dot"></i><span id="connection">Connecting to V5 Worker…</span></div>
+  <div class="brand"><div class="logo">⌁</div><div>TradeSniper AI<small>V6 · SMART CONFIRMATION ENGINE</small></div></div>
+  <div class="status"><i class="dot"></i><span id="connection">Connecting to V6 Worker…</span></div>
 </div></header>
 <main class="wrap">
   <section class="head">
@@ -60,6 +60,16 @@
   </section>
   <section class="lower">
     <article class="card">
+      <div class="panel-head"><div class="panel-title">Multi-timeframe confirmation</div><span class="pill">H4 → H1 → M15 → M5</span></div>
+      <div class="rows"><span>H4 directional bias</span><b id="mtfH4">Loading…</b></div>
+      <div class="rows"><span>H1 directional bias</span><b id="mtfH1">Loading…</b></div>
+      <div class="rows"><span>M15 structure</span><b id="mtfM15">Loading…</b></div>
+      <div class="rows"><span>M5 entry trigger</span><b id="mtfM5">Loading…</b></div>
+      <div class="rows"><span>South African session</span><b id="sessionState">Checking…</b></div>
+      <div class="rows"><span>Confirmation gate</span><b id="gateState" class="wait">WAIT</b></div>
+      <div class="explain" id="mtfNote" style="margin-top:10px">A signal requires aligned H4/H1 bias, M15 structure, a displacement-based M5 trigger and an active London or New York window. Session windows use each market’s local clock; check high-impact USD news separately.</div>
+    </article>
+    <article class="card">
       <div class="panel-head"><div class="panel-title">ICT setup checklist</div><span class="pill">CONFLUENCE</span></div>
       <div class="rows"><span>EMA direction</span><b id="emaState">—</b></div>
       <div class="rows"><span>Break of structure</span><b id="bos">—</b></div>
@@ -87,14 +97,14 @@
       <div class="explain">Lot size is intentionally not guessed. Confirm MT5 contract size, tick value and stop distance for your Deriv symbol before sizing a position.</div>
     </article>
   </section>
-  <div class="notice"><b>Risk notice:</b> TradeSniper AI is a rule-based analysis aid, not a prediction service or financial advice. It does not place orders and is not connected to Deriv or MT5. ICT labels are simplified candle-based approximations; confirm levels on your own chart. Always verify quotes, spread, session and news conditions before trading.</div>
-  <div class="foot">TRADE SNIPER AI V5 · INDEPENDENT DATA · SIGNALS ONLY · BROKER ORDERS DISABLED</div>
+  <div class="notice"><b>Risk notice:</b> TradeSniper AI is a rule-based analysis aid, not a prediction service or financial advice. It does not place orders and is not connected to Deriv or MT5. ICT labels are simplified candle-based approximations; confirm levels on your own chart. Always verify quotes, spread, session and high-impact news conditions before trading. The automated session window is a time filter, not a news blackout.</div>
+  <div class="foot">TRADE SNIPER AI V6 · INDEPENDENT DATA · SIGNALS ONLY · BROKER ORDERS DISABLED</div>
 </main>
 <script>
 (()=>{"use strict";
 const API="https://tradesniper-ai-v5.nyashank72.workers.dev";
 const $=id=>document.getElementById(id);
-let chart,candlesSeries,ema9Series,ema21Series,busy=false,lastBars=[];
+let chart,candlesSeries,ema9Series,ema21Series,busy=false,lastBars=[],macroQuotes={};
 const fmt=(n,d=2)=>Number.isFinite(n)?n.toFixed(d):"—";
 const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
 function initChart(){
@@ -156,6 +166,92 @@ function orderBlock(b,dir){
  const recent=b.slice(-8,-1).reverse();
  const found=recent.find(x=>dir==="BUY"?x.close<x.open:x.close>x.open);
  return found?`${fmt(found.low,2)} – ${fmt(found.high,2)}`:"No opposite candle found";
+}
+function freshBars(bars,maxAgeMinutes){
+ if(!Array.isArray(bars)||!bars.length)return false;
+ const age=(Date.now()/1000)-bars.at(-1).time;
+ return age>=0&&age<=maxAgeMinutes*60;
+}
+function trendBias(bars){
+ if(!Array.isArray(bars)||bars.length<55)return "UNAVAILABLE";
+ const c=bars.map(x=>x.close),e20=ema(c,20).at(-1),e50=ema(c,50).at(-1),last=c.at(-1);
+ if(last>e20&&e20>e50)return "BULLISH";
+ if(last<e20&&e20<e50)return "BEARISH";
+ return "MIXED";
+}
+function sessionInfo(){
+ const now=new Date();
+ const parts=(zone)=>Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:zone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now).map(p=>[p.type,p.value]));
+ const london=parts("Europe/London"),ny=parts("America/New_York");
+ const mins=x=>Number(x.hour)*60+Number(x.minute);
+ const l=mins(london),n=mins(ny);
+ const londonOpen=l>=480&&l<660; // 08:00–11:00 London local time
+ const nyOpen=n>=510&&n<690; // 08:30–11:30 New York local time
+ const label=londonOpen&&nyOpen?"London + New York overlap":londonOpen?"London active":nyOpen?"New York active":"Outside preferred sessions";
+ return {active:londonOpen||nyOpen,label};
+}
+function m5Trigger(bars,dir){
+ if(!Array.isArray(bars)||bars.length<30)return {ok:false,label:"Unavailable"};
+ const c=bars.map(x=>x.close),e9=ema(c,9).at(-1),e21=ema(c,21).at(-1),last=bars.at(-1),sw=liquidity(bars),gap=fvg(bars);
+ const bullish=dir==="BUY",aligned=bullish?e9>e21:e9<e21;
+ const candle=bullish?last.close>last.open:last.close<last.open;
+ const sweep=bullish?sw==="Sell-side sweep":sw==="Buy-side sweep";
+ const imbalance=bullish?gap==="Bullish FVG":gap==="Bearish FVG";
+ const range=last.high-last.low,body=Math.abs(last.close-last.open);
+ const avg=mean(bars.slice(-11,-1).map(x=>x.high-x.low));
+ const displacement=range>0&&body/range>=0.60&&range>=avg*1.15;
+ const ok=aligned&&candle&&displacement&&(sweep||imbalance);
+ return {ok,label:ok?"Confirmed":"Not confirmed",detail:`EMA ${aligned?"aligned":"not aligned"}; candle ${candle?"aligned":"not aligned"}; displacement ${displacement?"yes":"no"}; ${sweep?"liquidity sweep":imbalance?"FVG":"no sweep/FVG"}`};
+}
+async function loadMultiTimeframe(symbol){
+ const ids={h4:"mtfH4",h1:"mtfH1",m15:"mtfM15",m5:"mtfM5"};
+ if(symbol!=="XAUUSD"){
+  Object.values(ids).forEach(id=>$(id).textContent="Gold engine only");
+  $("sessionState").textContent=sessionInfo().label;
+  $("gateState").textContent="WAIT · XAUUSD only";
+  $("mtfNote").textContent="The strict ICT confirmation engine is focused on XAUUSD. Other symbols remain chart/quote views.";
+  return;
+ }
+ try{
+  const [h4j,h1j,m15j,m5j]=await Promise.all([
+   getJson("/api/ohlc?symbol=XAUUSD&interval=4h&limit=120"),
+   getJson("/api/ohlc?symbol=XAUUSD&interval=1h&limit=120"),
+   getJson("/api/ohlc?symbol=XAUUSD&interval=15m&limit=120"),
+   getJson("/api/ohlc?symbol=XAUUSD&interval=5m&limit=120")
+  ]);
+  // Only closed candles are eligible for confirmation; open candles can repaint.
+  const h4=normalizeBars(h4j).filter(x=>!x.isOpen),h1=normalizeBars(h1j).filter(x=>!x.isOpen),m15=normalizeBars(m15j).filter(x=>!x.isOpen),m5=normalizeBars(m5j).filter(x=>!x.isOpen);
+  const fresh={h4:freshBars(h4,720),h1:freshBars(h1,180),m15:freshBars(m15,45),m5:freshBars(m5,15)};
+  const dataFresh=Object.values(fresh).every(Boolean);
+  const b4=trendBias(h4),b1=trendBias(h1),s15=structure(m15),dir=b4===b1&&["BULLISH","BEARISH"].includes(b4)?(b4==="BULLISH"?"BUY":"SELL"):"WAIT";
+  const m15ok=dir==="BUY"?s15.bull:dir==="SELL"?s15.bear:false;
+  const trig=dir==="WAIT"?{ok:false,label:"Blocked by H4/H1"}:m5Trigger(m5,dir);
+  const session=sessionInfo();
+  $("mtfH4").textContent=b4;$("mtfH1").textContent=b1;
+  $("mtfM15").textContent=s15.label+ (m15ok?" · aligned":" · no aligned break");
+  $("mtfM5").textContent=trig.label;
+  $("sessionState").textContent=session.label;
+  const all=dataFresh&&dir!=="WAIT"&&m15ok&&trig.ok&&session.active;
+  const finalAction=all?dir:"WAIT";
+  $("gateState").textContent=finalAction+(all?" · PASSED":" · BLOCKED");
+  $("gateState").className=finalAction==="WAIT"?"wait":"good";
+  const reasons=[];
+  if(!dataFresh)reasons.push("one or more timeframe candles are stale or still forming");
+  if(dir==="WAIT")reasons.push("H4 and H1 are not aligned");
+  if(dir!=="WAIT"&&!m15ok)reasons.push("M15 has no matching structure break");
+  if(dir!=="WAIT"&&!trig.ok)reasons.push("M5 displacement/sweep-or-FVG trigger is incomplete");
+  if(!session.active)reasons.push("outside preferred London/New York window");
+  $("mtfNote").textContent=all?`${dir} gate passed: closed H4/H1 bias aligned, closed M15 structure agrees, closed M5 trigger confirmed, all feeds fresh and preferred session active. Verify spread, news and stop placement manually.`:"WAIT: "+reasons.join("; ")+(reasons.length?".":"Required data unavailable.");
+  // The multi-timeframe gate is authoritative for gold; never upgrade a WAIT to a trade.
+  if(finalAction==="WAIT")setAction("WAIT",reasons[0]||"Multi-timeframe confirmation incomplete");
+  else setAction(dir,"Multi-timeframe gate passed · verify news, spread and risk before acting");
+ }catch(e){
+  Object.values(ids).forEach(id=>$(id).textContent="Unavailable");
+  $("sessionState").textContent=sessionInfo().label;
+  $("gateState").textContent="WAIT · DATA ERROR";$("gateState").className="wait";
+  $("mtfNote").textContent="Multi-timeframe confirmation failed: "+(e.message||"unknown error")+". No signal will be issued without all required timeframes.";
+  setAction("WAIT","Required H4/H1/M15/M5 data unavailable");
+ }
 }
 function setAction(a,note){
  $("bias").textContent=a;$("action").textContent=a;
@@ -225,6 +321,7 @@ async function loadMacro(){
      stale:raw.stale===true};
   };
   const quotes={XAUUSD:readQuote("XAUUSD"),DXY:readQuote("DXY"),USDZAR:readQuote("USDZAR")};
+  macroQuotes=quotes;
   for(const symbol of Object.keys(ids)){
    const q=quotes[symbol];
    $(ids[symbol]).textContent=Number.isFinite(q.price)?fmt(q.price,symbol==="XAUUSD"?2:symbol==="USDZAR"?4:3):"Unavailable";
@@ -246,7 +343,7 @@ async function loadMacro(){
  }catch(e){$("newsStatus").textContent="Unavailable";$("newsText").textContent="Calendar request failed. Check an external economic calendar before trading high-impact news."}
 }
 async function load(){
- if(busy)return;busy=true;$("error").textContent="";$("connection").textContent="Updating V5 feed…";
+ if(busy)return;busy=true;$("error").textContent="";$("connection").textContent="Updating V6 feed…";
  const symbol=$("symbol").value,interval=$("interval").value;
  $("chartLabel").textContent=symbol+" · "+(interval==="5m"?"M5":"M15");
  try{
@@ -259,11 +356,12 @@ async function load(){
   lastBars=bars;
   if(candlesSeries){candlesSeries.setData(bars.map(({time,open,high,low,close})=>({time,open,high,low,close})));chart.timeScale().fitContent()}
   renderAnalysis(bars,symbol,interval);
+  await loadMultiTimeframe(symbol);
   const quotePrice=Number(quote.price);
   if(Number.isFinite(quotePrice))$("price").textContent=fmt(quotePrice,symbol==="XAUUSD"?2:symbol==="USDZAR"?4:3);
   $("priceSource").textContent=(quote.provider||"Quote")+" · "+(quote.marketState||"latest quote");
   $("chartNote").textContent="Candles: "+(ohlc.provider||"provider")+" · EMA 9 (blue) / EMA 21 (amber). ICT labels are simplified automated approximations.";
-  $("connection").textContent="V5 Worker connected";
+  $("connection").textContent="V6 Worker connected";
  }catch(e){$("connection").textContent="Feed issue";$("error").textContent=e.message;$("bias").textContent="WAIT";$("action").textContent="WAIT";$("bias").className="metric wait";$("action").className="wait"}
  finally{busy=false}
 }
