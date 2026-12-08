@@ -1,147 +1,516 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f">
-<title>TradeSniper AI</title>
+<title>TradeSniper AI - ICT Edition</title>
 <style>
-:root{color-scheme:dark;--bg:#07111f;--panel:#101d2e;--line:#26374c;--muted:#9eb0c5;--text:#eef5ff;--green:#22c55e;--red:#ef4444;--blue:#60a5fa}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,Arial,sans-serif}
-header{padding:20px 16px 12px;max-width:1100px;margin:auto}h1{font-size:25px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
-main{max-width:1100px;margin:auto;padding:10px 14px 30px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px}
-.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:root{
+ --bg:#07111f;--panel:#101d2e;--line:#26374c;
+ --muted:#9eb0c5;--text:#eef5ff;
+ --green:#22c55e;--red:#ef4444;--yellow:#fbbf24;
+ --blue:#60a5fa
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px system-ui,Arial,sans-serif}
+header,main{max-width:1100px;margin:auto}
+header{padding:20px 16px 12px}
+h1{font-size:25px;margin:0 0 5px}
+header p{margin:0;color:var(--muted);font-size:13px}
+main{padding:10px 14px 30px}
+.panel{background:var(--panel);border:1px solid var(--line);
+ border-radius:14px;padding:15px;margin-bottom:13px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
-select,input,button{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#091525;color:var(--text);font:inherit}
-button{background:#2563eb;border:0;font-weight:700;cursor:pointer;margin-top:10px}button:disabled{opacity:.6}
-#status{font-size:13px;color:var(--muted);margin-top:10px;min-height:20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.metric{background:#091525;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}.metric small{color:var(--muted);display:block}.metric strong{display:block;font-size:19px;margin-top:5px;overflow-wrap:anywhere}
-.signal{font-size:25px;font-weight:800}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:#fbbf24}
+select,input,button{width:100%;padding:12px;border-radius:9px;
+ border:1px solid var(--line);background:#091525;color:var(--text);
+ font:inherit}
+button{background:#2563eb;border:0;font-weight:700;
+ cursor:pointer;margin-top:12px}
+button:disabled{opacity:.5}
+#status{font-size:13px;color:var(--muted);margin-top:10px;min-height:20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:#091525;border:1px solid var(--line);
+ border-radius:10px;padding:12px;min-width:0}
+.metric small{color:var(--muted);display:block}
+.metric strong{display:block;font-size:19px;margin-top:5px;overflow-wrap:anywhere}
+.signal{font-size:25px!important;font-weight:800}
+.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--yellow)}
 #chart{width:100%;height:300px;display:block;background:#091525;border-radius:10px}
-h2{font-size:16px;margin:0 0 12px}.details{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}.details div{padding:9px;background:#091525;border-radius:8px}.muted{color:var(--muted)}
-.note{font-size:12px;color:var(--muted);line-height:1.5}.foot{font-size:11px;color:var(--muted);text-align:center;padding:10px}
-@media(min-width:700px){.controls{grid-template-columns:2fr 1fr 2fr 1fr}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+h2{font-size:16px;margin:0 0 12px}
+h3{font-size:14px;margin:0 0 8px}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}
+.details div{padding:10px;background:#091525;border-radius:8px;min-width:0}
+.muted{color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+.foot{font-size:11px;color:var(--muted);text-align:center;padding:10px}
+.tf{border:1px solid var(--line);border-radius:9px;padding:12px;background:#091525}
+.tf strong{display:block;margin-top:5px}
+.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}
+@media(min-width:700px){
+ .controls{grid-template-columns:2fr 2fr 1fr}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .details{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
 <body>
-<header><h1>🎯 TradeSniper AI</h1><p>Independent market analysis · Signals only · No broker connection</p></header>
+
+<header>
+<h1>🎯 TradeSniper AI</h1>
+<p>ICT Gold Analysis · H4 / M15 / M5 · Signals only</p>
+</header>
+
 <main>
 <section class="panel">
- <div class="controls">
-  <div><label for="symbol">MARKET</label><select id="symbol">
-   <optgroup label="Forex"><option value="EUR/USD">EUR/USD</option><option value="GBP/USD">GBP/USD</option><option value="USD/JPY">USD/JPY</option><option value="AUD/USD">AUD/USD</option><option value="USD/ZAR">USD/ZAR</option></optgroup>
-   <optgroup label="Metals"><option value="XAU/USD">XAU/USD (Gold)</option><option value="XAG/USD">XAG/USD (Silver)</option></optgroup>
-   <optgroup label="Crypto"><option value="BTC/USD">BTC/USD</option><option value="ETH/USD">ETH/USD</option></optgroup>
-   <optgroup label="Indices"><option value="NDX">NASDAQ 100 (NDX)</option><option value="DJI">Dow Jones (DJI)</option><option value="SPX">S&amp;P 500 (SPX)</option></optgroup>
-  </select></div>
-  <div><label for="interval">TIMEFRAME</label><select id="interval"><option value="5min">M5</option><option value="15min">M15</option><option value="1h">H1</option><option value="4h">H4</option></select></div>
-  <div><label for="apikey">TWELVE DATA API KEY</label><input id="apikey" type="password" placeholder="Paste your API key"></div>
-  <div><label for="balance">ACCOUNT BALANCE (ZAR)</label><input id="balance" type="number" min="0" step="0.01" placeholder="e.g. 200"></div>
-  <div><label for="risk">RISK PER TRADE</label><select id="risk"><option value="1">1%</option><option value="0.5">0.5%</option><option value="0.25">0.25%</option></select></div>
+<h2>Market settings</h2>
+<div class="controls">
+ <div>
+  <label for="symbol">MARKET</label>
+  <select id="symbol">
+   <option value="XAU/USD" selected>XAUUSD - Gold</option>
+   <option value="XAG/USD">XAGUSD - Silver</option>
+   <option value="EUR/USD">EURUSD</option>
+   <option value="GBP/USD">GBPUSD</option>
+   <option value="BTC/USD">BTCUSD</option>
+   <option value="NDX">NASDAQ 100</option>
+  </select>
  </div>
- <button id="scan">SCAN MARKET</button><div id="status">Enter your Twelve Data API key, then tap Scan Market.</div>
-</section>
-<section class="panel">
- <h2>Live market chart</h2><canvas id="chart" aria-label="Candlestick chart"></canvas>
- <p class="note">Chart uses the latest candles returned by the selected data provider. If the provider does not support a symbol or interval, the status will show the reason.</p>
-</section>
-<section class="panel">
- <h2>Signal dashboard</h2>
- <div class="grid">
-  <div class="metric"><small>MARKET PRICE</small><strong id="price">—</strong></div>
-  <div class="metric"><small>SIGNAL</small><strong id="signal" class="signal wait">WAIT</strong></div>
-  <div class="metric"><small>EMA 9</small><strong id="ema9">—</strong></div>
-  <div class="metric"><small>EMA 21</small><strong id="ema21">—</strong></div>
-  <div class="metric"><small>RSI 14</small><strong id="rsi">—</strong></div>
-  <div class="metric"><small>ENTRY REFERENCE</small><strong id="entry">—</strong></div>
-  <div class="metric"><small>STOP REFERENCE</small><strong id="stop">—</strong></div>
-  <div class="metric"><small>2R TARGET</small><strong id="target">—</strong></div>
+ <div>
+  <label for="apikey">TWELVE DATA API KEY</label>
+  <input id="apikey" type="password" placeholder="Paste API key">
  </div>
-</section>
-<section class="panel">
- <h2>Market structure (simplified)</h2>
- <div class="details">
-  <div><span class="muted">Structure</span><br><strong id="structure">—</strong></div>
-  <div><span class="muted">BOS</span><br><strong id="bos">—</strong></div>
-  <div><span class="muted">FVG</span><br><strong id="fvg">—</strong></div>
-  <div><span class="muted">Risk amount</span><br><strong id="riskamount">—</strong></div>
+ <div>
+  <label for="balance">BALANCE (ZAR)</label>
+  <input id="balance" type="number" min="0" step="0.01" value="500">
  </div>
- <p class="note" id="reason">Waiting for market data.</p>
+ <div>
+  <label>RISK PER TRADE</label>
+  <input value="1% - Fixed" disabled>
+ </div>
+</div>
+<button id="scan">SCAN XAUUSD MARKET</button>
+<div id="status">Enter your API key and scan the market.</div>
 </section>
-<p class="foot">TradeSniper AI is an analysis tool, not financial advice. Signals are estimates, not guarantees. Always verify prices and levels on your own chart. No trades are placed and no broker account is connected.</p>
+
+<section class="panel">
+<h2>Multi-timeframe analysis</h2>
+<div class="grid">
+ <div class="tf">
+  <span class="muted">H4 DIRECTION</span>
+  <strong id="h4">Waiting...</strong>
+ </div>
+ <div class="tf">
+  <span class="muted">M15 STRUCTURE</span>
+  <strong id="m15">Waiting...</strong>
+ </div>
+ <div class="tf">
+  <span class="muted">M5 ENTRY</span>
+  <strong id="m5">Waiting...</strong>
+ </div>
+ <div class="tf">
+  <span class="muted">FINAL CONFIRMATION</span>
+  <strong id="confirmation">WAIT</strong>
+ </div>
+</div>
+<p class="note">H4 = directional filter. M15 = market structure. M5 = entry confirmation after candle closure.</p>
+</section>
+
+<section class="panel">
+<h2>XAUUSD M5 live chart</h2>
+<canvas id="chart"></canvas>
+<p class="note">Candles supplied by Twelve Data. Chart displays the latest M5 data.</p>
+</section>
+
+<section class="panel">
+<h2>Signal dashboard</h2>
+<div class="grid">
+ <div class="metric"><small>MARKET PRICE</small><strong id="price">—</strong></div>
+ <div class="metric"><small>SIGNAL</small><strong id="signal" class="signal wait">WAIT</strong></div>
+ <div class="metric"><small>EMA 9</small><strong id="ema9">—</strong></div>
+ <div class="metric"><small>EMA 21</small><strong id="ema21">—</strong></div>
+ <div class="metric"><small>RSI 14</small><strong id="rsi">—</strong></div>
+ <div class="metric"><small>ENTRY REFERENCE</small><strong id="entry">—</strong></div>
+ <div class="metric"><small>STOP LOSS</small><strong id="stop">—</strong></div>
+ <div class="metric"><small>2R TARGET</small><strong id="target">—</strong></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>ICT market structure</h2>
+<div class="details">
+ <div>Structure<br><strong id="structure">—</strong></div>
+ <div>BOS<br><strong id="bos">—</strong></div>
+ <div>CHOCH<br><strong id="choch">—</strong></div>
+ <div>Liquidity sweep<br><strong id="sweep">—</strong></div>
+ <div>Fair Value Gap<br><strong id="fvg">—</strong></div>
+ <div>Order block<br><strong id="ob">—</strong></div>
+ <div>Risk amount<br><strong id="riskamount">R5.00</strong></div>
+ <div>Risk percentage<br><strong>1%</strong></div>
+</div>
+<p class="note" id="reason">Waiting for market data.</p>
+</section>
+
+<section class="panel">
+<h2>Trading rules</h2>
+<p class="note">
+BUY requires bullish H4 direction, bullish M15 BOS and bullish M5 candle confirmation.
+SELL requires bearish H4 direction, bearish M15 BOS and bearish M5 candle confirmation.
+If the conditions do not agree, the robot displays WAIT.
+</p>
+<p class="note">Order blocks are approximate algorithmic zones, not manually validated institutional order flow.</p>
+</section>
+
+<p class="foot">
+TradeSniper AI is an analysis tool, not financial advice.
+Signals are estimates, not guarantees. Verify prices, spread,
+contract specifications and risk on your broker chart.
+No trades are placed and no broker account is connected.
+</p>
 </main>
+
 <script>
 "use strict";
+
 const $ = id => document.getElementById(id);
 let candles = [];
-function say(msg){$("status").textContent=msg}
-function fmt(n){return Number.isFinite(n)?n.toFixed(n>100?2: n>1?5:6):"—"}
-function ema(values,period){
- if(values.length<period)return NaN;
- let k=2/(period+1),v=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
- for(let i=period;i<values.length;i++)v=values[i]*k+v*(1-k);
+let lastAnalysis = null;
+
+function say(s){$("status").textContent=s}
+function text(id,v){$(id).textContent=v}
+function fmt(n){
+ if(!Number.isFinite(n))return "—";
+ return n.toFixed(n>=100?2:n>=1?3:5);
+}
+
+function ema(values,p){
+ if(values.length<p)return NaN;
+ let k=2/(p+1);
+ let v=values.slice(0,p).reduce((a,b)=>a+b,0)/p;
+ for(let i=p;i<values.length;i++)v=values[i]*k+v*(1-k);
  return v;
 }
-function rsi(values,period=14){
- if(values.length<=period)return NaN;
- let gains=0,losses=0;
- for(let i=values.length-period;i<values.length;i++){let d=values[i]-values[i-1];if(d>0)gains+=d;else losses-=d}
- if(losses===0)return 100;
- let rs=(gains/period)/(losses/period);return 100-100/(1+rs);
+
+function rsi(values,p=14){
+ if(values.length<=p)return NaN;
+ let gain=0,loss=0;
+ for(let i=values.length-p;i<values.length;i++){
+  let d=values[i]-values[i-1];
+  if(d>0)gain+=d;else loss-=d;
+ }
+ if(loss===0)return 100;
+ let rs=gain/loss;
+ return 100-100/(1+rs);
 }
+
+function pivots(data){
+ let highs=[],lows=[];
+ for(let i=2;i<data.length-2;i++){
+  let high=true,low=true;
+  for(let j=i-2;j<=i+2;j++){
+   if(j===i)continue;
+   if(data[j].high>=data[i].high)high=false;
+   if(data[j].low<=data[i].low)low=false;
+  }
+  if(high)highs.push({price:data[i].high,index:i});
+  if(low)lows.push({price:data[i].low,index:i});
+ }
+ return {highs,lows};
+}
+
+function structure(data){
+ const p=pivots(data);
+ const last=data[data.length-1];
+ const previous=data[data.length-2];
+ const sh=p.highs[p.highs.length-1];
+ const sl=p.lows[p.lows.length-1];
+
+ let bos="No confirmed BOS";
+ let direction="Ranging";
+ let choch="No confirmed CHOCH";
+
+ if(sh&&last.close>sh.price&&previous.close<=sh.price){
+  bos="Bullish BOS";
+  direction="Bullish";
+ }
+ if(sl&&last.close<sl.price&&previous.close>=sl.price){
+  bos="Bearish BOS";
+  direction="Bearish";
+ }
+
+ const e9=ema(data.map(x=>x.close),9);
+ const e21=ema(data.map(x=>x.close),21);
+
+ if(direction==="Bullish"&&e9<e21)choch="Possible bullish CHOCH";
+ if(direction==="Bearish"&&e9>e21)choch="Possible bearish CHOCH";
+
+ return {p,sh,sl,bos,direction,choch};
+}
+
+function liquidity(data,s){
+ const last=data[data.length-1];
+ const sh=s.sh,sl=s.sl;
+ if(sh&&last.high>sh.price&&last.close<sh.price)
+  return "Buy-side liquidity swept";
+ if(sl&&last.low<sl.price&&last.close>sl.price)
+  return "Sell-side liquidity swept";
+ return "No confirmed sweep";
+}
+
+function findFVG(data){
+ for(let i=data.length-1;i>=2&&i>data.length-25;i--){
+  const a=data[i-2],c=data[i];
+  if(c.low>a.high)
+   return {type:"Bullish FVG",low:a.high,high:c.low};
+  if(c.high<a.low)
+   return {type:"Bearish FVG",low:c.high,high:a.low};
+ }
+ return null;
+}
+
+function findOB(data,direction){
+ for(let i=data.length-2;i>=Math.max(1,data.length-15);i--){
+  const candle=data[i];
+  if(direction==="Bullish"&&candle.close<candle.open)
+   return {type:"Bullish OB",low:candle.low,high:candle.high};
+  if(direction==="Bearish"&&candle.close>candle.open)
+   return {type:"Bearish OB",low:candle.low,high:candle.high};
+ }
+ return null;
+}
+
 function drawChart(data){
- const c=$("chart"),ctx=c.getContext("2d"),w=c.clientWidth,h=300,dpr=window.devicePixelRatio||1;
- c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
- if(!data.length){ctx.fillStyle="#9eb0c5";ctx.fillText("No candle data available",16,30);return}
- const hi=Math.max(...data.map(x=>x.high)),lo=Math.min(...data.map(x=>x.low)),pad=(hi-lo)*.08||1,min=lo-pad,max=hi+pad;
- const y=v=>h-20-(v-min)/(max-min)*(h-40),step=w/data.length,cw=Math.max(2,step*.55);
- ctx.strokeStyle="#26374c";ctx.lineWidth=1;
- for(let i=0;i<5;i++){let yy=20+i*(h-40)/4;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke()}
- data.forEach((d,i)=>{let x=i*step+step/2,up=d.close>=d.open;ctx.strokeStyle=up?"#22c55e":"#ef4444";ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(x,y(d.high));ctx.lineTo(x,y(d.low));ctx.stroke();let top=y(Math.max(d.open,d.close)),bottom=y(Math.min(d.open,d.close));ctx.fillRect(x-cw/2,top,cw,Math.max(1,bottom-top))});
- ctx.fillStyle="#9eb0c5";ctx.font="11px system-ui";ctx.fillText(fmt(max),6,13);ctx.fillText(fmt(min),6,h-5);
+ const c=$("chart"),ctx=c.getContext("2d");
+ const w=c.clientWidth||320,h=300,dpr=window.devicePixelRatio||1;
+ c.width=w*dpr;c.height=h*dpr;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);
+
+ if(!data.length){
+  ctx.fillStyle="#9eb0c5";
+  ctx.fillText("No candle data",15,30);
+  return;
+ }
+
+ const hi=Math.max(...data.map(x=>x.high));
+ const lo=Math.min(...data.map(x=>x.low));
+ const pad=(hi-lo)*.08||1;
+ const min=lo-pad,max=hi+pad;
+ const y=v=>h-20-(v-min)/(max-min)*(h-40);
+ const step=w/data.length;
+ const cw=Math.max(2,step*.55);
+
+ ctx.strokeStyle="#26374c";
+ for(let i=0;i<5;i++){
+  let yy=20+i*(h-40)/4;
+  ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();
+ }
+
+ data.forEach((d,i)=>{
+  let x=i*step+step/2;
+  let color=d.close>=d.open?"#22c55e":"#ef4444";
+  ctx.strokeStyle=color;ctx.fillStyle=color;
+  ctx.beginPath();ctx.moveTo(x,y(d.high));ctx.lineTo(x,y(d.low));ctx.stroke();
+  let top=y(Math.max(d.open,d.close));
+  let bottom=y(Math.min(d.open,d.close));
+  ctx.fillRect(x-cw/2,top,cw,Math.max(1,bottom-top));
+ });
+
+ ctx.fillStyle="#9eb0c5";
+ ctx.font="11px system-ui";
+ ctx.fillText(fmt(max),5,13);
+ ctx.fillText(fmt(min),5,h-5);
 }
-function setText(id,value){$(id).textContent=value}
-function analyze(data){
- const closes=data.map(x=>x.close),last=data[data.length-1],e9=ema(closes,9),e21=ema(closes,21),rv=rsi(closes);
- let direction=e9>e21&&last.close>e9&&rv>50&&rv<70?"BUY":e9<e21&&last.close<e9&&rv<50&&rv>30?"SELL":"WAIT";
- let recent=data.slice(-12,-2),high=Math.max(...recent.map(x=>x.high)),low=Math.min(...recent.map(x=>x.low));
- let bos=last.close>high?"Bullish BOS":last.close<low?"Bearish BOS":"No confirmed BOS";
- let fvg="No recent 3-candle FVG";
- if(data.length>=3){for(let i=data.length-1;i>=2&&i>data.length-15;i--){let a=data[i-2],b=data[i];if(b.low>a.high){fvg="Bullish FVG";break}if(b.high<a.low){fvg="Bearish FVG";break}}}
- let structure=last.close>high?"Bullish":last.close<low?"Bearish":"Ranging";
- let entry=last.close,stop=direction==="BUY"?Math.min(...data.slice(-6).map(x=>x.low)):direction==="SELL"?Math.max(...data.slice(-6).map(x=>x.high)):NaN;
- let target=direction==="BUY"?entry+2*(entry-stop):direction==="SELL"?entry-2*(stop-entry):NaN;
- setText("price",fmt(last.close));setText("ema9",fmt(e9));setText("ema21",fmt(e21));setText("rsi",fmt(rv));
- setText("signal",direction);$("signal").className="signal "+direction.toLowerCase();
- setText("entry",direction==="WAIT"?"—":fmt(entry));setText("stop",Number.isFinite(stop)?fmt(stop):"—");setText("target",Number.isFinite(target)?fmt(target):"—");
- setText("structure",structure);setText("bos",bos);setText("fvg",fvg);
- const balance=Number($("balance").value||0),risk=Number($("risk").value)/100;
- setText("riskamount",balance>0?"R"+(balance*risk).toFixed(2)+" (on R"+balance+")":"Set balance below to calculate");
- setText("reason",`Rule-based signal: EMA alignment + RSI filter. RSI: ${fmt(rv)}. ${direction==="WAIT"?"Conditions are not aligned; wait for confirmation.":"Potential setup only—confirm spread, candle close and risk before considering any trade."}`);
-}
+
 function normalizeRows(rows){
- return rows.map(x=>({time:x.datetime||x.date||x.timestamp,open:Number(x.open),high:Number(x.high),low:Number(x.low),close:Number(x.close)}))
- .filter(x=>[x.open,x.high,x.low,x.close].every(Number.isFinite)).reverse();
+ return rows.map(x=>({
+  time:x.datetime||x.date||x.timestamp,
+  open:Number(x.open),
+  high:Number(x.high),
+  low:Number(x.low),
+  close:Number(x.close)
+ })).filter(x=>
+  [x.open,x.high,x.low,x.close].every(Number.isFinite)
+ ).reverse();
 }
+
+async function fetchCandles(symbol,interval,key){
+ const url=new URL("https://api.twelvedata.com/time_series");
+ url.search=new URLSearchParams({
+  symbol:symbol,
+  interval:interval,
+  outputsize:"100",
+  apikey:key
+ }).toString();
+
+ const response=await fetch(url.toString());
+ if(!response.ok)throw new Error("HTTP "+response.status);
+
+ const json=await response.json();
+
+ if(json.status==="error"||json.code||!json.values){
+  throw new Error(json.message||json.msg||"No data for "+interval);
+ }
+
+ const rows=normalizeRows(json.values);
+ if(rows.length<30)throw new Error("Insufficient "+interval+" candles");
+ return rows;
+}
+
+function analyze(h4data,m15data,m5data){
+ const h4close=h4data.map(x=>x.close);
+ const m15close=m15data.map(x=>x.close);
+ const m5close=m5data.map(x=>x.close);
+
+ const h4fast=ema(h4close,9);
+ const h4slow=ema(h4close,21);
+ const h4last=h4data[h4data.length-1];
+
+ let h4direction="Ranging";
+ if(h4fast>h4slow&&h4last.close>h4fast)h4direction="Bullish";
+ if(h4fast<h4slow&&h4last.close<h4fast)h4direction="Bearish";
+
+ const m15s=structure(m15data);
+ const m15sweep=liquidity(m15data,m15s);
+ const m15fvg=findFVG(m15data);
+ const m15ob=findOB(m15data,m15s.direction);
+
+ const m5last=m5data[m5data.length-1];
+ const m5prev=m5data[m5data.length-2];
+ const m5fast=ema(m5close,9);
+ const m5slow=ema(m5close,21);
+ const m5rsi=rsi(m5close);
+
+ const bullishM5=
+  m5last.close>m5last.open&&
+  m5last.close>m5prev.high&&
+  m5last.close>m5fast&&m5fast>m5slow;
+
+ const bearishM5=
+  m5last.close<m5last.open&&
+  m5last.close<m5prev.low&&
+  m5last.close<m5fast&&m5fast<m5slow;
+
+ let signal="WAIT";
+ if(h4direction==="Bullish"&&
+    m15s.bos==="Bullish BOS"&&bullishM5&&
+    m5rsi>50&&m5rsi<75)signal="BUY";
+
+ if(h4direction==="Bearish"&&
+    m15s.bos==="Bearish BOS"&&bearishM5&&
+    m5rsi<50&&m5rsi>25)signal="SELL";
+
+ const entry=m5last.close;
+ let stop=NaN,target=NaN;
+
+ if(signal==="BUY"){
+  stop=Math.min(...m5data.slice(-6).map(x=>x.low));
+  if(stop>=entry)signal="WAIT";
+ }
+ if(signal==="SELL"){
+  stop=Math.max(...m5data.slice(-6).map(x=>x.high));
+  if(stop<=entry)signal="WAIT";
+ }
+
+ if(signal==="BUY")target=entry+2*(entry-stop);
+ if(signal==="SELL")target=entry-2*(stop-entry);
+
+ const balance=Number($("balance").value||0);
+ const riskAmount=balance*.01;
+
+ text("h4",h4direction);
+ text("m15",m15s.direction+" / "+m15s.bos);
+ text("m5",bullishM5?"Bullish confirmation":
+  bearishM5?"Bearish confirmation":"No confirmation");
+
+ text("confirmation",signal);
+ $("confirmation").className=signal==="BUY"?"green":
+  signal==="SELL"?"red":"yellow";
+
+ text("price",fmt(m5last.close));
+ text("ema9",fmt(m5fast));
+ text("ema21",fmt(m5slow));
+ text("rsi",fmt(m5rsi));
+
+ text("signal",signal);
+ $("signal").className="signal "+signal.toLowerCase();
+
+ text("entry",signal==="WAIT"?"—":fmt(entry));
+ text("stop",signal==="WAIT"?"—":fmt(stop));
+ text("target",signal==="WAIT"?"—":fmt(target));
+
+ text("structure",m15s.direction);
+ text("bos",m15s.bos);
+ text("choch",m15s.choch);
+ text("sweep",m15sweep);
+
+ text("fvg",m15fvg?
+  m15fvg.type+" ("+fmt(m15fvg.low)+"-"+fmt(m15fvg.high)+")":
+  "No recent FVG");
+
+ text("ob",m15ob?
+  m15ob.type+" ("+fmt(m15ob.low)+"-"+fmt(m15ob.high)+")":
+  "Not identified");
+
+ text("riskamount",balance>0?
+  "R"+riskAmount.toFixed(2)+" (1%)":"Enter balance");
+
+ let reason="";
+
+ if(signal==="BUY")reason="Bullish H4 + bullish M15 BOS + bullish M5 close confirmed. Verify spread and stop distance.";
+ else if(signal==="SELL")reason="Bearish H4 + bearish M15 BOS + bearish M5 close confirmed. Verify spread and stop distance.";
+ else reason="WAIT: all timeframe conditions are not aligned. No trade signal.";
+
+ text("reason",reason);
+
+ lastAnalysis={signal,entry,stop,target,riskAmount};
+}
+
 async function scan(){
- const key=$("apikey").value.trim(),symbol=$("symbol").value,interval=$("interval").value;
- if(!key){say("Please paste your Twelve Data API key first.");$("apikey").focus();return}
- $("scan").disabled=true;say("Requesting market candles…");
+ const key=$("apikey").value.trim();
+ const symbol=$("symbol").value;
+
+ if(!key){
+  say("Please enter your Twelve Data API key.");
+  $("apikey").focus();
+  return;
+ }
+
+ $("scan").disabled=true;
+ say("Fetching H4, M15 and M5 market data...");
+
  try{
-  const url=new URL("https://api.twelvedata.com/time_series");
-  url.search=new URLSearchParams({symbol,interval,outputsize:"100",apikey:key}).toString();
-  const response=await fetch(url.toString());if(!response.ok)throw new Error("Provider HTTP "+response.status);
-  const json=await response.json();
-  if(json.status==="error"||json.code||!json.values)throw new Error(json.message||json.msg||"No candle data returned. Check API key, symbol support and API limits.");
-  candles=normalizeRows(json.values);
-  if(candles.length<25)throw new Error("Not enough candles returned to calculate indicators.");
-  drawChart(candles);analyze(candles);
-  say(`Updated successfully · ${symbol} · ${interval} · ${candles.length} candles · Source: Twelve Data`);
- }catch(err){candles=[];drawChart([]);say("Data error: "+err.message);setText("reason","No signal generated because valid candle data was not received.");}
- finally{$("scan").disabled=false}
+  const [h4data,m15data,m5data]=await Promise.all([
+   fetchCandles(symbol,"4h",key),
+   fetchCandles(symbol,"15min",key),
+   fetchCandles(symbol,"5min",key)
+  ]);
+
+  candles=m5data;
+  drawChart(candles);
+  analyze(h4data,m15data,m5data);
+
+  say("Analysis updated successfully · "+symbol+
+   " · H4 / M15 / M5 · Twelve Data");
+
+ }catch(err){
+  candles=[];
+  drawChart([]);
+  text("signal","WAIT");
+  $("signal").className="signal wait";
+  text("confirmation","WAIT");
+  text("reason","No signal: "+err.message);
+  say("DATA ERROR: "+err.message+
+   ". Check API permissions, credits and symbol support.");
+ }finally{
+  $("scan").disabled=false;
+ }
 }
+
 $("scan").addEventListener("click",scan);
-$("apikey").addEventListener("change",()=>{});
 window.addEventListener("resize",()=>drawChart(candles));
 drawChart([]);
 </script>
