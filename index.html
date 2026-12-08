@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f">
-<title>TradeSniper AI - Semi Automatic</title>
+<title>TradeSniper AI V2</title>
 <style>
 :root{
 --bg:#07111f;--panel:#101d2e;--line:#26374c;
@@ -17,199 +17,216 @@
 body{margin:0;background:var(--bg);color:var(--text);
 font:15px system-ui,Arial,sans-serif}
 header,main{max-width:1100px;margin:auto}
-header{padding:20px 16px 12px}
-h1{font-size:25px;margin:0 0 5px}
+header{padding:22px 16px 12px}
+h1{font-size:26px;margin:0 0 5px}
 header p{margin:0;color:var(--muted);font-size:13px}
 main{padding:10px 14px 30px}
 .panel{background:var(--panel);border:1px solid var(--line);
 border-radius:14px;padding:15px;margin-bottom:13px}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h2{font-size:16px;margin:0 0 13px}
+h3{font-size:14px;margin:16px 0 8px}
 label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
-select,input,button{width:100%;padding:12px;border-radius:9px;
+input,select,button{width:100%;padding:12px;border-radius:9px;
 border:1px solid var(--line);background:#091525;color:var(--text);
-font:inherit}
-button{background:#2563eb;border:0;font-weight:700;
-cursor:pointer;margin-top:10px}
+font:inherit;min-width:0}
+button{background:#2563eb;border:0;font-weight:700;cursor:pointer;margin-top:10px}
 button:disabled{opacity:.4;cursor:not-allowed}
-#status{font-size:13px;color:var(--muted);margin-top:10px;min-height:20px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.metric{background:#091525;border:1px solid var(--line);
+.metric,.tf{background:#091525;border:1px solid var(--line);
 border-radius:10px;padding:12px;min-width:0}
-.metric small{color:var(--muted);display:block}
+.metric small{display:block;color:var(--muted);font-size:11px}
 .metric strong{display:block;font-size:18px;margin-top:5px;overflow-wrap:anywhere}
-.signal{font-size:25px!important;font-weight:800}
+.tf span{font-size:11px;color:var(--muted)}
+.tf strong{display:block;margin-top:6px;overflow-wrap:anywhere}
+.signal{font-size:25px!important}
 .buy,.green{color:var(--green)}
 .sell,.red{color:var(--red)}
 .wait,.yellow{color:var(--yellow)}
-#chart{width:100%;height:300px;display:block;background:#091525;border-radius:10px}
-h2{font-size:16px;margin:0 0 12px}
-h3{font-size:14px;margin:16px 0 8px}
-.details{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}
-.details div{padding:10px;background:#091525;border-radius:8px;overflow-wrap:anywhere}
 .muted,.note{color:var(--muted)}
 .note{font-size:12px;line-height:1.6}
-.foot{font-size:11px;color:var(--muted);text-align:center;padding:10px}
-.tf{border:1px solid var(--line);border-radius:9px;padding:12px;background:#091525}
-.tf strong{display:block;margin-top:5px}
+#status{font-size:13px;color:var(--muted);margin-top:10px;min-height:22px;overflow-wrap:anywhere}
+#chart{width:100%;height:300px;display:block;background:#091525;border-radius:10px}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.details div{padding:10px;background:#091525;border-radius:8px;font-size:12px;overflow-wrap:anywhere}
+.details strong{display:inline-block;margin-top:4px;font-size:13px}
 .action{margin-top:10px}
 #approveTrade{background:#15803d}
 #rejectTrade{background:#991b1b}
 .history{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.foot{text-align:center;color:var(--muted);font-size:11px;padding:10px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
 @media(min-width:700px){
-.controls{grid-template-columns:2fr 2fr 1fr 1fr}
+.controls{grid-template-columns:repeat(4,minmax(0,1fr))}
 .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-.details{grid-template-columns:repeat(4,1fr)}
+.details{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 </style>
 </head>
 <body>
 
 <header>
-<h1>🎯 TradeSniper AI</h1>
-<p>ICT Gold Analysis · Semi-Automatic · Signals Only</p>
+<h1>🎯 TradeSniper AI V2</h1>
+<p>ICT + Price Action + Momentum · Semi-Automatic · Signals Only</p>
 </header>
 
 <main>
 
 <section class="panel">
-<h2>Market settings</h2>
+<h2>Market control centre</h2>
 <div class="controls">
 <div>
 <label for="symbol">MARKET</label>
 <select id="symbol">
-<option value="XAU/USD" selected>XAUUSD - Gold</option>
+<option value="XAU/USD">XAUUSD · Gold</option>
+<option value="EUR/USD">EURUSD</option>
+<option value="GBP/USD">GBPUSD</option>
+<option value="USD/JPY">USDJPY</option>
+<option value="AUD/USD">AUDUSD</option>
+<option value="BTC/USD">BTCUSD</option>
+<option value="ETH/USD">ETHUSD</option>
+<option value="QQQ">QQQ · Nasdaq ETF</option>
 </select>
 </div>
 <div>
 <label for="apikey">TWELVE DATA API KEY</label>
-<input id="apikey" type="password" placeholder="Paste your API key" autocomplete="off">
+<input id="apikey" type="password" placeholder="Paste API key" autocomplete="off">
 </div>
 <div>
 <label for="balance">ACCOUNT BALANCE (ZAR)</label>
-<input id="balance" type="number" min="0" step="0.01" value="500">
+<input id="balance" type="number" min="1" step="0.01" value="500">
 </div>
 <div>
 <label>RISK PER TRADE</label>
 <input value="1% FIXED" disabled>
 </div>
 </div>
-<button id="scan">SCAN XAUUSD MARKET</button>
-<div id="status">Enter your API key and tap Scan Market.</div>
-</section>
-
-<section class="panel">
-<h2>Multi-timeframe analysis</h2>
-<div class="grid">
-<div class="tf"><span class="muted">H4 DIRECTION</span><strong id="h4">Waiting...</strong></div>
-<div class="tf"><span class="muted">M15 STRUCTURE</span><strong id="m15">Waiting...</strong></div>
-<div class="tf"><span class="muted">M5 ENTRY</span><strong id="m5">Waiting...</strong></div>
-<div class="tf"><span class="muted">CONFIRMATION</span><strong id="confirmation" class="yellow">WAIT</strong></div>
+<div class="row">
+<button id="scan">SCAN MARKET NOW</button>
+<button id="autoToggle">AUTO SCAN: ON</button>
 </div>
-<p class="note">H4 determines direction. M15 checks structure and liquidity. M5 checks entry conditions. The latest candle is excluded conservatively to reduce signals based on an unfinished candle.</p>
+<div id="status">Enter your API key and scan a market.</div>
+<p class="note">Automatic scanning repeats every five minutes. One market is analysed at a time. Each scan requests H4, M15 and M5 candles. Check your Twelve Data plan and usage limits before enabling automatic scans.</p>
 </section>
 
 <section class="panel">
-<h2>XAUUSD M5 chart</h2>
+<h2>Sniper multi-timeframe analysis</h2>
+<div class="grid">
+<div class="tf"><span>H4 TREND</span><strong id="h4">Waiting</strong></div>
+<div class="tf"><span>M15 STRUCTURE</span><strong id="m15">Waiting</strong></div>
+<div class="tf"><span>M5 ENTRY CHECK</span><strong id="m5">Waiting</strong></div>
+<div class="tf"><span>FINAL SIGNAL</span><strong id="confirmation" class="yellow">WAIT</strong></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Market chart · M5</h2>
 <canvas id="chart"></canvas>
-<p class="note">Candles are supplied by Twelve Data. This chart is a basic candlestick display.</p>
+<p class="note">Candlestick chart using the returned market data. The latest candle is excluded to reduce unfinished-candle signals.</p>
 </section>
 
 <section class="panel">
 <h2>Signal dashboard</h2>
 <div class="grid">
 <div class="metric"><small>MARKET PRICE</small><strong id="price">—</strong></div>
-<div class="metric"><small>SIGNAL</small><strong id="signal" class="signal wait">WAIT</strong></div>
+<div class="metric"><small>SNIPER SIGNAL</small><strong id="signal" class="signal wait">WAIT</strong></div>
 <div class="metric"><small>EMA 9</small><strong id="ema9">—</strong></div>
 <div class="metric"><small>EMA 21</small><strong id="ema21">—</strong></div>
 <div class="metric"><small>RSI 14</small><strong id="rsi">—</strong></div>
 <div class="metric"><small>ENTRY REFERENCE</small><strong id="entry">—</strong></div>
 <div class="metric"><small>STOP LOSS</small><strong id="stop">—</strong></div>
-<div class="metric"><small>2R TARGET</small><strong id="target">—</strong></div>
+<div class="metric"><small>TAKE PROFIT · 2R</small><strong id="target">—</strong></div>
 </div>
 </section>
 
 <section class="panel">
-<h2>ICT market structure</h2>
+<h2>ICT intelligence centre</h2>
 <div class="details">
-<div>Structure<br><strong id="structure">—</strong></div>
-<div>BOS<br><strong id="bos">—</strong></div>
-<div>CHOCH<br><strong id="choch">—</strong></div>
+<div>Market structure<br><strong id="structure">—</strong></div>
+<div>Break of structure<br><strong id="bos">—</strong></div>
+<div>Possible CHOCH<br><strong id="choch">—</strong></div>
 <div>Liquidity sweep<br><strong id="sweep">—</strong></div>
 <div>Fair Value Gap<br><strong id="fvg">—</strong></div>
-<div>Order block<br><strong id="ob">—</strong></div>
-<div>Risk amount<br><strong id="riskamount">R5.00</strong></div>
+<div>Order block estimate<br><strong id="ob">—</strong></div>
+<div>Risk budget<br><strong id="riskamount">R5.00</strong></div>
 <div>Risk percentage<br><strong>1%</strong></div>
 </div>
-<p class="note" id="reason">Waiting for market data.</p>
+<p class="note" id="reason">Waiting for analysis.</p>
 </section>
 
-<section class="panel" id="approvalPanel">
-<h2>Trade Approval Centre</h2>
+<section class="panel">
+<h2>Trade approval centre</h2>
 <div class="metric">
 <small>TRADE STATUS</small>
 <strong id="proposalStatus" class="yellow">NO PENDING TRADE</strong>
 </div>
 <div class="grid action">
-<div class="metric"><small>MARKET</small><strong id="proposalMarket">XAUUSD</strong></div>
+<div class="metric"><small>MARKET</small><strong id="proposalMarket">—</strong></div>
 <div class="metric"><small>DIRECTION</small><strong id="proposalDirection">—</strong></div>
 <div class="metric"><small>ENTRY</small><strong id="proposalEntry">—</strong></div>
 <div class="metric"><small>STOP LOSS</small><strong id="proposalStop">—</strong></div>
-<div class="metric"><small>TAKE PROFIT</small><strong id="proposalTarget">—</strong></div>
+<div class="metric"><small>TARGET</small><strong id="proposalTarget">—</strong></div>
 <div class="metric"><small>RISK BUDGET</small><strong id="proposalRisk">R5.00</strong></div>
 </div>
 <button id="approveTrade" disabled>APPROVE FOR MANUAL EXECUTION</button>
-<button id="rejectTrade" disabled>REJECT TRADE</button>
+<button id="rejectTrade" disabled>REJECT SETUP</button>
 <p class="note" id="approvalMessage">Waiting for a confirmed setup.</p>
 <h3>Decision history</h3>
 <div id="tradeHistory" class="note history">No decisions yet.</div>
-<p class="note">Approval records your decision only. It does not place an order or connect to Deriv MT5. Check your live MT5 price and risk before manually trading.</p>
+<p class="note">Approval only records your decision. It does not send an order to MT5 or Deriv. You must manually check your broker's price, spread, stop distance and lot size.</p>
 </section>
 
 <section class="panel">
-<h2>Trading rules</h2>
+<h2>Sniper execution rules</h2>
 <p class="note">
-BUY requires bullish H4 direction, bullish M15 BOS and bullish M5 confirmation.
-SELL requires bearish H4 direction, bearish M15 BOS and bearish M5 confirmation.
-Otherwise the signal is WAIT.
+BUY: bullish H4 trend, bullish M15 structure break, and bullish M5 candle/EMA/RSI confirmation.
 </p>
-<p class="note">BOS, CHOCH, liquidity, FVG and order-block detection are simplified algorithmic estimates. They are not guaranteed ICT setups.</p>
+<p class="note">
+SELL: bearish H4 trend, bearish M15 structure break, and bearish M5 candle/EMA/RSI confirmation.
+</p>
+<p class="note">
+A setup is rejected by the system when the required conditions do not align. A signal is a proposal, not a guaranteed trade.
+</p>
 </section>
 
 <p class="foot">
-TradeSniper AI is an analysis tool, not financial advice.
-Signals are estimates, not guarantees. Verify prices, spreads,
-contract specifications and risk on your broker chart.
-No trades are placed and no broker account is connected.
+TradeSniper AI V2 · Analysis only · No broker connection · No automatic order execution.
+ICT pattern detection is simplified and experimental. Risk budget is not a lot-size calculation.
 </p>
 </main>
 
 <script>
 "use strict";
 
-const $ = id => document.getElementById(id);
-const setText = (id,value) => { $(id).textContent = value; };
+const $=id=>document.getElementById(id);
+const put=(id,value)=>{$(id).textContent=value};
 
-let candles = [];
-let pendingTrade = null;
-let tradeHistory = [];
-
-function say(message){
- setText("status",message);
-}
+let candles=[];
+let pendingTrade=null;
+let history=[];
+let autoEnabled=true;
+let autoTimer=null;
+let scanning=false;
+let lastScanTime=0;
 
 function fmt(n){
  if(!Number.isFinite(n))return "—";
  return n.toFixed(n>=100?2:n>=1?3:5);
 }
 
+function status(message){
+ put("status",message);
+}
+
 function ema(values,period){
  if(values.length<period)return NaN;
  const k=2/(period+1);
- let v=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ let value=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
  for(let i=period;i<values.length;i++){
-  v=values[i]*k+v*(1-k);
+  value=values[i]*k+value*(1-k);
  }
- return v;
+ return value;
 }
 
 function rsi(values,period=14){
@@ -222,131 +239,140 @@ function rsi(values,period=14){
  }
  if(losses===0)return 100;
  if(gains===0)return 0;
- const rs=gains/losses;
- return 100-100/(1+rs);
+ return 100-100/(1+gains/losses);
 }
 
-function pivots(data){
+function getPivots(data){
  const highs=[],lows=[];
  for(let i=2;i<data.length-2;i++){
-  let isHigh=true,isLow=true;
+  let high=true,low=true;
   for(let j=i-2;j<=i+2;j++){
-   if(j===i)continue;
-   if(data[j].high>=data[i].high)isHigh=false;
-   if(data[j].low<=data[i].low)isLow=false;
+   if(i===j)continue;
+   if(data[j].high>=data[i].high)high=false;
+   if(data[j].low<=data[i].low)low=false;
   }
-  if(isHigh)highs.push({price:data[i].high,index:i});
-  if(isLow)lows.push({price:data[i].low,index:i});
+  if(high)highs.push({price:data[i].high,index:i});
+  if(low)lows.push({price:data[i].low,index:i});
  }
  return {highs,lows};
 }
 
 function structure(data){
- const p=pivots(data);
+ const piv=getPivots(data);
  const last=data[data.length-1];
- const previous=data[data.length-2];
- const sh=p.highs[p.highs.length-1];
- const sl=p.lows[p.lows.length-1];
+ const prev=data[data.length-2];
+ const sh=piv.highs[piv.highs.length-1];
+ const sl=piv.lows[piv.lows.length-1];
 
- let bos="No confirmed BOS";
+ let bos="No fresh BOS";
  let direction="Ranging";
  let choch="Not identified";
 
- if(sh&&last.close>sh.price&&previous.close<=sh.price){
+ if(sh&&last.close>sh.price&&prev.close<=sh.price){
   bos="Bullish BOS";
   direction="Bullish";
- }
- if(sl&&last.close<sl.price&&previous.close>=sl.price){
+ }else if(sl&&last.close<sl.price&&prev.close>=sl.price){
   bos="Bearish BOS";
   direction="Bearish";
+ }else if(sh&&sl){
+  if(last.close>sh.price)direction="Bullish";
+  else if(last.close<sl.price)direction="Bearish";
+  else if(last.close>sl.price&&last.close<sh.price){
+   direction=last.close>(sh.price+sl.price)/2?"Bullish bias":"Bearish bias";
+  }
  }
 
- const closes=data.map(x=>x.close);
- const fast=ema(closes,9);
- const slow=ema(closes,21);
+ const fast=ema(data.map(x=>x.close),9);
+ const slow=ema(data.map(x=>x.close),21);
 
- if(direction==="Bullish"&&fast<slow)choch="Possible bearish CHOCH";
- if(direction==="Bearish"&&fast>slow)choch="Possible bullish CHOCH";
+ if(bos==="Bullish BOS"&&fast<slow)choch="Possible bearish shift";
+ if(bos==="Bearish BOS"&&fast>slow)choch="Possible bullish shift";
 
- return {p,sh,sl,bos,direction,choch};
+ return {piv,sh,sl,bos,direction,choch};
 }
 
-function liquidity(data,s){
+function findSweep(data,s){
  const last=data[data.length-1];
- if(s.sh&&last.high>s.sh.price&&last.close<s.sh.price)
-  return "Buy-side sweep";
- if(s.sl&&last.low<s.sl.price&&last.close>s.sl.price)
-  return "Sell-side sweep";
+ if(s.sh&&last.high>s.sh.price&&last.close<s.sh.price)return "Buy-side liquidity swept";
+ if(s.sl&&last.low<s.sl.price&&last.close>s.sl.price)return "Sell-side liquidity swept";
  return "No confirmed sweep";
 }
 
 function findFVG(data){
  for(let i=data.length-1;i>=2&&i>data.length-25;i--){
   const a=data[i-2],c=data[i];
-  if(c.low>a.high)
-   return {type:"Bullish FVG",low:a.high,high:c.low};
-  if(c.high<a.low)
-   return {type:"Bearish FVG",low:c.high,high:a.low};
+  if(c.low>a.high)return {type:"Bullish FVG",low:a.high,high:c.low};
+  if(c.high<a.low)return {type:"Bearish FVG",low:c.high,high:a.low};
  }
  return null;
 }
 
 function findOB(data,direction){
- if(direction==="Ranging")return null;
+ const bullish=direction.includes("Bullish");
+ const bearish=direction.includes("Bearish");
+ if(!bullish&&!bearish)return null;
+
  for(let i=data.length-2;i>=Math.max(1,data.length-15);i--){
   const c=data[i];
-  if(direction==="Bullish"&&c.close<c.open)
-   return {type:"Bullish OB",low:c.low,high:c.high};
-  if(direction==="Bearish"&&c.close>c.open)
-   return {type:"Bearish OB",low:c.low,high:c.high};
+  if(bullish&&c.close<c.open)return {type:"Bullish OB estimate",low:c.low,high:c.high};
+  if(bearish&&c.close>c.open)return {type:"Bearish OB estimate",low:c.low,high:c.high};
  }
  return null;
 }
 
 function drawChart(data){
- const c=$("chart");
- const ctx=c.getContext("2d");
- const w=c.clientWidth||320,h=300;
+ const canvas=$("chart");
+ const ctx=canvas.getContext("2d");
+ const w=canvas.clientWidth||320,h=300;
  const dpr=window.devicePixelRatio||1;
- c.width=w*dpr;c.height=h*dpr;
+ canvas.width=w*dpr;
+ canvas.height=h*dpr;
  ctx.setTransform(dpr,0,0,dpr,0,0);
  ctx.clearRect(0,0,w,h);
 
  if(!data.length){
   ctx.fillStyle="#9eb0c5";
-  ctx.fillText("No candle data available",15,30);
+  ctx.fillText("Waiting for market data...",15,30);
   return;
  }
 
- const hi=Math.max(...data.map(x=>x.high));
- const lo=Math.min(...data.map(x=>x.low));
- const pad=(hi-lo)*.08||1;
- const min=lo-pad,max=hi+pad;
+ const high=Math.max(...data.map(x=>x.high));
+ const low=Math.min(...data.map(x=>x.low));
+ const padding=(high-low)*.08||1;
+ const min=low-padding,max=high+padding;
  const y=v=>h-20-(v-min)/(max-min)*(h-40);
  const step=w/data.length,cw=Math.max(2,step*.55);
 
  ctx.strokeStyle="#26374c";
  for(let i=0;i<5;i++){
   const yy=20+i*(h-40)/4;
-  ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0,yy);
+  ctx.lineTo(w,yy);
+  ctx.stroke();
  }
 
  data.forEach((d,i)=>{
   const x=i*step+step/2;
   const color=d.close>=d.open?"#22c55e":"#ef4444";
-  ctx.strokeStyle=color;ctx.fillStyle=color;
-  ctx.beginPath();ctx.moveTo(x,y(d.high));ctx.lineTo(x,y(d.low));ctx.stroke();
+  ctx.strokeStyle=color;
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.moveTo(x,y(d.high));
+  ctx.lineTo(x,y(d.low));
+  ctx.stroke();
   const top=y(Math.max(d.open,d.close));
   const bottom=y(Math.min(d.open,d.close));
   ctx.fillRect(x-cw/2,top,cw,Math.max(1,bottom-top));
  });
 
- ctx.fillStyle="#9eb0c5";ctx.font="11px system-ui";
+ ctx.fillStyle="#9eb0c5";
+ ctx.font="11px system-ui";
  ctx.fillText(fmt(max),5,13);
  ctx.fillText(fmt(min),5,h-5);
 }
 
-function normalizeRows(rows){
+function normalize(rows){
  return rows.map(x=>({
   time:x.datetime||x.date||x.timestamp,
   open:Number(x.open),
@@ -355,137 +381,166 @@ function normalizeRows(rows){
   close:Number(x.close)
  })).filter(x=>
   [x.open,x.high,x.low,x.close].every(Number.isFinite)
- ).reverse();
+ ).sort((a,b)=>new Date(a.time)-new Date(b.time));
 }
 
 async function fetchCandles(symbol,interval,key){
  const url=new URL("https://api.twelvedata.com/time_series");
  url.search=new URLSearchParams({
-  symbol:symbol,
-  interval:interval,
+  symbol,
+  interval,
   outputsize:"100",
+  order:"ASC",
+  format:"JSON",
   apikey:key
  }).toString();
 
- const response=await fetch(url.toString());
- if(!response.ok)throw new Error("Provider HTTP "+response.status);
- const json=await response.json();
-
- if(json.status==="error"||json.code||!json.values){
-  throw new Error(json.message||json.msg||"No "+interval+" data returned");
+ let response;
+ try{
+  response=await fetch(url.toString(),{cache:"no-store"});
+ }catch(error){
+  throw new Error("Network connection failed: "+error.message);
  }
 
- let rows=normalizeRows(json.values);
- if(rows.length<31)throw new Error("Not enough "+interval+" candles");
+ let json;
+ try{
+  json=await response.json();
+ }catch(error){
+  throw new Error("Provider returned an unreadable response.");
+ }
 
- // Exclude the newest candle to avoid using an unfinished candle.
- rows=rows.slice(0,-1);
- return rows;
+ if(!response.ok)throw new Error("HTTP "+response.status);
+
+ if(json.status==="error"||json.code||!json.values){
+  throw new Error(
+   "Twelve Data "+interval+": "+
+   (json.message||json.msg||"No candle data returned.")
+  );
+ }
+
+ let rows=normalize(json.values);
+ if(rows.length<32){
+  throw new Error("Not enough "+interval+" candles. Received "+rows.length+".");
+ }
+
+ // Exclude the latest possibly unfinished candle.
+ return rows.slice(0,-1);
 }
 
 function clearProposal(message){
  pendingTrade=null;
- setText("proposalStatus","NO PENDING TRADE");
+ put("proposalStatus","NO PENDING TRADE");
  $("proposalStatus").className="yellow";
- setText("proposalDirection","—");
- setText("proposalEntry","—");
- setText("proposalStop","—");
- setText("proposalTarget","—");
+ put("proposalDirection","—");
+ put("proposalEntry","—");
+ put("proposalStop","—");
+ put("proposalTarget","—");
  $("approveTrade").disabled=true;
  $("rejectTrade").disabled=true;
- setText("approvalMessage",message);
+ put("approvalMessage",message);
 }
 
 function showProposal(trade){
  pendingTrade={...trade};
- setText("proposalMarket","XAUUSD");
- setText("proposalDirection",trade.signal);
- setText("proposalEntry",fmt(trade.entry));
- setText("proposalStop",fmt(trade.stop));
- setText("proposalTarget",fmt(trade.target));
- setText("proposalRisk","R"+trade.riskAmount.toFixed(2));
- setText("proposalStatus","AWAITING YOUR DECISION");
+ put("proposalMarket",trade.symbol);
+ put("proposalDirection",trade.signal);
+ put("proposalEntry",fmt(trade.entry));
+ put("proposalStop",fmt(trade.stop));
+ put("proposalTarget",fmt(trade.target));
+ put("proposalRisk","R"+trade.risk.toFixed(2));
+ put("proposalStatus","AWAITING YOUR DECISION");
  $("proposalStatus").className="yellow";
  $("approveTrade").disabled=false;
  $("rejectTrade").disabled=false;
- setText("approvalMessage","Review the setup and verify the live MT5 price before deciding.");
+ put("approvalMessage","Review carefully. Check your live broker quote and calculate the correct lot size before any manual trade.");
 }
 
 function recordDecision(decision){
  if(!pendingTrade)return;
+ const t=pendingTrade;
 
- const trade=pendingTrade;
- tradeHistory.unshift({
+ history.unshift({
   decision,
-  signal:trade.signal,
-  entry:fmt(trade.entry),
+  symbol:t.symbol,
+  signal:t.signal,
+  entry:fmt(t.entry),
   time:new Date().toLocaleString()
  });
- tradeHistory=tradeHistory.slice(0,10);
+ history=history.slice(0,15);
 
- setText("tradeHistory",tradeHistory.map(x=>
-  x.time+" | "+x.signal+" | "+x.decision+" | Entry "+x.entry
+ put("tradeHistory",history.map(x=>
+  x.time+" | "+x.symbol+" | "+x.signal+" | "+x.decision+" | "+x.entry
  ).join("\n"));
 
  clearProposal(decision==="APPROVED"
-  ?"Approved for manual execution review. No MT5 order was placed."
+  ?"Decision recorded. No MT5 order was placed."
   :"Trade rejected. No order was placed.");
 }
 
 $("approveTrade").addEventListener("click",()=>recordDecision("APPROVED"));
 $("rejectTrade").addEventListener("click",()=>recordDecision("REJECTED"));
 
-function analyze(h4data,m15data,m5data){
- const h4close=h4data.map(x=>x.close);
- const h4fast=ema(h4close,9);
- const h4slow=ema(h4close,21);
- const h4last=h4data[h4data.length-1];
+function resetAnalysis(){
+ [
+  "h4","m15","m5","price","ema9","ema21","rsi",
+  "entry","stop","target","structure","bos","choch",
+  "sweep","fvg","ob"
+ ].forEach(id=>put(id,"—"));
 
- let h4direction="Ranging";
- if(h4fast>h4slow&&h4last.close>h4fast)h4direction="Bullish";
- if(h4fast<h4slow&&h4last.close<h4fast)h4direction="Bearish";
+ put("signal","WAIT");
+ $("signal").className="signal wait";
+ put("confirmation","WAIT");
+ $("confirmation").className="yellow";
+ put("reason","Waiting for valid market data.");
+ clearProposal("No valid market data. No trade can be approved.");
+}
 
- const m15s=structure(m15data);
- const sweep=liquidity(m15data,m15s);
- const fvg=findFVG(m15data);
- const ob=findOB(m15data,m15s.direction);
+function analyze(h4,m15,m5,symbol){
+ const h4close=h4.map(x=>x.close);
+ const hf=ema(h4close,9),hs=ema(h4close,21);
+ const hlast=h4[h4.length-1];
 
- const closes=m5data.map(x=>x.close);
- const fast=ema(closes,9);
- const slow=ema(closes,21);
- const rv=rsi(closes);
- const last=m5data[m5data.length-1];
- const previous=m5data[m5data.length-2];
+ let trend="Ranging";
+ if(hf>hs&&hlast.close>hf)trend="Bullish";
+ if(hf<hs&&hlast.close<hf)trend="Bearish";
 
- const bullishM5=
+ const ms=structure(m15);
+ const sweep=findSweep(m15,ms);
+ const fvg=findFVG(m15);
+ const ob=findOB(m15,ms.direction);
+
+ const closes=m5.map(x=>x.close);
+ const fast=ema(closes,9),slow=ema(closes,21);
+ const momentum=rsi(closes);
+ const last=m5[m5.length-1];
+ const prev=m5[m5.length-2];
+
+ const bullish=
   last.close>last.open&&
-  last.close>previous.high&&
-  last.close>fast&&fast>slow;
+  last.close>prev.high&&
+  last.close>fast&&fast>slow&&
+  momentum>50&&momentum<75;
 
- const bearishM5=
+ const bearish=
   last.close<last.open&&
-  last.close<previous.low&&
-  last.close<fast&&fast<slow;
+  last.close<prev.low&&
+  last.close<fast&&fast<slow&&
+  momentum<50&&momentum>25;
 
  let signal="WAIT";
 
- if(h4direction==="Bullish"&&
-    m15s.bos==="Bullish BOS"&&
-    bullishM5&&rv>50&&rv<75)signal="BUY";
-
- if(h4direction==="Bearish"&&
-    m15s.bos==="Bearish BOS"&&
-    bearishM5&&rv<50&&rv>25)signal="SELL";
+ if(trend==="Bullish"&&ms.bos==="Bullish BOS"&&bullish)signal="BUY";
+ if(trend==="Bearish"&&ms.bos==="Bearish BOS"&&bearish)signal="SELL";
 
  const entry=last.close;
  let stop=NaN,target=NaN;
 
  if(signal==="BUY"){
-  stop=Math.min(...m5data.slice(-6).map(x=>x.low));
+  stop=Math.min(...m5.slice(-6).map(x=>x.low));
   if(stop>=entry)signal="WAIT";
  }
  if(signal==="SELL"){
-  stop=Math.max(...m5data.slice(-6).map(x=>x.high));
+  stop=Math.max(...m5.slice(-6).map(x=>x.high));
   if(stop<=entry)signal="WAIT";
  }
 
@@ -493,105 +548,150 @@ function analyze(h4data,m15data,m5data){
  if(signal==="SELL")target=entry-2*(stop-entry);
 
  const balance=Number($("balance").value);
- const riskAmount=balance*.01;
+ const risk=balance*.01;
 
- setText("h4",h4direction);
- setText("m15",m15s.direction+" / "+m15s.bos);
- setText("m5",bullishM5?"Bullish confirmation":
-  bearishM5?"Bearish confirmation":"No confirmation");
+ put("h4",trend);
+ put("m15",ms.direction+" / "+ms.bos);
+ put("m5",bullish?"Bullish confirmation":bearish?"Bearish confirmation":"No confirmation");
 
- setText("confirmation",signal);
- $("confirmation").className=signal==="BUY"?"green":
-  signal==="SELL"?"red":"yellow";
+ put("confirmation",signal);
+ $("confirmation").className=signal==="BUY"?"green":signal==="SELL"?"red":"yellow";
 
- setText("price",fmt(last.close));
- setText("ema9",fmt(fast));
- setText("ema21",fmt(slow));
- setText("rsi",fmt(rv));
+ put("price",fmt(last.close));
+ put("ema9",fmt(fast));
+ put("ema21",fmt(slow));
+ put("rsi",fmt(momentum));
 
- setText("signal",signal);
+ put("signal",signal);
  $("signal").className="signal "+signal.toLowerCase();
 
- setText("entry",signal==="WAIT"?"—":fmt(entry));
- setText("stop",signal==="WAIT"?"—":fmt(stop));
- setText("target",signal==="WAIT"?"—":fmt(target));
+ put("entry",signal==="WAIT"?"—":fmt(entry));
+ put("stop",signal==="WAIT"?"—":fmt(stop));
+ put("target",signal==="WAIT"?"—":fmt(target));
 
- setText("structure",m15s.direction);
- setText("bos",m15s.bos);
- setText("choch",m15s.choch);
- setText("sweep",sweep);
- setText("fvg",fvg?
-  fvg.type+" ("+fmt(fvg.low)+" - "+fmt(fvg.high)+")":
-  "No recent FVG");
- setText("ob",ob?
-  ob.type+" ("+fmt(ob.low)+" - "+fmt(ob.high)+")":
-  "Not identified");
+ put("structure",ms.direction);
+ put("bos",ms.bos);
+ put("choch",ms.choch);
+ put("sweep",sweep);
+ put("fvg",fvg?fvg.type+" ("+fmt(fvg.low)+" - "+fmt(fvg.high)+")":"No recent FVG");
+ put("ob",ob?ob.type+" ("+fmt(ob.low)+" - "+fmt(ob.high)+")":"Not identified");
+ put("riskamount","R"+risk.toFixed(2)+" (1%)");
 
- setText("riskamount",balance>0?
-  "R"+riskAmount.toFixed(2)+" (1%)":"Enter balance");
-
- const reason=signal==="BUY"
-  ?"Bullish H4, M15 BOS and M5 confirmation. Verify price, spread and risk."
+ put("reason",signal==="BUY"
+  ?"Bullish H4, fresh M15 bullish BOS and bullish M5 momentum. Verify spread and risk."
   :signal==="SELL"
-  ?"Bearish H4, M15 BOS and M5 confirmation. Verify price, spread and risk."
-  :"WAIT: all required conditions are not aligned.";
-
- setText("reason",reason);
+  ?"Bearish H4, fresh M15 bearish BOS and bearish M5 momentum. Verify spread and risk."
+  :"WAIT: all required conditions are not aligned.");
 
  if(signal==="BUY"||signal==="SELL"){
-  showProposal({signal,entry,stop,target,riskAmount});
+  showProposal({signal,entry,stop,target,risk,symbol});
  }else{
   clearProposal("No confirmed setup. Waiting for the next opportunity.");
  }
 }
 
 async function scan(){
+ if(scanning)return;
+
  const key=$("apikey").value.trim();
  const symbol=$("symbol").value;
  const balance=Number($("balance").value);
 
  if(!key){
-  say("Please enter your Twelve Data API key.");
-  $("apikey").focus();return;
- }
- if(!Number.isFinite(balance)||balance<=0){
-  say("Enter a valid account balance.");
-  $("balance").focus();return;
+  status("Enter your Twelve Data API key.");
+  $("apikey").focus();
+  return;
  }
 
+ if(!Number.isFinite(balance)||balance<=0){
+  status("Enter a valid account balance.");
+  return;
+ }
+
+ scanning=true;
  $("scan").disabled=true;
- say("Fetching H4, M15 and M5 candles...");
+ resetAnalysis();
+ candles=[];
+ drawChart([]);
 
  try{
-  const results=await Promise.all([
-   fetchCandles(symbol,"4h",key),
-   fetchCandles(symbol,"15min",key),
-   fetchCandles(symbol,"5min",key)
-  ]);
+  status("1/3 · Fetching H4 candles...");
+  const h4=await fetchCandles(symbol,"4h",key);
 
-  const h4=results[0],m15=results[1],m5=results[2];
+  status("2/3 · H4 received. Fetching M15...");
+  const m15=await fetchCandles(symbol,"15min",key);
+
+  status("3/3 · M15 received. Fetching M5...");
+  const m5=await fetchCandles(symbol,"5min",key);
+
   candles=m5;
   drawChart(candles);
-  analyze(h4,m15,m5);
+  analyze(h4,m15,m5,symbol);
 
-  say("Analysis updated · XAUUSD · H4 / M15 / M5 · Twelve Data");
+  lastScanTime=Date.now();
+  status("SUCCESS · "+symbol+" · H4 / M15 / M5 · Updated "+new Date().toLocaleTimeString());
 
  }catch(error){
-  candles=[];drawChart([]);
-  setText("signal","WAIT");
-  $("signal").className="signal wait";
-  setText("confirmation","WAIT");
-  setText("reason","No signal generated: "+error.message);
-  clearProposal("No valid market data. No trade can be approved.");
-  say("DATA ERROR: "+error.message);
+  candles=[];
+  drawChart([]);
+  resetAnalysis();
+  put("reason","DATA ERROR: "+error.message);
+  status("DATA ERROR · "+error.message);
  }finally{
+  scanning=false;
   $("scan").disabled=false;
  }
 }
 
+function updateAutoButton(){
+ $("autoToggle").textContent=autoEnabled?"AUTO SCAN: ON":"AUTO SCAN: OFF";
+ $("autoToggle").style.background=autoEnabled?"#15803d":"#475569";
+}
+
+function startAuto(){
+ if(autoTimer)clearInterval(autoTimer);
+ autoTimer=setInterval(()=>{
+  if(autoEnabled&&!document.hidden){
+   scan();
+  }
+ },300000);
+}
+
 $("scan").addEventListener("click",scan);
+
+$("autoToggle").addEventListener("click",()=>{
+ autoEnabled=!autoEnabled;
+ updateAutoButton();
+ if(autoEnabled){
+  status("Automatic scanning enabled. Next refresh in five minutes.");
+ }else{
+  status("Automatic scanning paused. Manual scan remains available.");
+ }
+});
+
+$("symbol").addEventListener("change",()=>{
+ resetAnalysis();
+ candles=[];
+ drawChart([]);
+ status("Market changed. Tap Scan Market to analyse "+$("symbol").value+".");
+});
+
+$("balance").addEventListener("change",()=>{
+ const b=Number($("balance").value);
+ put("riskamount",b>0?"R"+(b*.01).toFixed(2)+" (1%)":"Enter balance");
+});
+
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden&&autoEnabled&&Date.now()-lastScanTime>=300000){
+  scan();
+ }
+});
+
 window.addEventListener("resize",()=>drawChart(candles));
+
+updateAutoButton();
 drawChart([]);
+startAuto();
 </script>
 </body>
 </html>
