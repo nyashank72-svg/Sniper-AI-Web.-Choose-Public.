@@ -206,12 +206,50 @@ async function getJson(path){
 }
 async function loadMacro(){
  try{
-  const m=await getJson("/api/market"),markets=m.markets||{};
-  const show=(key)=>markets[key]?.ok?fmt(Number(markets[key].price),key==="XAUUSD"?2:4):"Unavailable";
-  $("corrGold").textContent=show("XAUUSD");$("corrDxy").textContent=show("DXY");$("corrZar").textContent=show("USDZAR");
-  const d=markets.DXY?.price,g=markets.XAUUSD?.price;
-  $("correlationNote").textContent=Number.isFinite(Number(d))&&Number.isFinite(Number(g))?"Live reference quotes loaded. Watch whether DXY strength is opposing gold; compare direction and timing rather than treating this as a mechanical signal. USDZAR is additional context, not a direct gold trigger.":"Macro quotes partly unavailable. Do not infer correlation from missing data.";
- }catch(e){$("corrGold").textContent="—";$("corrDxy").textContent="—";$("corrZar").textContent="—";$("correlationNote").textContent="Macro feed unavailable: "+e.message}
+  const m=await getJson("/api/market");
+  // V5 Worker responses may expose either {markets:{...}} or
+  // {results:[{symbol,ok,quote:{mid,bid,ask,...}}]}.
+  const markets={...(m.markets||{})};
+  if(Array.isArray(m.results)){
+   for(const item of m.results){
+    if(!item||!item.symbol)continue;
+    const q=item.quote||item;
+    const bid=Number(q.bid),ask=Number(q.ask),mid=Number(q.mid);
+    const price=Number.isFinite(mid)&&mid>0?mid:
+      Number.isFinite(bid)&&bid>0&&Number.isFinite(ask)&&ask>0?(bid+ask)/2:
+      Number(q.price);
+    markets[item.symbol]={...item,...q,ok:item.ok!==false&&Number.isFinite(price)&&price>0,price};
+   }
+  }
+  const priceFor=key=>{
+   const item=markets[key]||{};
+   const q=item.quote||item;
+   const direct=Number(item.price??q.price??q.mid);
+   if(Number.isFinite(direct)&&direct>0)return direct;
+   const bid=Number(q.bid),ask=Number(q.ask);
+   return Number.isFinite(bid)&&bid>0&&Number.isFinite(ask)&&ask>0?(bid+ask)/2:NaN;
+  };
+  const show=(key)=>{
+   const p=priceFor(key);
+   if(!Number.isFinite(p))return "Unavailable";
+   return fmt(p,key==="XAUUSD"?2:key==="USDZAR"?4:3);
+  };
+  $("corrGold").textContent=show("XAUUSD");
+  $("corrDxy").textContent=show("DXY");
+  $("corrZar").textContent=show("USDZAR");
+  const allGood=["XAUUSD","DXY","USDZAR"].every(k=>Number.isFinite(priceFor(k)));
+  const dxyDirection=(markets.DXY?.direction||markets.DXY?.quote?.direction||"").toUpperCase();
+  const goldDirection=(markets.XAUUSD?.direction||markets.XAUUSD?.quote?.direction||"").toUpperCase();
+  let note=allGood
+   ?"All three live intermarket quotes are connected. DXY is contextual for gold; USDZAR is an additional risk and USD-strength reference, not a fixed inverse signal."
+   :"One or more intermarket quotes are missing. Do not infer a relationship from unavailable data.";
+  if(allGood&&dxyDirection)note+=" DXY feed direction: "+dxyDirection+".";
+  if(allGood&&goldDirection)note+=" Gold feed direction: "+goldDirection+".";
+  $("correlationNote").textContent=note;
+ }catch(e){
+  $("corrGold").textContent="—";$("corrDxy").textContent="—";$("corrZar").textContent="—";
+  $("correlationNote").textContent="Macro feed unavailable: "+e.message;
+ }
  try{
   const n=await getJson("/api/news"),events=Array.isArray(n.events)?n.events:[];
   $("newsStatus").textContent=events.length?events.length+" events":"No events returned";
