@@ -205,50 +205,39 @@ async function getJson(path){
  return j;
 }
 async function loadMacro(){
+ const ids={XAUUSD:"corrGold",DXY:"corrDxy",USDZAR:"corrZar"};
  try{
-  const m=await getJson("/api/market");
-  // V5 Worker responses may expose either {markets:{...}} or
-  // {results:[{symbol,ok,quote:{mid,bid,ask,...}}]}.
-  const markets={...(m.markets||{})};
-  if(Array.isArray(m.results)){
-   for(const item of m.results){
-    if(!item||!item.symbol)continue;
-    const q=item.quote||item;
-    const bid=Number(q.bid),ask=Number(q.ask),mid=Number(q.mid);
-    const price=Number.isFinite(mid)&&mid>0?mid:
-      Number.isFinite(bid)&&bid>0&&Number.isFinite(ask)&&ask>0?(bid+ask)/2:
-      Number(q.price);
-    markets[item.symbol]={...item,...q,ok:item.ok!==false&&Number.isFinite(price)&&price>0,price};
-   }
+  const payload=await getJson("/api/market");
+  // Accept the Worker array response and legacy keyed response.
+  const rows=Array.isArray(payload.results)?payload.results:
+    Array.isArray(payload.data?.results)?payload.data.results:[];
+  const keyed=payload.markets&&typeof payload.markets==="object"?payload.markets:{};
+  const readQuote=(symbol)=>{
+   const row=rows.find(x=>String(x?.symbol||"").toUpperCase()===symbol);
+   const raw=row?.quote||row||keyed[symbol]?.quote||keyed[symbol]||{};
+   const bid=Number(raw.bid),ask=Number(raw.ask),mid=Number(raw.mid);
+   const price=Number.isFinite(mid)&&mid>0?mid:
+     Number.isFinite(bid)&&bid>0&&Number.isFinite(ask)&&ask>0?(bid+ask)/2:
+     Number(raw.price);
+   const valid=row?row.ok!==false:true;
+   return {price:Number.isFinite(price)&&price>0&&valid?price:NaN,
+     direction:String(raw.direction||row?.direction||"").toUpperCase(),
+     stale:raw.stale===true};
+  };
+  const quotes={XAUUSD:readQuote("XAUUSD"),DXY:readQuote("DXY"),USDZAR:readQuote("USDZAR")};
+  for(const symbol of Object.keys(ids)){
+   const q=quotes[symbol];
+   $(ids[symbol]).textContent=Number.isFinite(q.price)?fmt(q.price,symbol==="XAUUSD"?2:symbol==="USDZAR"?4:3):"Unavailable";
   }
-  const priceFor=key=>{
-   const item=markets[key]||{};
-   const q=item.quote||item;
-   const direct=Number(item.price??q.price??q.mid);
-   if(Number.isFinite(direct)&&direct>0)return direct;
-   const bid=Number(q.bid),ask=Number(q.ask);
-   return Number.isFinite(bid)&&bid>0&&Number.isFinite(ask)&&ask>0?(bid+ask)/2:NaN;
-  };
-  const show=(key)=>{
-   const p=priceFor(key);
-   if(!Number.isFinite(p))return "Unavailable";
-   return fmt(p,key==="XAUUSD"?2:key==="USDZAR"?4:3);
-  };
-  $("corrGold").textContent=show("XAUUSD");
-  $("corrDxy").textContent=show("DXY");
-  $("corrZar").textContent=show("USDZAR");
-  const allGood=["XAUUSD","DXY","USDZAR"].every(k=>Number.isFinite(priceFor(k)));
-  const dxyDirection=(markets.DXY?.direction||markets.DXY?.quote?.direction||"").toUpperCase();
-  const goldDirection=(markets.XAUUSD?.direction||markets.XAUUSD?.quote?.direction||"").toUpperCase();
+  const allGood=Object.values(quotes).every(q=>Number.isFinite(q.price)&&!q.stale);
   let note=allGood
-   ?"All three live intermarket quotes are connected. DXY is contextual for gold; USDZAR is an additional risk and USD-strength reference, not a fixed inverse signal."
-   :"One or more intermarket quotes are missing. Do not infer a relationship from unavailable data.";
-  if(allGood&&dxyDirection)note+=" DXY feed direction: "+dxyDirection+".";
-  if(allGood&&goldDirection)note+=" Gold feed direction: "+goldDirection+".";
+   ?"All three live quotes received. DXY is contextual for gold; USDZAR is an additional USD/risk reference, not a fixed inverse signal. Correlation is not calculated from a single snapshot."
+   :"Partial macro data: at least one quote is missing, invalid or stale. Correlation is not assessed; missing data is never treated as a signal.";
+  if(allGood)note+=" Feed directions — Gold: "+(quotes.XAUUSD.direction||"not supplied")+", DXY: "+(quotes.DXY.direction||"not supplied")+", USDZAR: "+(quotes.USDZAR.direction||"not supplied")+".";
   $("correlationNote").textContent=note;
  }catch(e){
-  $("corrGold").textContent="—";$("corrDxy").textContent="—";$("corrZar").textContent="—";
-  $("correlationNote").textContent="Macro feed unavailable: "+e.message;
+  for(const id of Object.values(ids))$(id).textContent="Unavailable";
+  $("correlationNote").textContent="Macro request failed: "+(e?.message||"unknown error")+". No correlation inferred.";
  }
  try{
   const n=await getJson("/api/news"),events=Array.isArray(n.events)?n.events:[];
