@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4f7fb">
-<title>TradeSniper AI V6 — Smart Confirmation Engine</title>
+<title>TradeSniper AI V7 — Intermarket Confirmation Engine</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#f4f7fb;--panel:#fff;--ink:#17243a;--muted:#718096;--line:#e5ebf3;--blue:#2864df;--green:#078b68;--red:#d94b62;--amber:#b7791f;--shadow:0 8px 26px #1b36500d}
@@ -18,7 +18,7 @@
 </head>
 <body>
 <header class="top"><div class="topin">
-  <div class="brand"><div class="logo">⌁</div><div>TradeSniper AI<small>V6 · SMART CONFIRMATION ENGINE</small></div></div>
+  <div class="brand"><div class="logo">⌁</div><div>TradeSniper AI<small>V7 · INTERMARKET CONFIRMATION ENGINE</small></div></div>
   <div class="status"><i class="dot"></i><span id="connection">Connecting to V6 Worker…</span></div>
 </div></header>
 <main class="wrap">
@@ -29,6 +29,7 @@
         <option value="XAUUSD">XAUUSD · Gold</option>
         <option value="DXY">DXY · Dollar index</option>
         <option value="USDZAR">USDZAR · Dollar/Rand</option>
+        <option value="USDJPY">USDJPY · Dollar/Yen</option>
       </select>
       <select class="control" id="interval" aria-label="Chart timeframe"><option value="5m">M5</option><option value="15m">M15</option></select>
       <button class="primary" id="refresh">↻ Refresh</button>
@@ -37,7 +38,7 @@
   <section class="grid">
     <article class="card"><div class="metric-label">Live price</div><div class="metric" id="price">—</div><div class="metric-foot" id="priceSource">Waiting for quote</div></article>
     <article class="card"><div class="metric-label">Trade decision</div><div class="metric wait" id="bias">WAIT</div><div class="metric-foot" id="biasNote">Waiting for candle confirmation</div></article>
-    <article class="card"><div class="metric-label">Higher-timeframe proxy</div><div class="metric" id="trend">—</div><div class="metric-foot">M15/M5 EMA structure · not H4 data</div></article>
+    <article class="card"><div class="metric-label">H4 / H1 directional bias</div><div class="metric" id="trend">—</div><div class="metric-foot">Calculated from actual closed H4 and H1 candles</div></article>
     <article class="card"><div class="metric-label">Confluence score</div><div class="metric" id="confidence">—</div><div class="metric-foot">Rule-based checklist score, not win probability</div></article>
   </section>
   <section class="main">
@@ -65,6 +66,7 @@
       <div class="rows"><span>H1 directional bias</span><b id="mtfH1">Loading…</b></div>
       <div class="rows"><span>M15 structure</span><b id="mtfM15">Loading…</b></div>
       <div class="rows"><span>M5 entry trigger</span><b id="mtfM5">Loading…</b></div>
+      <div class="rows"><span>Macro confirmation</span><b id="macroGate" class="wait">Loading…</b></div>
       <div class="rows"><span>South African session</span><b id="sessionState">Checking…</b></div>
       <div class="rows"><span>Confirmation gate</span><b id="gateState" class="wait">WAIT</b></div>
       <div class="explain" id="mtfNote" style="margin-top:10px">A signal requires aligned H4/H1 bias, M15 structure, a displacement-based M5 trigger and an active London or New York window. Session windows use each market’s local clock; check high-impact USD news separately.</div>
@@ -82,8 +84,13 @@
       <div class="panel-head"><div class="panel-title">Gold macro dashboard</div><span class="pill">INTERMARKET</span></div>
       <div class="rows"><span>XAUUSD</span><b id="corrGold">—</b></div>
       <div class="rows"><span>DXY</span><b id="corrDxy">—</b></div>
+      <div class="rows"><span>USDJPY</span><b id="corrJpy">—</b></div>
       <div class="rows"><span>USDZAR</span><b id="corrZar">—</b></div>
-      <div class="explain" id="correlationNote" style="margin-top:9px">For gold, a rising DXY often acts as headwind and a falling DXY can be supportive. USDZAR is contextual, not a fixed inverse signal. These are relationships to monitor, not calculated correlation coefficients.</div>
+      <div class="rows"><span>Gold ↔ DXY rolling correlation</span><b id="corrDxyValue">—</b></div>
+      <div class="rows"><span>Gold ↔ USDJPY rolling correlation</span><b id="corrJpyValue">—</b></div>
+      <div class="rows"><span>Gold ↔ USDZAR rolling correlation</span><b id="corrZarValue">—</b></div>
+      <div class="rows"><span>Intermarket confirmation</span><b id="macroStatus" class="wait">Loading…</b></div>
+      <div class="explain" id="correlationNote" style="margin-top:9px">Rolling correlation is calculated from synchronized closed-candle returns. Macro instruments confirm or challenge the gold setup; they never create a trade by themselves.</div>
       <div class="rows" style="margin-top:7px"><span>US high-impact calendar</span><b id="newsStatus">Loading…</b></div>
       <div class="explain" id="newsText">Calendar feed will appear when available.</div>
     </article>
@@ -98,13 +105,13 @@
     </article>
   </section>
   <div class="notice"><b>Risk notice:</b> TradeSniper AI is a rule-based analysis aid, not a prediction service or financial advice. It does not place orders and is not connected to Deriv or MT5. ICT labels are simplified candle-based approximations; confirm levels on your own chart. Always verify quotes, spread, session and high-impact news conditions before trading. The automated session window is a time filter, not a news blackout.</div>
-  <div class="foot">TRADE SNIPER AI V6 · INDEPENDENT DATA · SIGNALS ONLY · BROKER ORDERS DISABLED</div>
+  <div class="foot">TRADE SNIPER AI V7 · INDEPENDENT DATA · SIGNALS ONLY · BROKER ORDERS DISABLED</div>
 </main>
 <script>
 (()=>{"use strict";
 const API="https://tradesniper-ai-v5.nyashank72.workers.dev";
 const $=id=>document.getElementById(id);
-let chart,candlesSeries,ema9Series,ema21Series,busy=false,lastBars=[],macroQuotes={};
+let chart,candlesSeries,ema9Series,ema21Series,busy=false,lastBars=[],macroQuotes={},macroState={status:"LOADING",direction:null,score:0,detail:"Waiting for synchronized intermarket candles."};
 const fmt=(n,d=2)=>Number.isFinite(n)?n.toFixed(d):"—";
 const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
 function initChart(){
@@ -207,6 +214,7 @@ async function loadMultiTimeframe(symbol){
  const ids={h4:"mtfH4",h1:"mtfH1",m15:"mtfM15",m5:"mtfM5"};
  if(symbol!=="XAUUSD"){
   Object.values(ids).forEach(id=>$(id).textContent="Gold engine only");
+  $("macroGate").textContent="GOLD ONLY";$("macroStatus").textContent="Gold engine only";
   $("sessionState").textContent=sessionInfo().label;
   $("gateState").textContent="WAIT · XAUUSD only";
   $("mtfNote").textContent="The strict ICT confirmation engine is focused on XAUUSD. Other symbols remain chart/quote views.";
@@ -226,12 +234,16 @@ async function loadMultiTimeframe(symbol){
   const b4=trendBias(h4),b1=trendBias(h1),s15=structure(m15),dir=b4===b1&&["BULLISH","BEARISH"].includes(b4)?(b4==="BULLISH"?"BUY":"SELL"):"WAIT";
   const m15ok=dir==="BUY"?s15.bull:dir==="SELL"?s15.bear:false;
   const trig=dir==="WAIT"?{ok:false,label:"Blocked by H4/H1"}:m5Trigger(m5,dir);
+  const macroPass=macroState.status==="CONFIRMED"&&macroState.direction===dir;
   const session=sessionInfo();
   $("mtfH4").textContent=b4;$("mtfH1").textContent=b1;
+  $("trend").textContent=b4===b1&&["BULLISH","BEARISH"].includes(b4)?b4:"MIXED / WAIT";
+  $("macroGate").textContent=macroPass?"CONFIRMED · "+dir:macroState.status+" · "+(macroState.direction||"NO BIAS");
+  $("macroGate").className=macroPass?"good":"wait";
   $("mtfM15").textContent=s15.label+ (m15ok?" · aligned":" · no aligned break");
   $("mtfM5").textContent=trig.label;
   $("sessionState").textContent=session.label;
-  const all=dataFresh&&dir!=="WAIT"&&m15ok&&trig.ok&&session.active;
+  const all=dataFresh&&dir!=="WAIT"&&m15ok&&trig.ok&&macroPass&&session.active;
   const finalAction=all?dir:"WAIT";
   $("gateState").textContent=finalAction+(all?" · PASSED":" · BLOCKED");
   $("gateState").className=finalAction==="WAIT"?"wait":"good";
@@ -240,8 +252,9 @@ async function loadMultiTimeframe(symbol){
   if(dir==="WAIT")reasons.push("H4 and H1 are not aligned");
   if(dir!=="WAIT"&&!m15ok)reasons.push("M15 has no matching structure break");
   if(dir!=="WAIT"&&!trig.ok)reasons.push("M5 displacement/sweep-or-FVG trigger is incomplete");
+  if(dir!=="WAIT"&&!macroPass)reasons.push("intermarket confirmation is missing, mixed or points against the H4/H1 bias");
   if(!session.active)reasons.push("outside preferred London/New York window");
-  $("mtfNote").textContent=all?`${dir} gate passed: closed H4/H1 bias aligned, closed M15 structure agrees, closed M5 trigger confirmed, all feeds fresh and preferred session active. Verify spread, news and stop placement manually.`:"WAIT: "+reasons.join("; ")+(reasons.length?".":"Required data unavailable.");
+  $("mtfNote").textContent=all?`${dir} gate passed: real closed H4/H1 bias aligned, closed M15 structure agrees, closed M5 trigger confirmed, DXY plus at least one secondary market confirm gold, all feeds fresh and preferred session active. Verify spread, news and stop placement manually.`:"WAIT: "+reasons.join("; ")+(reasons.length?".":"Required data unavailable.");
   // The multi-timeframe gate is authoritative for gold; never upgrade a WAIT to a trade.
   if(finalAction==="WAIT")setAction("WAIT",reasons[0]||"Multi-timeframe confirmation incomplete");
   else setAction(dir,"Multi-timeframe gate passed · verify news, spread and risk before acting");
@@ -280,7 +293,6 @@ function renderAnalysis(b,symbol,interval){
  $("priceSource").textContent="BiQuote OHLC · "+b.length+" candles";
  $("emas").textContent=fmt(e9.at(-1),symbol==="XAUUSD"?2:5)+" / "+fmt(e21.at(-1),symbol==="XAUUSD"?2:5);
  $("rsi").textContent=fmt(rv,1);$("macd").textContent=fmt(mh,6);
- $("trend").textContent=up?"BULLISH":down?"BEARISH":"MIXED";
  $("confidence").textContent=score+"%";
  $("structure").textContent=st.label;$("sweep").textContent=sw;$("fvg").textContent=gap;
  $("emaState").textContent=up?"Bullish":down?"Bearish":"Mixed";
@@ -288,9 +300,9 @@ function renderAnalysis(b,symbol,interval){
  $("ob").textContent=orderBlock(b,action==="BUY"?"BUY":action==="SELL"?"SELL":null);
  $("entryConfirm").textContent=action==="WAIT"?"Not confirmed": "Candle + confluence present";
  $("updated").textContent=new Date(last.time*1000).toLocaleTimeString();
- setAction(action,action==="WAIT"?"Stand aside · "+(reasons[0]||"wait for confirmation"):"Checklist aligned · verify entry, stop and spread");
+ setAction("WAIT","Technical checklist only · awaiting H4/H1, M15, M5 and intermarket confirmation");
  $("tf").textContent=interval==="5m"?"M5":"M15";
- $("explanation").innerHTML=`EMA structure is <b>${up?"bullish":down?"bearish":"mixed"}</b>; MACD histogram is <b>${momUp?"positive":momDown?"negative":"flat"}</b>. RSI is <b>${Number.isFinite(rv)?fmt(rv,1):"unavailable"}</b>. Structure: <b>${st.label}</b>; liquidity: <b>${sw}</b>; imbalance: <b>${gap}</b>. ${action==="WAIT"?"No complete entry trigger is present. Waiting is the signal.":"A rule-based candidate is present. Confirm the higher-timeframe draw, session, news and a logical stop manually."}`;
+ $("explanation").innerHTML=`Technical context only: EMA structure is <b>${up?"bullish":down?"bearish":"mixed"}</b>; MACD histogram is <b>${momUp?"positive":momDown?"negative":"flat"}</b>. RSI is <b>${Number.isFinite(rv)?fmt(rv,1):"unavailable"}</b>. Structure: <b>${st.label}</b>; liquidity: <b>${sw}</b>; imbalance: <b>${gap}</b>. These figures are confirmation inputs, not standalone trade instructions.`;
  const ema9Data=b.map((x,i)=>({time:x.time,value:e9[i]})),ema21Data=b.map((x,i)=>({time:x.time,value:e21[i]}));
  ema9Series.setData(ema9Data);ema21Series.setData(ema21Data);
 }
@@ -300,41 +312,79 @@ async function getJson(path){
  if(!r.ok||j.error)throw new Error(j.error||"Worker request failed ("+r.status+")");
  return j;
 }
+function pearson(xs,ys){
+ if(xs.length!==ys.length||xs.length<20)return NaN;
+ const mx=mean(xs),my=mean(ys);let num=0,dx=0,dy=0;
+ for(let i=0;i<xs.length;i++){const a=xs[i]-mx,b=ys[i]-my;num+=a*b;dx+=a*a;dy+=b*b}
+ return dx===0||dy===0?NaN:num/Math.sqrt(dx*dy);
+}
+function pairedReturns(goldBars,otherBars){
+ const gm=new Map(goldBars.filter(x=>!x.isOpen).map(x=>[x.time,x.close]));
+ const om=new Map(otherBars.filter(x=>!x.isOpen).map(x=>[x.time,x.close]));
+ const times=[...gm.keys()].filter(t=>om.has(t)).sort((a,b)=>a-b);
+ const gr=[],or=[];
+ for(let i=1;i<times.length;i++){
+  const gp=gm.get(times[i-1]),gc=gm.get(times[i]),op=om.get(times[i-1]),oc=om.get(times[i]);
+  if(gp>0&&gc>0&&op>0&&oc>0){gr.push(Math.log(gc/gp));or.push(Math.log(oc/op));}
+ }
+ return {gold:gr,other:or,count:gr.length};
+}
+function macroPair(goldBars,otherBars){
+ const p=pairedReturns(goldBars,otherBars),n=Math.min(60,p.count);
+ if(n<20)return {corr:NaN,aligned:false,reason:"Insufficient synchronized candles",count:n};
+ const g=p.gold.slice(-n),o=p.other.slice(-n),corr=pearson(g,o);
+ const recentGold=g.slice(-3).reduce((a,b)=>a+b,0),recentOther=o.slice(-3).reduce((a,b)=>a+b,0);
+ const usable=Number.isFinite(corr)&&Math.abs(corr)>=0.15&&Math.abs(recentGold)>1e-7&&Math.abs(recentOther)>1e-7;
+ const aligned=usable&&Math.sign(recentGold*recentOther)===Math.sign(corr);
+ const opposed=usable&&!aligned;
+ return {corr,aligned,opposed,count:n,goldMove:recentGold,otherMove:recentOther,relationship:!Number.isFinite(corr)||Math.abs(corr)<0.15?"WEAK / NEUTRAL":corr<0?"INVERSE":"POSITIVE"};
+}
 async function loadMacro(){
- const ids={XAUUSD:"corrGold",DXY:"corrDxy",USDZAR:"corrZar"};
+ const ids={XAUUSD:"corrGold",DXY:"corrDxy",USDJPY:"corrJpy",USDZAR:"corrZar"};
  try{
-  const payload=await getJson("/api/market");
-  // Accept the Worker array response and legacy keyed response.
-  const rows=Array.isArray(payload.results)?payload.results:
-    Array.isArray(payload.data?.results)?payload.data.results:[];
+  const [payload,inter]=await Promise.all([
+   getJson("/api/market"),
+   getJson("/api/intermarket?interval=5m&limit=120")
+  ]);
   const keyed=payload.markets&&typeof payload.markets==="object"?payload.markets:{};
+  const rows=Array.isArray(payload.results)?payload.results:[];
   const readQuote=(symbol)=>{
    const row=rows.find(x=>String(x?.symbol||"").toUpperCase()===symbol);
    const raw=row?.quote||row||keyed[symbol]?.quote||keyed[symbol]||{};
-   const bid=Number(raw.bid),ask=Number(raw.ask),mid=Number(raw.mid);
-   const price=Number.isFinite(mid)&&mid>0?mid:
-     Number.isFinite(bid)&&bid>0&&Number.isFinite(ask)&&ask>0?(bid+ask)/2:
-     Number(raw.price);
-   const valid=row?row.ok!==false:true;
-   return {price:Number.isFinite(price)&&price>0&&valid?price:NaN,
-     direction:String(raw.direction||row?.direction||"").toUpperCase(),
-     stale:raw.stale===true};
+   const price=Number(raw.price??raw.mid??(Number(raw.bid)>0&&Number(raw.ask)>0?(Number(raw.bid)+Number(raw.ask))/2:NaN));
+   return {price:Number.isFinite(price)&&price>0&&raw.ok!==false?price:NaN,stale:raw.stale===true,provider:raw.provider||""};
   };
-  const quotes={XAUUSD:readQuote("XAUUSD"),DXY:readQuote("DXY"),USDZAR:readQuote("USDZAR")};
-  macroQuotes=quotes;
-  for(const symbol of Object.keys(ids)){
-   const q=quotes[symbol];
-   $(ids[symbol]).textContent=Number.isFinite(q.price)?fmt(q.price,symbol==="XAUUSD"?2:symbol==="USDZAR"?4:3):"Unavailable";
-  }
-  const allGood=Object.values(quotes).every(q=>Number.isFinite(q.price)&&!q.stale);
-  let note=allGood
-   ?"All three live quotes received. DXY is contextual for gold; USDZAR is an additional USD/risk reference, not a fixed inverse signal. Correlation is not calculated from a single snapshot."
-   :"Partial macro data: at least one quote is missing, invalid or stale. Correlation is not assessed; missing data is never treated as a signal.";
-  if(allGood)note+=" Feed directions — Gold: "+(quotes.XAUUSD.direction||"not supplied")+", DXY: "+(quotes.DXY.direction||"not supplied")+", USDZAR: "+(quotes.USDZAR.direction||"not supplied")+".";
-  $("correlationNote").textContent=note;
+  const quotes=Object.fromEntries(Object.keys(ids).map(s=>[s,readQuote(s)]));macroQuotes=quotes;
+  for(const symbol of Object.keys(ids))$(ids[symbol]).textContent=Number.isFinite(quotes[symbol].price)?fmt(quotes[symbol].price,symbol==="XAUUSD"?2:symbol==="USDZAR"?4:3):"Unavailable";
+  const series=inter.series||{};
+  const bars={};
+  for(const symbol of Object.keys(ids))bars[symbol]=normalizeBars(series[symbol]?.bars?series[symbol]:{}).filter(x=>!x.isOpen);
+  const gold=bars.XAUUSD;
+  const pairs={DXY:macroPair(gold,bars.DXY),USDJPY:macroPair(gold,bars.USDJPY),USDZAR:macroPair(gold,bars.USDZAR)};
+  for(const [symbol,id] of [["DXY","corrDxyValue"],["USDJPY","corrJpyValue"],["USDZAR","corrZarValue"]])$(id).textContent=Number.isFinite(pairs[symbol].corr)?pairs[symbol].corr.toFixed(2)+" · "+pairs[symbol].relationship:"Unavailable";
+  const goldMove=pairs.DXY.goldMove;
+  const direction=Number.isFinite(goldMove)&&Math.abs(goldMove)>1e-7?(goldMove>0?"BUY":"SELL"):null;
+  const allSeries=Object.keys(ids).every(s=>bars[s]?.length>=25&&freshBars(bars[s],s==="XAUUSD"?20:30));
+  const dxy=pairs.DXY,jpy=pairs.USDJPY,zar=pairs.USDZAR;
+  const dxyVote=dxy.aligned;
+  const jpyVote=jpy.aligned,zarVote=zar.aligned;
+  const support=(dxyVote?50:0)+(jpyVote?25:0)+(zarVote?25:0);
+  const opposition=(dxy.opposed?50:0)+(jpy.opposed?25:0)+(zar.opposed?25:0);
+  const netScore=support-opposition;
+  const secondary=jpyVote||zarVote;
+  const confirmed=allSeries&&!!direction&&dxyVote&&secondary&&netScore>=65;
+  const contradicted=allSeries&&!!direction&&dxy.opposed;
+  macroState={status:confirmed?"CONFIRMED":!allSeries?"INCOMPLETE":contradicted?"DXY CONFLICT":"MIXED / WAIT",direction,score:netScore,pairs,detail:`DXY ${dxyVote?"supports":dxy.opposed?"opposes":"neutral"}; USDJPY ${jpyVote?"supports":jpy.opposed?"opposes":"neutral"}; USDZAR ${zarVote?"supports":zar.opposed?"opposes":"neutral"}.`};
+  $("macroStatus").textContent=macroState.status+" · "+netScore+"/100";
+  $("macroStatus").className=confirmed?"good":"wait";
+  $("correlationNote").textContent=`Rolling Pearson correlations use up to 60 synchronized closed M5 returns (minimum 20). Latest 3-bar move: gold ${direction||"FLAT/UNCLEAR"}. ${macroState.detail} ${allSeries?"All four feeds are present and fresh.":"One or more feeds are missing, stale or have too few aligned candles; no macro approval."} Correlation is dynamic, not a permanent inverse rule.`;
  }catch(e){
   for(const id of Object.values(ids))$(id).textContent="Unavailable";
-  $("correlationNote").textContent="Macro request failed: "+(e?.message||"unknown error")+". No correlation inferred.";
+  $("corrDxyValue").textContent=$("corrJpyValue").textContent=$("corrZarValue").textContent="Unavailable";
+  macroState={status:"INCOMPLETE",direction:null,score:0,detail:e.message||"Macro feed failed"};
+  $("macroStatus").textContent="INCOMPLETE";$("macroStatus").className="wait";
+  $("macroGate").textContent="INCOMPLETE";$("macroGate").className="wait";
+  $("correlationNote").textContent="Intermarket request failed: "+(e?.message||"unknown error")+". No macro confirmation is granted.";
  }
  try{
   const n=await getJson("/api/news"),events=Array.isArray(n.events)?n.events:[];
@@ -356,6 +406,7 @@ async function load(){
   lastBars=bars;
   if(candlesSeries){candlesSeries.setData(bars.map(({time,open,high,low,close})=>({time,open,high,low,close})));chart.timeScale().fitContent()}
   renderAnalysis(bars,symbol,interval);
+  if(symbol==="XAUUSD")await loadMacro();
   await loadMultiTimeframe(symbol);
   const quotePrice=Number(quote.price);
   if(Number.isFinite(quotePrice))$("price").textContent=fmt(quotePrice,symbol==="XAUUSD"?2:symbol==="USDZAR"?4:3);
@@ -370,10 +421,10 @@ function updateRisk(){
  $("riskAmount").textContent="$"+(b*.01).toFixed(2);
  $("dailyStop").textContent="$"+(b*.02).toFixed(2);
 }
-$("refresh").addEventListener("click",()=>{load();loadMacro()});
+$("refresh").addEventListener("click",()=>{load()});
 $("symbol").addEventListener("change",load);$("interval").addEventListener("change",load);
 $("balance").addEventListener("input",updateRisk);
-initChart();updateRisk();load();loadMacro();setInterval(()=>{load();loadMacro()},60000);
+initChart();updateRisk();load();setInterval(()=>{load()},60000);
 })();
 </script>
 </body>
