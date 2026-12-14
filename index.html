@@ -303,9 +303,9 @@ async function analyze(){
   const m5dir=tfs[3][1],ictConfirm=(vdir==="BUY"&&ict.sweep==="BULLISH"||vdir==="SELL"&&ict.sweep==="BEARISH"||vdir==="BUY"&&ict.bos==="BULLISH"||vdir==="SELL"&&ict.bos==="BEARISH");
   const stale=q.stale===true,hasCandles=m5.length>=50&&m15.length>=20&&h1.length>=20&&h4.length>=20;
   const agrees=h4h1&&tfs[0][1]===m5dir&&vdir===m5dir;
-  let score=0;score+=h4h1?25:0;score+=vdir!=="NEUTRAL"&&vdir===m5dir?25:0;score+=ictConfirm?20:0;score+=coreVotes.filter(v=>v.vote=== (vdir==="BUY"?1:-1)).length*5;score+=macroCheck.confirmed?10:0;score+=pipcraftAgrees?10:0;
   const macroAgrees=macroCheck.confirmed&&macroCheck.direction===vdir;
   const pipcraftAgrees=pipcraft.vote!==0&&((vdir==="BUY"&&pipcraft.vote===1)||(vdir==="SELL"&&pipcraft.vote===-1));
+  let score=0;score+=h4h1?25:0;score+=vdir!=="NEUTRAL"&&vdir===m5dir?25:0;score+=ictConfirm?20:0;score+=coreVotes.filter(v=>v.vote=== (vdir==="BUY"?1:-1)).length*5;score+=macroCheck.confirmed?10:0;score+=pipcraftAgrees?10:0;
   const gates=[["Closed candles available",hasCandles],["H4 and H1 agree",h4h1],["M5 agrees with higher timeframes",agrees],["Strategy vote agrees",vdir!=="NEUTRAL"&&vdir===m5dir],["BOS or liquidity sweep confirmation",ictConfirm],["PipCraft hot-spot confirmation",pipcraftAgrees],["Macro feeds fresh and synchronized",macroCheck.complete&&macroCheck.fresh],["Macro confirms gold direction",macroAgrees],["Quote not marked stale",!stale],["News feed available",news.ok!==false]];
   renderRows("gateRows",gates.map(([n,ok])=>[n,`<b class="${ok?"good":"bad"}">${ok?"PASS":"BLOCK"}</b>`]));
   const blocked=gates.some((g,i)=>i!==8&&!g[1])||score<65;
