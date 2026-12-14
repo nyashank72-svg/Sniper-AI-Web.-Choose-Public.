@@ -19,7 +19,7 @@
 <body>
 <header class="top"><div class="topin">
   <div class="brand"><div class="logo">⌁</div><div>TradeSniper AI<small>V7 · INTERMARKET CONFIRMATION ENGINE</small></div></div>
-  <div class="status"><i class="dot"></i><span id="connection">Connecting to V6 Worker…</span></div>
+  <div class="status"><i class="dot"></i><span id="connection">Connecting to V7 Worker…</span></div>
 </div></header>
 <main class="wrap">
   <section class="head">
@@ -109,7 +109,7 @@
 </main>
 <script>
 (()=>{"use strict";
-const API="https://tradesniper-ai-v5.nyashank72.workers.dev";
+const API="https://v7newcode.nyashank72.workers.dev";
 const $=id=>document.getElementById(id);
 let chart,candlesSeries,ema9Series,ema21Series,busy=false,lastBars=[],macroQuotes={},macroState={status:"LOADING",direction:null,score:0,detail:"Waiting for synchronized intermarket candles."};
 const fmt=(n,d=2)=>Number.isFinite(n)?n.toFixed(d):"—";
@@ -393,7 +393,7 @@ async function loadMacro(){
  }catch(e){$("newsStatus").textContent="Unavailable";$("newsText").textContent="Calendar request failed. Check an external economic calendar before trading high-impact news."}
 }
 async function load(){
- if(busy)return;busy=true;$("error").textContent="";$("connection").textContent="Updating V6 feed…";
+ if(busy)return;busy=true;$("error").textContent="";$("connection").textContent="Updating V7 feed…";
  const symbol=$("symbol").value,interval=$("interval").value;
  $("chartLabel").textContent=symbol+" · "+(interval==="5m"?"M5":"M15");
  try{
@@ -412,7 +412,7 @@ async function load(){
   if(Number.isFinite(quotePrice))$("price").textContent=fmt(quotePrice,symbol==="XAUUSD"?2:symbol==="USDZAR"?4:3);
   $("priceSource").textContent=(quote.provider||"Quote")+" · "+(quote.marketState||"latest quote");
   $("chartNote").textContent="Candles: "+(ohlc.provider||"provider")+" · EMA 9 (blue) / EMA 21 (amber). ICT labels are simplified automated approximations.";
-  $("connection").textContent="V6 Worker connected";
+  $("connection").textContent="V7 Worker connected";
  }catch(e){$("connection").textContent="Feed issue";$("error").textContent=e.message;$("bias").textContent="WAIT";$("action").textContent="WAIT";$("bias").className="metric wait";$("action").className="wait"}
  finally{busy=false}
 }
