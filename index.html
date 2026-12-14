@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
-<title>TradeSniper AI V8 — Confirmation Engine</title>
+<title>TradeSniper AI V8.1 — Rolling Macro Confirmation</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#263952;--text:#eaf2ff;--muted:#91a4bd;--green:#26d69a;--red:#ff667d;--amber:#f5bd55;--blue:#6ca8ff}
@@ -38,7 +38,7 @@ button.secondary{background:#263952}
 </head>
 <body>
 <header>
- <div class="topline"><div><h1>🎯 TradeSniper AI V8</h1><p>Intermarket • ICT structure • Strategy voting • Signals only</p></div><span class="pill">V7 API CONNECTED</span></div>
+ <div class="topline"><div><h1>🎯 TradeSniper AI V8.1</h1><p>Intermarket • ICT structure • Strategy voting • Signals only</p></div><span class="pill">V7 API CONNECTED</span></div>
 </header>
 <main>
  <section class="wide row">
@@ -68,7 +68,8 @@ button.secondary{background:#263952}
  <section class="card">
   <h2>Intermarket confirmation</h2>
   <table><thead><tr><th>Market</th><th>Price</th><th>Correlation / move</th></tr></thead><tbody id="macroRows"><tr><td colspan="3">Loading…</td></tr></tbody></table>
-  <div class="small" id="macroNote">Macro markets confirm or weaken gold analysis; they never create a trade alone.</div>
+  <div class="small" id="macroNote">Calculating synchronized closed M5 correlations…</div>
+  <div class="small" id="macroStatus" style="margin-top:7px;font-weight:800">MACRO: CHECKING</div>
  </section>
  <section class="card">
   <h2>Risk calculator · ZAR</h2>
@@ -114,7 +115,7 @@ button.secondary{background:#263952}
  </section>
  <section class="status wide" id="status">Connecting to TradeSniper V7 API…</section>
 </main>
-<footer>TradeSniper AI V8 · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
+<footer>TradeSniper AI V8.1 · Rolling macro confirmation · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
 <script>
 "use strict";
 const API="https://v7newcode.nyashank72.workers.dev";
@@ -149,6 +150,59 @@ async function getJSON(path){
  return await r.json();
 }
 function closed(bars){return bars.filter((b,i)=>!b.isOpen && i<bars.length-1 || (i===bars.length-1&&!b.isOpen))}
+function pearson(xs,ys){
+ if(xs.length!==ys.length||xs.length<20)return NaN;
+ const mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length;
+ let num=0,dx=0,dy=0;
+ for(let i=0;i<xs.length;i++){const a=xs[i]-mx,b=ys[i]-my;num+=a*b;dx+=a*a;dy+=b*b;}
+ return dx===0||dy===0?NaN:num/Math.sqrt(dx*dy);
+}
+function freshBars(bars,maxAgeMinutes){
+ if(!Array.isArray(bars)||!bars.length)return false;
+ const age=Date.now()/1000-bars.at(-1).time;
+ return age>=0&&age<=maxAgeMinutes*60;
+}
+function pairedReturns(goldBars,otherBars){
+ const gm=new Map(goldBars.filter(x=>!x.isOpen).map(x=>[x.time,x.close]));
+ const om=new Map(otherBars.filter(x=>!x.isOpen).map(x=>[x.time,x.close]));
+ const times=[...gm.keys()].filter(t=>om.has(t)).sort((a,b)=>a-b);
+ const gr=[],or=[];
+ // Only compare adjacent, synchronized 5-minute closes. Never bridge a missing interval.
+ for(let i=1;i<times.length;i++){
+  if(times[i]-times[i-1]!==300)continue;
+  const gp=gm.get(times[i-1]),gc=gm.get(times[i]),op=om.get(times[i-1]),oc=om.get(times[i]);
+  if(gp>0&&gc>0&&op>0&&oc>0){gr.push(Math.log(gc/gp));or.push(Math.log(oc/op));}
+ }
+ return {gold:gr,other:or,count:gr.length};
+}
+function macroPair(goldBars,otherBars){
+ const p=pairedReturns(goldBars,otherBars),n=Math.min(60,p.count);
+ if(n<20)return {corr:NaN,aligned:false,opposed:false,count:n,reason:"Fewer than 20 synchronized closed returns"};
+ const g=p.gold.slice(-n),o=p.other.slice(-n),corr=pearson(g,o);
+ const recentGold=g.slice(-3).reduce((a,b)=>a+b,0),recentOther=o.slice(-3).reduce((a,b)=>a+b,0);
+ const usable=Number.isFinite(corr)&&Math.abs(corr)>=0.15&&Math.abs(recentGold)>1e-7&&Math.abs(recentOther)>1e-7;
+ const aligned=usable&&Math.sign(recentGold*recentOther)===Math.sign(corr);
+ const opposed=usable&&!aligned;
+ return {corr,aligned,opposed,count:n,goldMove:recentGold,otherMove:recentOther,relationship:!Number.isFinite(corr)||Math.abs(corr)<0.15?"WEAK / NEUTRAL":corr<0?"INVERSE":"POSITIVE"};
+}
+function calculateMacro(payload){
+ const series=payload?.series||{},symbols=["XAUUSD","DXY","USDJPY","USDZAR"],bars={};
+ for(const symbol of symbols)bars[symbol]=normalizeBars(series[symbol]||{}).filter(x=>!x.isOpen);
+ const fresh=bars.XAUUSD.length>=21&&freshBars(bars.XAUUSD,20)&&["DXY","USDJPY","USDZAR"].every(s=>bars[s].length>=21&&freshBars(bars[s],30));
+ const pairs={DXY:macroPair(bars.XAUUSD,bars.DXY),USDJPY:macroPair(bars.XAUUSD,bars.USDJPY),USDZAR:macroPair(bars.XAUUSD,bars.USDZAR)};
+ const goldMove=pairs.DXY.goldMove;
+ const direction=Number.isFinite(goldMove)&&Math.abs(goldMove)>1e-7?(goldMove>0?"BUY":"SELL"):null;
+ const dxy=pairs.DXY,jpy=pairs.USDJPY,zar=pairs.USDZAR;
+ const support=(dxy.aligned?50:0)+(jpy.aligned?25:0)+(zar.aligned?25:0);
+ const opposition=(dxy.opposed?50:0)+(jpy.opposed?25:0)+(zar.opposed?25:0);
+ const score=support-opposition;
+ const confirmed=fresh&&!!direction&&dxy.aligned&&(jpy.aligned||zar.aligned)&&score>=65;
+ const conflict=fresh&&!!direction&&dxy.opposed;
+ const complete=fresh&&Object.values(pairs).every(x=>Number.isFinite(x.corr));
+ const status=confirmed?"CONFIRMED":!complete?"INCOMPLETE":conflict?"DXY CONFLICT":"MIXED / WAIT";
+ const detail=`DXY ${dxy.aligned?"supports":dxy.opposed?"opposes":"neutral"}; USDJPY ${jpy.aligned?"supports":jpy.opposed?"opposes":"neutral"}; USDZAR ${zar.aligned?"supports":zar.opposed?"opposes":"neutral"}.`;
+ return {bars,pairs,direction,score,confirmed,complete,status,detail,fresh};
+}
 function sma(a,n){if(a.length<n)return null;return a.slice(-n).reduce((x,y)=>x+y,0)/n}
 function emaSeries(a,n){if(a.length<n)return [];let k=2/(n+1),out=[a.slice(0,n).reduce((x,y)=>x+y,0)/n];for(let i=n;i<a.length;i++)out.push(a[i]*k+out[out.length-1]*(1-k));return out}
 function rsi(a,n=14){if(a.length<n+1)return null;let g=0,l=0;for(let i=a.length-n;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}if(l===0)return 100;return 100-100/(1+g/n/(l/n))}
@@ -196,7 +250,7 @@ async function analyze(){
   const [market,m5raw,m15raw,h1raw,h4raw,macro,news]=await Promise.all([
    getJSON("/api/market"),getJSON("/api/ohlc?symbol=XAUUSD&interval=5m"),
    getJSON("/api/ohlc?symbol=XAUUSD&interval=15m"),getJSON("/api/ohlc?symbol=XAUUSD&interval=1h"),
-   getJSON("/api/ohlc?symbol=XAUUSD&interval=4h"),getJSON("/api/intermarket?interval=5m&limit=120"),
+   getJSON("/api/ohlc?symbol=XAUUSD&interval=4h"),getJSON("/api/intermarket?interval=5m&limit=120").catch(e=>({ok:false,error:e.message,series:{}})),
    getJSON("/api/news").catch(()=>({ok:false,unavailable:true}))
   ]);
   const m5=closed(normalizeBars(m5raw)),m15=closed(normalizeBars(m15raw)),h1=closed(normalizeBars(h1raw)),h4=closed(normalizeBars(h4raw));
@@ -209,20 +263,26 @@ async function analyze(){
   const votes=strategyVotes(m5);renderRows("voteRows",votes.map(v=>[v.name,`<b class="${v.vote>0?"good":v.vote<0?"bad":"warn"}">${v.vote>0?"BUY":v.vote<0?"SELL":"NEUTRAL"}</b>`,v.detail]));
   const ict=structure(m5);renderRows("ictRows",Object.entries(ict).map(([k,v])=>[k.toUpperCase(),`<b>${v}</b>`]));
   const series=macro.series||{},mrows=[];
-  for(const s of ["DXY","USDJPY","USDZAR"]){let obj=series[s];let bars=normalizeBars(obj||{});let move=bars.length>1?(bars.at(-1).close-bars.at(-2).close):null;let p=obj?.price??obj?.bars?.at?.(-1)?.close??"—";mrows.push([s,fmt(p, s==="USDJPY"?3:2),move==null?"—":(move>0?"↑ ":"↓ ")+fmt(Math.abs(move),4)]);}
+  for(const s of ["DXY","USDJPY","USDZAR"]){const obj=series[s]||{},bars=normalizeBars(obj).filter(x=>!x.isOpen);const move=bars.length>1?bars.at(-1).close-bars.at(-2).close:null;const p=obj.price??obj.bars?.at?.(-1)?.close??"—";mrows.push([s,fmt(p,s==="USDJPY"?3:s==="USDZAR"?4:2),move==null?"—":(move>0?"↑ ":"↓ ")+fmt(Math.abs(move),4)]);}
+  const macroCheck=calculateMacro(macro);
+  for(const [sym,label] of [["DXY","DXY"],["USDJPY","USDJPY"],["USDZAR","USDZAR"]]){const x=macroCheck.pairs[sym];mrows.push(["Gold ↔ "+label,Number.isFinite(x.corr)?x.corr.toFixed(2)+" · "+(x.relationship||""):"Unavailable",x.count+" synchronized returns"]);}
   renderRows("macroRows",mrows);
+  $("macroStatus").textContent="MACRO: "+macroCheck.status+(macroCheck.complete?" · "+macroCheck.score+"/100":"");
+  $("macroStatus").className=macroCheck.confirmed?"good":"wait";
+  $("macroNote").textContent=`Pearson correlations use up to 60 synchronized closed M5 returns (minimum 20); only adjacent 5-minute intervals are paired. Latest 3-bar gold move: ${macroCheck.direction||"unclear"}. ${macroCheck.detail} ${macroCheck.fresh?"Feeds are fresh.":"A feed is stale, missing or lacks enough synchronized data; macro approval is blocked."} Correlation is dynamic, not a permanent inverse rule.`;
   const tfReady=tfs.every(x=>x[1]!=="INSUFFICIENT"),h4h1=tfs[0][1]===tfs[1][1]&&["BULLISH","BEARISH"].includes(tfs[0][1]);
   const vscore=votes.reduce((a,v)=>a+v.vote,0),vdir=vscore>=2?"BUY":vscore<=-2?"SELL":"NEUTRAL";
   const m5dir=tfs[3][1],ictConfirm=(vdir==="BUY"&&ict.sweep==="BULLISH"||vdir==="SELL"&&ict.sweep==="BEARISH"||vdir==="BUY"&&ict.bos==="BULLISH"||vdir==="SELL"&&ict.bos==="BEARISH");
   const stale=q.stale===true,hasCandles=m5.length>=50&&m15.length>=20&&h1.length>=20&&h4.length>=20;
   const agrees=h4h1&&tfs[0][1]===m5dir&&vdir===m5dir;
-  let score=0;score+=h4h1?25:0;score+=vdir!=="NEUTRAL"&&vdir===m5dir?25:0;score+=ictConfirm?20:0;score+=votes.filter(v=>v.vote=== (vdir==="BUY"?1:-1)).length*5;
-  const gates=[["Closed candles available",hasCandles],["H4 and H1 agree",h4h1],["M5 agrees with higher timeframes",agrees],["Strategy vote agrees",vdir!=="NEUTRAL"&&vdir===m5dir],["BOS or liquidity sweep confirmation",ictConfirm],["Quote not marked stale",!stale],["News feed available",news.ok!==false]];
+  let score=0;score+=h4h1?25:0;score+=vdir!=="NEUTRAL"&&vdir===m5dir?25:0;score+=ictConfirm?20:0;score+=votes.filter(v=>v.vote=== (vdir==="BUY"?1:-1)).length*5;score+=macroCheck.confirmed?10:0;
+  const macroAgrees=macroCheck.confirmed&&macroCheck.direction===vdir;
+  const gates=[["Closed candles available",hasCandles],["H4 and H1 agree",h4h1],["M5 agrees with higher timeframes",agrees],["Strategy vote agrees",vdir!=="NEUTRAL"&&vdir===m5dir],["BOS or liquidity sweep confirmation",ictConfirm],["Macro feeds fresh and synchronized",macroCheck.complete&&macroCheck.fresh],["Macro confirms gold direction",macroAgrees],["Quote not marked stale",!stale],["News feed available",news.ok!==false]];
   renderRows("gateRows",gates.map(([n,ok])=>[n,`<b class="${ok?"good":"bad"}">${ok?"PASS":"BLOCK"}</b>`]));
-  const blocked=gates.some((g,i)=>i!==6&&!g[1])||score<65;
+  const blocked=gates.some((g,i)=>i!==8&&!g[1])||score<65;
   const decision=blocked?"WAIT":vdir;
   $("decision").textContent=decision;$("decision").className="value "+(decision==="BUY"?"buy":decision==="SELL"?"sell":"wait");
-  const why=blocked?(!hasCandles?"Insufficient closed candles":!h4h1?"H4/H1 conflict":!agrees?"Timeframes or strategy votes disagree":!ictConfirm?"No BOS or sweep confirmation":stale?"Quote marked stale":"Confirmation score below threshold"):"All required confirmation gates passed";
+  const why=blocked?(!hasCandles?"Insufficient closed candles":!h4h1?"H4/H1 conflict":!agrees?"Timeframes or strategy votes disagree":!ictConfirm?"No BOS or sweep confirmation":!macroCheck.complete||!macroCheck.fresh?"Macro feeds incomplete, stale or insufficient":!macroAgrees?"Macro does not confirm gold direction":stale?"Quote marked stale":"Confirmation score below threshold"):"All required confirmation gates passed";
   $("decisionReason").textContent=why;
   const last=m5.at(-1),atr=atrApprox(m5);
   currentProposal=null;
@@ -247,7 +307,6 @@ async function analyze(){
   const item={time:new Date().toLocaleTimeString(),decision,score,why};
   if(decision!==lastDecision||!history.length){history.unshift(item);history=history.slice(0,8);lastDecision=decision;}
   $("history").innerHTML=history.map(h=>`<tr><td>${h.time}</td><td>${h.decision}</td><td>${h.score}</td><td>${h.why}</td></tr>`).join("");
-  $("macroNote").textContent="Macro feeds are displayed as context only. This version does not calculate a validated synchronized rolling correlation from this response.";
   setStatus(`Analysis complete. H4 ${tfs[0][1]} · H1 ${tfs[1][1]} · M15 ${tfs[2][1]} · M5 ${tfs[3][1]}. ${decision}: ${why}.`);
  }catch(e){$("feedStatus").textContent="ERROR";$("decision").textContent="WAIT";$("decisionReason").textContent="Data request failed";setStatus("Connection error: "+e.message+". Check the V7 Worker and its route responses.");}
  finally{$("refreshBtn").disabled=false;}
