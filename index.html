@@ -26,6 +26,14 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;p
 footer{text-align:center;color:var(--muted);font-size:11px;padding:8px 16px 24px}
 @media(min-width:760px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}.row{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:380px){.value{font-size:18px}.card{padding:11px}#chart{height:240px}}
+
+.approval-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.metric{background:#091525;border:1px solid var(--line);border-radius:10px;padding:10px}
+.metric .value{font-size:18px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+button.approve{background:#087b5a}button.reject{background:#9d3044}
+button.secondary{background:#263952}
+
 </style>
 </head>
 <body>
@@ -78,6 +86,28 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px 16px 24px
   <table><tbody id="gateRows"></tbody></table>
   <p class="small">A blocked or WAIT result is intentional when data or confirmations are incomplete.</p>
  </section>
+
+ <section class="card wide" id="approvalPanel">
+  <div class="topline"><h2>Manual trade approval · Deriv MT5</h2><span class="pill">NO AUTO-EXECUTION</span></div>
+  <div class="small" id="proposalStatus">Waiting for a confirmed signal. A WAIT decision cannot be approved.</div>
+  <div class="approval-grid">
+   <div class="metric"><div class="label">Direction</div><div class="value" id="proposalSide">WAIT</div></div>
+   <div class="metric"><div class="label">Reference entry</div><div class="value" id="proposalEntry">—</div></div>
+   <div class="metric"><div class="label">Illustrative stop-loss</div><div class="value" id="proposalSL">—</div></div>
+   <div class="metric"><div class="label">Illustrative take-profit (2R)</div><div class="value" id="proposalTP">—</div></div>
+  </div>
+  <div class="small" id="proposalRisk">Risk estimate depends on your broker's contract size, tick value, spread and lot size. Verify all values in MT5.</div>
+  <div class="actions">
+   <button class="approve" id="approveBtn" disabled>APPROVE FOR MANUAL MT5</button>
+   <button class="reject" id="rejectBtn" disabled>REJECT SIGNAL</button>
+  </div>
+  <div class="status" style="margin-top:10px" id="approvalFeedback">No signal awaiting approval.</div>
+ </section>
+ <section class="card wide">
+  <div class="topline"><h2>Approval log</h2><button class="secondary" id="clearLogBtn">Clear log</button></div>
+  <table><thead><tr><th>Time</th><th>Decision</th><th>Entry</th><th>SL</th><th>TP</th><th>Status</th></tr></thead><tbody id="approvalLog"><tr><td colspan="6">No approvals recorded.</td></tr></tbody></table>
+ </section>
+
  <section class="card wide">
   <h2>Signal history</h2>
   <table><thead><tr><th>Time</th><th>Decision</th><th>Score</th><th>Reason</th></tr></thead><tbody id="history"><tr><td colspan="4">No completed analysis yet.</td></tr></tbody></table>
@@ -89,7 +119,22 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px 16px 24px
 "use strict";
 const API="https://v7newcode.nyashank72.workers.dev";
 const $=id=>document.getElementById(id);
-let chart=null,candleSeries=null,history=[],lastDecision="";
+let chart=null,candleSeries=null,history=[],lastDecision="",currentProposal=null;
+let approvalLog=[];
+try{approvalLog=JSON.parse(localStorage.getItem("ts_v8_approval_log")||"[]");if(!Array.isArray(approvalLog))approvalLog=[];}catch(e){approvalLog=[];}
+function renderApprovalLog(){
+ const body=$("approvalLog");
+ body.innerHTML=approvalLog.length?approvalLog.slice(0,20).map(x=>`<tr><td>${x.time}</td><td>${x.side}</td><td>${x.entry}</td><td>${x.sl}</td><td>${x.tp}</td><td>${x.status}</td></tr>`).join(""):'<tr><td colspan="6">No approvals recorded.</td></tr>';
+}
+function recordApproval(status){
+ if(!currentProposal)return;
+ const x={...currentProposal,time:new Date().toLocaleString(),status};
+ approvalLog.unshift(x);approvalLog=approvalLog.slice(0,20);
+ try{localStorage.setItem("ts_v8_approval_log",JSON.stringify(approvalLog));}catch(e){}
+ renderApprovalLog();
+ $("approvalFeedback").textContent=status==="APPROVED FOR MANUAL REVIEW"?"Recorded. Open Deriv MT5 and independently verify market, spread, lot size, SL and TP. No order was sent.":"Signal rejected and recorded. No order was sent.";
+ $("approveBtn").disabled=true;$("rejectBtn").disabled=true;
+}
 const fmt=(n,d=2)=>Number.isFinite(+n)?(+n).toFixed(d):"—";
 function setStatus(s){$("status").textContent=s}
 function normalizeBars(payload){
@@ -112,6 +157,11 @@ function adxApprox(b,n=14){
  if(b.length<n+2)return null;let plus=0,minus=0,tr=0;
  for(let i=b.length-n;i<b.length;i++){let x=b[i],p=b[i-1];let up=x.high-p.high,down=p.low-x.low;plus+=up>down&&up>0?up:0;minus+=down>up&&down>0?down:0;tr+=Math.max(x.high-x.low,Math.abs(x.high-p.close),Math.abs(x.low-p.close))}
  let pdi=100*plus/(tr||1),mdi=100*minus/(tr||1);return {pdi,mdi,adx:100*Math.abs(pdi-mdi)/(pdi+mdi||1)};
+}
+function atrApprox(b,n=14){
+ if(b.length<n+1)return null;let total=0;
+ for(let i=b.length-n;i<b.length;i++){let x=b[i],p=b[i-1];total+=Math.max(x.high-x.low,Math.abs(x.high-p.close),Math.abs(x.low-p.close));}
+ return total/n;
 }
 function direction(bars){let c=bars.map(x=>x.close),a=sma(c,20),z=sma(c,50);if(a==null||z==null)return "INSUFFICIENT";return a>z&&c.at(-1)>a?"BULLISH":a<z&&c.at(-1)<a?"BEARISH":"MIXED"}
 function strategyVotes(b){
@@ -174,6 +224,23 @@ async function analyze(){
   $("decision").textContent=decision;$("decision").className="value "+(decision==="BUY"?"buy":decision==="SELL"?"sell":"wait");
   const why=blocked?(!hasCandles?"Insufficient closed candles":!h4h1?"H4/H1 conflict":!agrees?"Timeframes or strategy votes disagree":!ictConfirm?"No BOS or sweep confirmation":stale?"Quote marked stale":"Confirmation score below threshold"):"All required confirmation gates passed";
   $("decisionReason").textContent=why;
+  const last=m5.at(-1),atr=atrApprox(m5);
+  currentProposal=null;
+  if((decision==="BUY"||decision==="SELL")&&last&&atr&&atr>0){
+   const entry=last.close,dist=atr*1.5,sl=decision==="BUY"?entry-dist:entry+dist,tp=decision==="BUY"?entry+dist*2:entry-dist*2;
+   currentProposal={side:decision,entry:fmt(entry,2),sl:fmt(sl,2),tp:fmt(tp,2),score};
+   $("proposalSide").textContent=decision;$("proposalSide").className="value "+(decision==="BUY"?"buy":"sell");
+   $("proposalEntry").textContent=fmt(entry,2);$("proposalSL").textContent=fmt(sl,2);$("proposalTP").textContent=fmt(tp,2);
+   $("proposalStatus").textContent="Proposed from the latest closed M5 candle. Check live price and spread before considering it.";
+   $("approveBtn").disabled=false;$("rejectBtn").disabled=false;
+   $("approvalFeedback").textContent="Approval only records your decision; it does not place a trade.";
+  }else{
+   $("proposalSide").textContent="WAIT";$("proposalSide").className="value wait";
+   $("proposalEntry").textContent="—";$("proposalSL").textContent="—";$("proposalTP").textContent="—";
+   $("proposalStatus").textContent="No confirmed signal. WAIT cannot be approved.";
+   $("approveBtn").disabled=true;$("rejectBtn").disabled=true;
+   $("approvalFeedback").textContent="No actionable signal. No trade should be placed.";
+  }
   $("score").textContent=score+"/100";$("scoreBar").style.width=Math.min(100,score)+"%";
   $("feedStatus").textContent=stale?"STALE":"FEEDS CHECKED";$("updated").textContent="Updated "+new Date().toLocaleTimeString();
   if(chart&&candleSeries&&m5.length){candleSeries.setData(m5.map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close})));chart.timeScale().fitContent();}
@@ -191,7 +258,11 @@ function initChart(){
  candleSeries=chart.addCandlestickSeries({upColor:"#26d69a",downColor:"#ff667d",borderUpColor:"#26d69a",borderDownColor:"#ff667d",wickUpColor:"#26d69a",wickDownColor:"#ff667d"});
  if("ResizeObserver"in window)new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth})).observe(el);
 }
-$("refreshBtn").addEventListener("click",analyze);updateRisk();initChart();analyze();setInterval(analyze,60000);
+$("refreshBtn").addEventListener("click",analyze);
+$("approveBtn").addEventListener("click",()=>recordApproval("APPROVED FOR MANUAL REVIEW"));
+$("rejectBtn").addEventListener("click",()=>recordApproval("REJECTED"));
+$("clearLogBtn").addEventListener("click",()=>{if(confirm("Clear the local approval log on this device?")){approvalLog=[];try{localStorage.removeItem("ts_v8_approval_log");}catch(e){}renderApprovalLog();}});
+renderApprovalLog();updateRisk();initChart();analyze();setInterval(analyze,60000);
 </script>
 </body>
 </html>
