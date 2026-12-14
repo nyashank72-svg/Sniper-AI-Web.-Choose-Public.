@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
-<title>TradeSniper AI V8.1 — Rolling Macro Confirmation</title>
+<title>TradeSniper AI V9 — PipCraft + ICT Confirmation</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#263952;--text:#eaf2ff;--muted:#91a4bd;--green:#26d69a;--red:#ff667d;--amber:#f5bd55;--blue:#6ca8ff}
@@ -38,7 +38,7 @@ button.secondary{background:#263952}
 </head>
 <body>
 <header>
- <div class="topline"><div><h1>🎯 TradeSniper AI V8.1</h1><p>Intermarket • ICT structure • Strategy voting • Signals only</p></div><span class="pill">V7 API CONNECTED</span></div>
+ <div class="topline"><div><h1>🎯 TradeSniper AI V9.0</h1><p>Intermarket • ICT structure • Strategy voting • Signals only</p></div><span class="pill">V7 API CONNECTED</span></div>
 </header>
 <main>
  <section class="wide row">
@@ -57,8 +57,13 @@ button.secondary{background:#263952}
   <table><thead><tr><th>Timeframe</th><th>Direction</th><th>Read</th></tr></thead><tbody id="tfRows"><tr><td colspan="3">Loading…</td></tr></tbody></table>
  </section>
  <section class="card">
-  <h2>Four-strategy voting</h2>
+  <h2>Five-strategy voting</h2>
   <table><thead><tr><th>Strategy</th><th>Vote</th><th>Detail</th></tr></thead><tbody id="voteRows"><tr><td colspan="3">Waiting for data…</td></tr></tbody></table>
+ </section>
+ <section class="card">
+  <h2>PipCraft-style hot spots</h2>
+  <table><tbody id="pipcraftRows"><tr><td>Waiting for H1/M15 candles…</td></tr></tbody></table>
+  <p class="small">Rule-based interpretation of the supplied description: H1/M15 support-resistance zones plus closed M15 momentum/rejection. Not verified official PipCraft rules.</p>
  </section>
  <section class="card">
   <h2>ICT-style structure checks</h2>
@@ -115,7 +120,7 @@ button.secondary{background:#263952}
  </section>
  <section class="status wide" id="status">Connecting to TradeSniper V7 API…</section>
 </main>
-<footer>TradeSniper AI V8.1 · Rolling macro confirmation · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
+<footer>TradeSniper AI V9.0 · PipCraft-style + ICT + rolling macro confirmation · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
 <script>
 "use strict";
 const API="https://v7newcode.nyashank72.workers.dev";
@@ -237,6 +242,24 @@ function structure(b){
  let a=b.at(-3),fvg=x.low>a.high?"BULLISH":x.high<a.low?"BEARISH":"NONE";
  return {bos,choch,sweep,fvg};
 }
+function pipcraftHotspots(h1,m15){
+ const insufficient={vote:0,side:"WAIT",zone:"Insufficient data",trigger:"Need closed H1/M15 candles",support:null,resistance:null};
+ if(h1.length<12||m15.length<20)return insufficient;
+ // Approximate major H1 hot spots from recent confirmed swing extremes.
+ const look=h1.slice(-40,-1),support=Math.min(...look.map(x=>x.low)),resistance=Math.max(...look.map(x=>x.high));
+ const recent=m15.slice(-20,-1),atr=atrApprox(m15,14)||0;
+ const c=m15.at(-1),range=Math.max(c.high-c.low,1e-9),body=Math.abs(c.close-c.open);
+ const near=Math.max(atr*0.35,(resistance-support)*0.035);
+ const strong=body/range>=0.58;
+ const bullReject=c.close>c.open&&(c.low<=support+near)&&((c.close-c.low)/range>=0.68);
+ const bearReject=c.close<c.open&&(c.high>=resistance-near)&&((c.high-c.close)/range>=0.68);
+ const bullBreak=c.close>resistance&&c.open<=resistance&&strong;
+ const bearBreak=c.close<support&&c.open>=support&&strong;
+ let side="WAIT",zone="No confirmed hot-spot reaction",trigger="Price has not confirmed at a zone";
+ if(bullReject||bullBreak){side="BUY";zone=bullReject?"H1 support reaction":"H1 resistance breakout";trigger=bullReject?"Bullish M15 rejection close":"Bullish M15 breakout close";}
+ else if(bearReject||bearBreak){side="SELL";zone=bearReject?"H1 resistance reaction":"H1 support breakout";trigger=bearReject?"Bearish M15 rejection close":"Bearish M15 breakout close";}
+ return {vote:side==="BUY"?1:side==="SELL"?-1:0,side,zone,trigger,support,resistance};
+}
 function renderRows(id,rows){$(id).innerHTML=rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}
 function updateRisk(){
  let bal=Math.max(0,+$("balance").value||0),pct=Math.max(0,+$("riskPct").value||0),dist=Math.max(0,+$("stopDist").value||0),val=Math.max(0,+$("contractValue").value||0);
@@ -260,7 +283,12 @@ async function analyze(){
   $("quoteMeta").textContent=`${q.provider||"Market feed"} · ${q.source||"source unavailable"} · ${q.stale===true?"STALE":"status checked"}`;
   const tfs=[["H4",direction(h4)],["H1",direction(h1)],["M15",direction(m15)],["M5",direction(m5)]];
   renderRows("tfRows",tfs.map(([t,d])=>[t,`<b class="${d==="BULLISH"?"good":d==="BEARISH"?"bad":"warn"}">${d}</b>`,`${({BULLISH:"Uptrend",BEARISH:"Downtrend",MIXED:"Mixed",INSUFFICIENT:"Need more bars"})[d]}`]));
-  const votes=strategyVotes(m5);renderRows("voteRows",votes.map(v=>[v.name,`<b class="${v.vote>0?"good":v.vote<0?"bad":"warn"}">${v.vote>0?"BUY":v.vote<0?"SELL":"NEUTRAL"}</b>`,v.detail]));
+  const coreVotes=strategyVotes(m5);
+  const votes=coreVotes.slice();
+  const pipcraft=pipcraftHotspots(h1,m15);
+  votes.push({name:"PipCraft-style hot spots",vote:pipcraft.vote,detail:pipcraft.zone+" · "+pipcraft.trigger});
+  renderRows("voteRows",votes.map(v=>[v.name,`<b class="${v.vote>0?"good":v.vote<0?"bad":"warn"}">${v.vote>0?"BUY":v.vote<0?"SELL":"NEUTRAL"}</b>`,v.detail]));
+  renderRows("pipcraftRows",[["H1 support",pipcraft.support==null?"—":fmt(pipcraft.support)], ["H1 resistance",pipcraft.resistance==null?"—":fmt(pipcraft.resistance)], ["Setup",pipcraft.side], ["Zone",pipcraft.zone], ["M15 trigger",pipcraft.trigger]]);
   const ict=structure(m5);renderRows("ictRows",Object.entries(ict).map(([k,v])=>[k.toUpperCase(),`<b>${v}</b>`]));
   const series=macro.series||{},mrows=[];
   for(const s of ["DXY","USDJPY","USDZAR"]){const obj=series[s]||{},bars=normalizeBars(obj).filter(x=>!x.isOpen);const move=bars.length>1?bars.at(-1).close-bars.at(-2).close:null;const p=obj.price??obj.bars?.at?.(-1)?.close??"—";mrows.push([s,fmt(p,s==="USDJPY"?3:s==="USDZAR"?4:2),move==null?"—":(move>0?"↑ ":"↓ ")+fmt(Math.abs(move),4)]);}
@@ -271,18 +299,19 @@ async function analyze(){
   $("macroStatus").className=macroCheck.confirmed?"good":"wait";
   $("macroNote").textContent=`Pearson correlations use up to 60 synchronized closed M5 returns (minimum 20); only adjacent 5-minute intervals are paired. Latest 3-bar gold move: ${macroCheck.direction||"unclear"}. ${macroCheck.detail} ${macroCheck.fresh?"Feeds are fresh.":"A feed is stale, missing or lacks enough synchronized data; macro approval is blocked."} Correlation is dynamic, not a permanent inverse rule.`;
   const tfReady=tfs.every(x=>x[1]!=="INSUFFICIENT"),h4h1=tfs[0][1]===tfs[1][1]&&["BULLISH","BEARISH"].includes(tfs[0][1]);
-  const vscore=votes.reduce((a,v)=>a+v.vote,0),vdir=vscore>=2?"BUY":vscore<=-2?"SELL":"NEUTRAL";
+  const vscore=coreVotes.reduce((a,v)=>a+v.vote,0),vdir=vscore>=2?"BUY":vscore<=-2?"SELL":"NEUTRAL";
   const m5dir=tfs[3][1],ictConfirm=(vdir==="BUY"&&ict.sweep==="BULLISH"||vdir==="SELL"&&ict.sweep==="BEARISH"||vdir==="BUY"&&ict.bos==="BULLISH"||vdir==="SELL"&&ict.bos==="BEARISH");
   const stale=q.stale===true,hasCandles=m5.length>=50&&m15.length>=20&&h1.length>=20&&h4.length>=20;
   const agrees=h4h1&&tfs[0][1]===m5dir&&vdir===m5dir;
-  let score=0;score+=h4h1?25:0;score+=vdir!=="NEUTRAL"&&vdir===m5dir?25:0;score+=ictConfirm?20:0;score+=votes.filter(v=>v.vote=== (vdir==="BUY"?1:-1)).length*5;score+=macroCheck.confirmed?10:0;
+  let score=0;score+=h4h1?25:0;score+=vdir!=="NEUTRAL"&&vdir===m5dir?25:0;score+=ictConfirm?20:0;score+=coreVotes.filter(v=>v.vote=== (vdir==="BUY"?1:-1)).length*5;score+=macroCheck.confirmed?10:0;score+=pipcraftAgrees?10:0;
   const macroAgrees=macroCheck.confirmed&&macroCheck.direction===vdir;
-  const gates=[["Closed candles available",hasCandles],["H4 and H1 agree",h4h1],["M5 agrees with higher timeframes",agrees],["Strategy vote agrees",vdir!=="NEUTRAL"&&vdir===m5dir],["BOS or liquidity sweep confirmation",ictConfirm],["Macro feeds fresh and synchronized",macroCheck.complete&&macroCheck.fresh],["Macro confirms gold direction",macroAgrees],["Quote not marked stale",!stale],["News feed available",news.ok!==false]];
+  const pipcraftAgrees=pipcraft.vote!==0&&((vdir==="BUY"&&pipcraft.vote===1)||(vdir==="SELL"&&pipcraft.vote===-1));
+  const gates=[["Closed candles available",hasCandles],["H4 and H1 agree",h4h1],["M5 agrees with higher timeframes",agrees],["Strategy vote agrees",vdir!=="NEUTRAL"&&vdir===m5dir],["BOS or liquidity sweep confirmation",ictConfirm],["PipCraft hot-spot confirmation",pipcraftAgrees],["Macro feeds fresh and synchronized",macroCheck.complete&&macroCheck.fresh],["Macro confirms gold direction",macroAgrees],["Quote not marked stale",!stale],["News feed available",news.ok!==false]];
   renderRows("gateRows",gates.map(([n,ok])=>[n,`<b class="${ok?"good":"bad"}">${ok?"PASS":"BLOCK"}</b>`]));
   const blocked=gates.some((g,i)=>i!==8&&!g[1])||score<65;
   const decision=blocked?"WAIT":vdir;
   $("decision").textContent=decision;$("decision").className="value "+(decision==="BUY"?"buy":decision==="SELL"?"sell":"wait");
-  const why=blocked?(!hasCandles?"Insufficient closed candles":!h4h1?"H4/H1 conflict":!agrees?"Timeframes or strategy votes disagree":!ictConfirm?"No BOS or sweep confirmation":!macroCheck.complete||!macroCheck.fresh?"Macro feeds incomplete, stale or insufficient":!macroAgrees?"Macro does not confirm gold direction":stale?"Quote marked stale":"Confirmation score below threshold"):"All required confirmation gates passed";
+  const why=blocked?(!hasCandles?"Insufficient closed candles":!h4h1?"H4/H1 conflict":!agrees?"Timeframes or strategy votes disagree":!ictConfirm?"No BOS or sweep confirmation":!pipcraftAgrees?"No matching PipCraft-style hot-spot confirmation":!macroCheck.complete||!macroCheck.fresh?"Macro feeds incomplete, stale or insufficient":!macroAgrees?"Macro does not confirm gold direction":stale?"Quote marked stale":"Confirmation score below threshold"):"All required confirmation gates passed";
   $("decisionReason").textContent=why;
   const last=m5.at(-1),atr=atrApprox(m5);
   currentProposal=null;
