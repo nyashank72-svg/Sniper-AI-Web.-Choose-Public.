@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
-<title>NK Sniper Entry Robot — V10.4 Compact</title>
+<title>NK Sniper Entry Robot — V10.5 Auto Scan</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#263952;--text:#eaf2ff;--muted:#91a4bd;--green:#26d69a;--red:#ff667d;--amber:#f5bd55;--blue:#6ca8ff}
@@ -135,6 +135,34 @@ footer{padding:12px 18px 30px;line-height:1.7}
 main{gap:11px}
 @media(max-width:390px){.advanced summary{padding:14px}.advanced-content{padding:0 8px 9px}}
 
+
+/* V10.5 — neon command-deck visual overhaul */
+:root{--gold:#f2c46d;--cyan:#55e6f0;--violet:#9b8cff;--green:#38efb4;--red:#ff6688}
+body{background:radial-gradient(ellipse at 12% 0%,#20204a 0%,transparent 38%),radial-gradient(ellipse at 92% 8%,#123b49 0%,transparent 34%),linear-gradient(160deg,#060811,#080c16 52%,#05070d);}
+header{background:rgba(5,8,17,.91);border-bottom:1px solid #8d7bff45;box-shadow:0 12px 42px #0008}
+.brandmark{background:linear-gradient(145deg,#fff0bd,#e6a83e 48%,#5e3c9c);box-shadow:0 0 28px #e6ad4840,0 9px 30px #0009}
+.brandcopy h1 em{background:linear-gradient(90deg,#f4d58e,#67e8f1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brandstate{border-color:#38efb477;background:#0b2928;color:#8bffe0}
+.card{background:linear-gradient(145deg,rgba(20,26,46,.97),rgba(8,13,25,.98));border-color:#7e8cff30;box-shadow:0 16px 38px #0007,inset 0 1px #ffffff0a}
+.card:before{width:76px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--violet),transparent)}
+.card h2{color:#f3f5ff}
+.value{ text-shadow:0 0 22px #8b9dff20 }
+.meter{background:#202a43}.meter span{background:linear-gradient(90deg,#8d7cff,#55e6f0,#38efb4);box-shadow:0 0 14px #55e6f077}
+button{background:linear-gradient(110deg,#f3cc7a,#a88aff 58%,#55e6f0);color:#080b14;font-weight:900;box-shadow:0 6px 22px #7b75ff25}
+.scan-console{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid #55e6f04a;border-radius:17px;background:linear-gradient(110deg,#101c2b,#15152d 58%,#10252d);box-shadow:0 12px 32px #0007,inset 0 1px #ffffff0b}
+.scan-left{display:flex;align-items:center;gap:11px;min-width:0}.scan-left b{display:block;font-size:11px;letter-spacing:1.15px;color:#a9ffe9}.scan-left small{display:block;font-size:10px;color:#a4b2c9;margin-top:3px}
+.scan-orb{width:11px;height:11px;flex:none;border-radius:50%;background:#37e6ad;box-shadow:0 0 0 5px #37e6ad1b,0 0 18px #37e6ad;position:relative}
+.scan-orb.scanning{background:#55e6f0;box-shadow:0 0 0 5px #55e6f022,0 0 22px #55e6f0;animation:pulse 1s infinite}
+.scan-orb.paused{background:#7c8497;box-shadow:0 0 0 5px #7c84971c}
+@keyframes pulse{50%{opacity:.35;transform:scale(.78)}}
+.scan-actions{display:flex;align-items:center;gap:10px}.scan-actions button{white-space:nowrap;min-height:38px;padding:9px 12px;font-size:10px}
+.auto-toggle{display:flex;align-items:center;gap:7px;color:#dce7f6;font-size:10px;font-weight:800;letter-spacing:.5px;cursor:pointer}.auto-toggle input{position:absolute;opacity:0;width:1px;height:1px}.toggle-track{width:33px;height:19px;border-radius:20px;background:#374157;border:1px solid #68728a;position:relative;transition:.2s}.toggle-track:after{content:"";position:absolute;width:13px;height:13px;left:2px;top:2px;border-radius:50%;background:#dce5f4;transition:.2s}.auto-toggle input:checked+.toggle-track{background:#146e63;border-color:#50e6c4}.auto-toggle input:checked+.toggle-track:after{left:16px;background:#8dffe0;box-shadow:0 0 9px #38efb4}
+.chart-card{background:linear-gradient(145deg,#111a2a,#080d17)}.chart-tag{font-size:9px;color:#66e7ef;letter-spacing:1px;margin-left:6px}.chart-foot{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-size:9px;color:#91a3bd}.chart-foot span:first-child{color:#70f0ca;font-weight:900;letter-spacing:.7px}
+#chart{background:linear-gradient(145deg,#080e19,#0b1020);border-color:#6b83b84a}
+.status{background:linear-gradient(100deg,#101b2a,#11132a);border-color:#55e6f033}
+.advanced{border-color:#a78bfa55;background:linear-gradient(145deg,#15152a,#0a101b)}
+.advanced summary{color:#d9d2ff}
+@media(max-width:430px){.scan-console{padding:11px 10px;gap:7px}.scan-left{gap:8px}.scan-left b{font-size:9px}.scan-left small{font-size:9px}.scan-actions{gap:7px}.scan-actions button{padding:8px 9px;font-size:9px}.auto-toggle{font-size:9px}.chart-foot{flex-direction:column;gap:3px}}
 </style>
 </head>
 <body>
@@ -152,10 +180,14 @@ main{gap:11px}
   <div class="card"><div class="label">Confirmation score</div><div class="value" id="score">—</div><div class="meter"><span id="scoreBar" style="width:0%"></span></div><div class="small">Confluence score, not win probability</div></div>
   <div class="card"><div class="label">Feed status</div><div class="value" style="font-size:16px" id="feedStatus">CHECKING</div><div class="small" id="updated">—</div></div>
  </section>
- <section class="card wide">
-  <div class="topline"><h2>XAUUSD live chart · M5</h2><button id="refreshBtn">Refresh analysis</button></div>
+ <section class="scan-console wide">
+  <div class="scan-left"><span class="scan-orb" id="scanOrb"></span><div><b id="scanMode">AUTO SCAN ACTIVE</b><small id="scanCountdown">Starting market scan…</small></div></div>
+  <div class="scan-actions"><label class="auto-toggle"><input id="autoScanToggle" type="checkbox" checked><span class="toggle-track"></span><span>Auto</span></label><button id="refreshBtn">SCAN NOW ↗</button></div>
+ </section>
+ <section class="card wide chart-card">
+  <div class="topline"><h2>GOLD / USD <span class="chart-tag">LIVE M5 FEED</span></h2><span class="pill">CLOSED-CANDLE SIGNALS</span></div>
   <div id="chart"></div>
-  <div class="small">Chart displays the returned M5 candles. The newest forming candle is excluded from signal calculations.</div>
+  <div class="chart-foot"><span>● LIVE MARKET DATA</span><span>Forming candle visible · signal uses closed candles only</span></div>
  </section>
  <details class="advanced wide">
   <summary><span>Advanced analysis</span><small>Timeframes · Strategies · ICT · Macro · Risk · Safety</small></summary>
@@ -235,12 +267,13 @@ main{gap:11px}
  </details>
  <section class="status wide" id="status">Connecting to NK Sniper market engine…</section>
 </main>
-<footer>NK Sniper Entry Robot V10.4 · Compact precision confirmation engine + rolling macro confirmation · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
+<footer>NK Sniper Entry Robot V10.5 · Auto-scan precision confirmation engine + rolling macro confirmation · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
 <script>
 "use strict";
 const API="https://v7newcode.nyashank72.workers.dev";
 const $=id=>document.getElementById(id);
 let chart=null,candleSeries=null,chartHasData=false,history=[],lastDecision="",currentProposal=null;
+const SCAN_INTERVAL=60000;let autoScan=true,scanTimer=null,countdownTimer=null,lastScanAt=0,scanBusy=false;
 let approvalLog=[];
 try{approvalLog=JSON.parse(localStorage.getItem("ts_v8_approval_log")||"[]");if(!Array.isArray(approvalLog))approvalLog=[];}catch(e){approvalLog=[];}
 function renderApprovalLog(){
@@ -383,7 +416,8 @@ function updateRisk(){
 }
 ["balance","riskPct","stopDist","contractValue"].forEach(id=>$(id).addEventListener("input",updateRisk));
 async function analyze(){
- $("refreshBtn").disabled=true;setStatus("Fetching V7 market data and closed candles…");
+ if(scanBusy)return;scanBusy=true;
+ $("refreshBtn").disabled=true;$("scanOrb").classList.add("scanning");$("scanMode").textContent="SCANNING MARKETS…";$("scanCountdown").textContent="Checking gold, timeframes and macro feeds";setStatus("Fetching V7 market data and closed candles…");
  try{
   const [market,m5raw,m15raw,h1raw,h4raw,macro,news]=await Promise.all([
    getJSON("/api/market"),getJSON("/api/ohlc?symbol=XAUUSD&interval=5m"),
@@ -455,9 +489,9 @@ async function analyze(){
   const item={time:new Date().toLocaleTimeString(),decision,score,why};
   if(decision!==lastDecision||!history.length){history.unshift(item);history=history.slice(0,8);lastDecision=decision;}
   $("history").innerHTML=history.map(h=>`<tr><td>${h.time}</td><td>${h.decision}</td><td>${h.score}</td><td>${h.why}</td></tr>`).join("");
-  setStatus(`Analysis complete. H4 ${tfs[0][1]} · H1 ${tfs[1][1]} · M15 ${tfs[2][1]} · M5 ${tfs[3][1]}. ${decision}: ${why}.`);
- }catch(e){$("feedStatus").textContent="ERROR";$("decision").textContent="WAIT";$("decisionReason").textContent="Data request failed";setStatus("Connection error: "+e.message+". Check the V7 Worker and its route responses.");}
- finally{$("refreshBtn").disabled=false;}
+  lastScanAt=Date.now();$("scanOrb").classList.remove("scanning");$("scanMode").textContent=autoScan?"AUTO SCAN ACTIVE":"AUTO SCAN PAUSED";setStatus(`Analysis complete. H4 ${tfs[0][1]} · H1 ${tfs[1][1]} · M15 ${tfs[2][1]} · M5 ${tfs[3][1]}. ${decision}: ${why}.`);
+ }catch(e){$("feedStatus").textContent="ERROR";$("decision").textContent="WAIT";$("decisionReason").textContent="Data request failed";$("scanMode").textContent="FEED ERROR · RETRYING";$("scanOrb").classList.remove("scanning");setStatus("Connection error: "+e.message+". Check the V7 Worker and its route responses.");}
+ finally{$("refreshBtn").disabled=false;scanBusy=false;updateScanCountdown();}
 }
 function initChart(){
  const el=$("chart");if(!window.LightweightCharts){el.textContent="Chart library could not load. Other analysis panels can still work.";return;}
@@ -465,11 +499,40 @@ function initChart(){
  candleSeries=chart.addCandlestickSeries({upColor:"#26d69a",downColor:"#ff667d",borderUpColor:"#26d69a",borderDownColor:"#ff667d",wickUpColor:"#26d69a",wickDownColor:"#ff667d"});
  if("ResizeObserver"in window)new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth})).observe(el);
 }
-$("refreshBtn").addEventListener("click",analyze);
+function updateScanCountdown(){
+ const el=$("scanCountdown");if(!el)return;
+ if(!autoScan){el.textContent="Paused · tap Auto to resume";return;}
+ if(document.hidden){el.textContent="Paused while app is in background · resumes when reopened";return;}
+ if(!lastScanAt){el.textContent=scanBusy?"Scanning feeds now…":"Waiting for first scan";return;}
+ const left=Math.max(0,Math.ceil((SCAN_INTERVAL-(Date.now()-lastScanAt))/1000));
+ el.textContent=scanBusy?"Refreshing live market feeds…":left>0?`Next full scan in ${left}s · refreshes every 60s`:"Next scan starting…";
+}
+function scheduleNextScan(delay=SCAN_INTERVAL){
+ clearTimeout(scanTimer);if(!autoScan||document.hidden)return;
+ scanTimer=setTimeout(async()=>{await analyze();scheduleNextScan(SCAN_INTERVAL);},delay);
+}
+function setAutoScan(on){
+ autoScan=!!on;try{localStorage.setItem("nk_sniper_auto_scan",autoScan?"1":"0");}catch(e){}
+ $("autoScanToggle").checked=autoScan;$("scanOrb").classList.toggle("paused",!autoScan);
+ $("scanMode").textContent=autoScan?"AUTO SCAN ACTIVE":"AUTO SCAN PAUSED";
+ clearTimeout(scanTimer);updateScanCountdown();if(autoScan){if(!lastScanAt||Date.now()-lastScanAt>=SCAN_INTERVAL){analyze().then(()=>scheduleNextScan());}else scheduleNextScan(SCAN_INTERVAL-(Date.now()-lastScanAt));}
+}
+$("refreshBtn").addEventListener("click",()=>{clearTimeout(scanTimer);analyze().then(()=>scheduleNextScan());});
+$("autoScanToggle").addEventListener("change",e=>setAutoScan(e.target.checked));
+document.addEventListener("visibilitychange",()=>{
+ clearTimeout(scanTimer);
+ if(!document.hidden&&autoScan){if(!lastScanAt||Date.now()-lastScanAt>=SCAN_INTERVAL){analyze().then(()=>scheduleNextScan());}else scheduleNextScan(SCAN_INTERVAL-(Date.now()-lastScanAt));}
+ updateScanCountdown();
+});
+window.addEventListener("online",()=>{if(autoScan){analyze().then(()=>scheduleNextScan());}});
+
 $("approveBtn").addEventListener("click",()=>recordApproval("APPROVED FOR MANUAL REVIEW"));
 $("rejectBtn").addEventListener("click",()=>recordApproval("REJECTED"));
 $("clearLogBtn").addEventListener("click",()=>{if(confirm("Clear the local approval log on this device?")){approvalLog=[];try{localStorage.removeItem("ts_v8_approval_log");}catch(e){}renderApprovalLog();}});
-renderApprovalLog();updateRisk();initChart();analyze();setInterval(analyze,60000);
+renderApprovalLog();updateRisk();initChart();
+try{autoScan=localStorage.getItem("nk_sniper_auto_scan")!=="0";}catch(e){autoScan=true;}
+$("autoScanToggle").checked=autoScan;analyze().then(()=>scheduleNextScan());
+countdownTimer=setInterval(updateScanCountdown,1000);
 </script>
 </body>
 </html>
