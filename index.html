@@ -276,7 +276,7 @@ async function analyze(){
    getJSON("/api/ohlc?symbol=XAUUSD&interval=4h"),getJSON("/api/intermarket?interval=5m&limit=120").catch(e=>({ok:false,error:e.message,series:{}})),
    getJSON("/api/news").catch(()=>({ok:false,unavailable:true}))
   ]);
-  const m5=closed(normalizeBars(m5raw)),m15=closed(normalizeBars(m15raw)),h1=closed(normalizeBars(h1raw)),h4=closed(normalizeBars(h4raw));
+  const m5All=normalizeBars(m5raw),m5=closed(m5All),m15=closed(normalizeBars(m15raw)),h1=closed(normalizeBars(h1raw)),h4=closed(normalizeBars(h4raw));
   const q=market.markets?.XAUUSD||market.XAUUSD||market.quote||{};
   const price=+(q.price??q.mid??q.bid??0);
   $("price").textContent=price?fmt(price,2):"—";
@@ -336,7 +336,7 @@ async function analyze(){
   }
   $("score").textContent=score+"/100";$("scoreBar").style.width=Math.min(100,score)+"%";
   $("feedStatus").textContent=stale?"STALE":"FEEDS CHECKED";$("updated").textContent="Updated "+new Date().toLocaleTimeString();
-  if(chart&&candleSeries&&m5.length){candleSeries.setData(m5.map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close})));if(!chartHasData){chart.timeScale().fitContent();chartHasData=true;}}
+  if(chart&&candleSeries&&m5All.length){candleSeries.setData(m5All.map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close})));if(!chartHasData){chart.timeScale().fitContent();chartHasData=true;}}
   const item={time:new Date().toLocaleTimeString(),decision,score,why};
   if(decision!==lastDecision||!history.length){history.unshift(item);history=history.slice(0,8);lastDecision=decision;}
   $("history").innerHTML=history.map(h=>`<tr><td>${h.time}</td><td>${h.decision}</td><td>${h.score}</td><td>${h.why}</td></tr>`).join("");
