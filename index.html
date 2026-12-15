@@ -4,286 +4,144 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b14">
-<title>NK Sniper Entry Robot V11 — Elite Precision Engine</title>
+<title>NK Sniper Entry Robot V11.1 — Precision Intelligence</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
-:root{--bg:#070b14;--panel:#111a2b;--panel2:#0b1422;--line:#293952;--txt:#f1f5ff;--muted:#9aaac1;--gold:#f2c46d;--cyan:#55e6f0;--green:#38efb4;--red:#ff6688;--blue:#77b7ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#20204a 0,transparent 38%),radial-gradient(ellipse at 90% 8%,#123b49 0,transparent 34%),linear-gradient(160deg,#060811,#080c16 55%,#05070d);color:var(--txt);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;padding:17px 14px;background:#070b14ed;backdrop-filter:blur(12px);border-bottom:1px solid #8d7bff45}
-.brand{max-width:1100px;margin:auto;display:grid;grid-template-columns:48px 1fr;gap:11px;align-items:center}.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#fff0bd,#e6a83e 48%,#5e3c9c);color:#111;font-weight:950;font-size:19px;box-shadow:0 0 25px #e6ad4840}.eyebrow{font-size:9px;letter-spacing:2px;color:var(--gold);font-weight:900}.brand h1{font-size:clamp(17px,4.7vw,25px);line-height:1.15;margin:2px 0;font-weight:950}.brand h1 em{font-style:normal;color:var(--cyan)}.brand p{font-size:10px;color:var(--muted);margin:4px 0 0}.state{grid-column:1/-1;margin-left:57px;color:#8bffe0;background:#0b2928;border:1px solid #38efb477;border-radius:30px;padding:5px 10px;width:max-content;font-size:9px;font-weight:900;letter-spacing:1px}
-main{max-width:1100px;margin:auto;padding:13px;display:grid;gap:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{min-width:0;padding:14px;border-radius:17px;background:linear-gradient(145deg,#141a2eF7,#080d19F7);border:1px solid #7e8cff30;box-shadow:0 14px 32px #0006,inset 0 1px #fff1}.wide{grid-column:1/-1}.label{font-size:9px;letter-spacing:1.1px;color:#a8b7cb;font-weight:800;text-transform:uppercase}.value{font-size:clamp(19px,5vw,26px);font-weight:950;margin-top:5px;overflow-wrap:anywhere}.small{font-size:11px;color:var(--muted)}.good,.buy{color:var(--green)}.bad,.sell{color:var(--red)}.warn,.wait{color:var(--gold)}.meter{height:7px;border-radius:8px;background:#202a43;margin-top:8px;overflow:hidden}.meter span{display:block;height:100%;background:linear-gradient(90deg,#8d7cff,#55e6f0,#38efb4)}
+:root{--bg:#070b14;--panel:#101a2b;--panel2:#0a1321;--line:#293952;--txt:#f2f6ff;--muted:#9aaac1;--gold:#f2c46d;--cyan:#55e6f0;--green:#38efb4;--red:#ff6688;--blue:#77b7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#20204a 0,transparent 38%),radial-gradient(ellipse at 90% 8%,#123b49 0,transparent 34%),#060a12;color:var(--txt);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:10;padding:13px 14px;background:#070b14ed;backdrop-filter:blur(12px);border-bottom:1px solid #8d7bff45}
+.brand{max-width:1100px;margin:auto;display:flex;gap:11px;align-items:center}.logo{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#fff0bd,#e6a83e 48%,#5e3c9c);color:#111;font-weight:950;font-size:19px}.eyebrow{font-size:9px;letter-spacing:2px;color:var(--gold);font-weight:900}.brand h1{font-size:clamp(17px,4.7vw,25px);line-height:1.15;margin:2px 0;font-weight:950}.brand h1 em{font-style:normal;color:var(--cyan)}.brand p{font-size:10px;color:var(--muted);margin:4px 0 0}.state{margin-left:auto;color:#8bffe0;background:#0b2928;border:1px solid #38efb477;border-radius:30px;padding:6px 10px;font-size:9px;font-weight:900;letter-spacing:.7px;white-space:nowrap}
+main{max-width:1100px;margin:auto;padding:13px;display:grid;gap:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{min-width:0;padding:14px;border-radius:17px;background:linear-gradient(145deg,#141a2ef7,#080d19f7);border:1px solid #7e8cff30;box-shadow:0 14px 32px #0006,inset 0 1px #fff1}.wide{grid-column:1/-1}.label{font-size:9px;letter-spacing:1.1px;color:#a8b7cb;font-weight:800;text-transform:uppercase}.value{font-size:clamp(19px,5vw,26px);font-weight:950;margin-top:5px;overflow-wrap:anywhere}.small{font-size:11px;color:var(--muted)}.good,.buy{color:var(--green)}.bad,.sell{color:var(--red)}.warn,.wait{color:var(--gold)}.meter{height:7px;border-radius:8px;background:#202a43;margin-top:8px;overflow:hidden}.meter span{display:block;height:100%;background:linear-gradient(90deg,#8d7cff,#55e6f0,#38efb4);width:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top h2,.card h2{font-size:14px;margin:0 0 11px}.pill{font-size:9px;font-weight:900;letter-spacing:.7px;padding:5px 8px;border-radius:20px;border:1px solid #f2c46d55;color:#f5d99f;background:#f2c46d12;white-space:nowrap}
-button{border:0;border-radius:10px;padding:10px 12px;min-height:40px;font-size:11px;font-weight:900;background:linear-gradient(110deg,#f3cc7a,#a88aff 58%,#55e6f0);color:#080b14}
-button:disabled{opacity:.45}.secondary{background:#29364d;color:#eef3ff}.approve{background:linear-gradient(110deg,#27c99a,#087c67);color:#04140f}.reject{background:linear-gradient(110deg,#ed637b,#a92d49);color:white}
-.scan{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid #55e6f04a;border-radius:16px;background:linear-gradient(110deg,#101c2b,#15152d 58%,#10252d)}.scanleft{display:flex;gap:9px;align-items:center;min-width:0}.orb{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 15px var(--green);flex:none}.orb.busy{background:var(--cyan);box-shadow:0 0 15px var(--cyan)}.orb.off{background:#78849a;box-shadow:none}.scan b{display:block;font-size:10px;letter-spacing:1px;color:#a9ffe9}.scan small{display:block;color:var(--muted);font-size:9px}.scanright{display:flex;align-items:center;gap:8px}.toggle{font-size:10px;white-space:nowrap}.toggle input{accent-color:#38efb4}
-#chart{height:clamp(260px,68vw,390px);width:100%;margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid #34445e}
-.legend{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}.chip{font-size:9px;padding:5px 7px;border:1px solid #34445e;border-radius:8px;background:#101a2b}.setup{padding:11px;border-radius:12px;background:#0a1220;border:1px solid #34445e}.setupgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.cell{padding:8px;background:#080f1b;border-radius:8px;min-width:0}.cell small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase}.cell strong{display:block;font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+button{border:0;border-radius:10px;padding:10px 12px;min-height:40px;font-size:11px;font-weight:900;background:linear-gradient(110deg,#f3cc7a,#a88aff 58%,#55e6f0);color:#080b14}button:disabled{opacity:.4}.secondary{background:#29364d;color:#eef3ff}.approve{background:linear-gradient(110deg,#27c99a,#087c67);color:#04140f}.reject{background:linear-gradient(110deg,#ed637b,#a92d49);color:white}
+.scan{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid #55e6f04a;border-radius:16px;background:linear-gradient(110deg,#101c2b,#15152d 58%,#10252d)}.scanleft{display:flex;gap:9px;align-items:center;min-width:0}.orb{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 15px var(--green);flex:none}.orb.busy{background:var(--cyan)}.orb.off{background:#78849a;box-shadow:none}.scan b{display:block;font-size:10px;letter-spacing:1px;color:#a9ffe9}.scan small{display:block;color:var(--muted);font-size:9px}.scanright{display:flex;align-items:center;gap:8px}.toggle{font-size:10px;white-space:nowrap}.toggle input{accent-color:#38efb4}
+#chart{height:clamp(270px,68vw,410px);width:100%;margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid #34445e}.legend{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}.chip{font-size:9px;padding:5px 7px;border:1px solid #34445e;border-radius:8px;background:#101a2b}.setup{padding:11px;border-radius:12px;background:#0a1220;border:1px solid #34445e}.setupgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.cell{padding:8px;background:#080f1b;border-radius:8px;min-width:0}.cell small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase}.cell strong{display:block;font-size:11px;margin-top:3px;overflow-wrap:anywhere}
 details{border:1px solid #a78bfa55;border-radius:15px;background:linear-gradient(145deg,#15152a,#0a101b);overflow:hidden}summary{padding:14px;cursor:pointer;color:#d9d2ff;font-weight:900;font-size:12px;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:"＋";float:right;color:var(--gold)}details[open] summary:after{content:"−"}.inside{padding:0 9px 10px;display:grid;gap:10px}.inside .card{margin:0}
-table{width:100%;border-collapse:collapse;font-size:10px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid #293952;vertical-align:top}th{color:#aabbd2;font-weight:700}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}input{width:100%;padding:9px;background:#080f1b;color:var(--txt);border:1px solid #34445e;border-radius:8px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.status{padding:11px;border-radius:11px;background:#101b2a;border:1px solid #55e6f033;color:#aebbd0;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:10px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid #293952;vertical-align:top}th{color:#aabbd2;font-weight:700}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}input{width:100%;padding:9px;background:#080f1b;color:var(--txt);border:1px solid #34445e;border-radius:8px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.status{padding:11px;border-radius:11px;background:#101b2a;border:1px solid #55e6f033;color:#aebbd0;font-size:11px}
 footer{text-align:center;color:#7f8ba1;font-size:10px;padding:8px 15px 25px}
-@media(min-width:760px){main{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.brand{grid-template-columns:54px 1fr auto}.state{grid-column:auto;margin:0;justify-self:end}}
-@media(max-width:390px){main{padding:10px}.card{padding:12px}.scan{padding:10px 8px}.scanright{gap:5px}.scanright button{padding:8px;font-size:9px}.toggle{font-size:9px}}
+@media(min-width:760px){main{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.brand{max-width:1100px}.state{margin-left:auto}}
+@media(max-width:480px){.state{font-size:8px;padding:5px 7px}.brand{gap:8px}.logo{width:40px;height:40px}.brand p{max-width:245px}.scan{padding:10px 8px}.scanright{gap:5px}.scanright button{padding:8px;font-size:9px}.toggle{font-size:9px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">NK✦</div><div><div class="eyebrow">PRECISION MARKET INTELLIGENCE</div><h1>NK SNIPER <em>ENTRY</em> ROBOT</h1><p>Elite precision engine · ICT liquidity · London SAST · H4 / H1 / M15 / M5</p></div><div class="state">● SIGNALS ONLY · NO AUTO-EXECUTION</div></div></header>
+<header><div class="brand"><div class="logo">NK✦</div><div><div class="eyebrow">PRECISION MARKET INTELLIGENCE</div><h1>NK SNIPER <em>ENTRY</em> ROBOT</h1><p>V11.1 · ICT liquidity · London SAST · H4 / H1 / M15 / M5</p></div><div class="state">● SIGNALS ONLY</div></div></header>
 <main>
 <section class="grid wide">
  <div class="card"><div class="label">XAUUSD price</div><div class="value" id="price">—</div><div class="small" id="quoteMeta">Waiting for market feed</div></div>
  <div class="card"><div class="label">Trade decision</div><div class="value wait" id="decision">WAIT</div><div class="small" id="reason">Collecting closed candles</div></div>
- <div class="card"><div class="label">Confirmation score</div><div class="value" id="score">—</div><div class="meter"><span id="scoreBar" style="width:0%"></span></div><div class="small">Confluence score, not win probability</div></div>
+ <div class="card"><div class="label">Confirmation score</div><div class="value" id="score">—</div><div class="meter"><span id="scoreBar"></span></div><div class="small">Confluence score · not win probability</div></div>
  <div class="card"><div class="label">Feed status</div><div class="value" style="font-size:16px" id="feed">CHECKING</div><div class="small" id="updated">—</div></div>
 </section>
-<section class="card wide" id="sessionCard">
- <div class="top"><h2>🇿🇦 LONDON SESSION MAP · SOUTH AFRICA TIME</h2><span class="pill" id="sessionState">10:00 SAST WINDOW</span></div>
- <div class="setupgrid" style="margin-top:9px">
-  <div class="cell"><small>Session clock</small><strong id="sessionClock">—</strong></div>
-  <div class="cell"><small>Opening range</small><strong id="sessionRange">Waiting for 10:00</strong></div>
-  <div class="cell"><small>Range high</small><strong id="sessionHigh">—</strong></div>
-  <div class="cell"><small>Range low</small><strong id="sessionLow">—</strong></div>
- </div>
- <div class="small" id="sessionRead" style="margin-top:9px">Uses the first 30 minutes from 10:00 SAST as a reference range; sweep/reclaim is checked on closed M5 candles. Session timing is configurable in code.</div>
-</section>
-<section class="scan wide"><div class="scanleft"><span class="orb" id="orb"></span><div><b id="scanTitle">AUTO SCAN ACTIVE</b><small id="countdown">Starting market scan…</small></div></div><div class="scanright"><label class="toggle"><input id="auto" type="checkbox" checked> Auto</label><button id="scan">SCAN NOW ↗</button></div></section>
 <section class="card wide">
- <div class="top"><h2>GOLD / USD <span style="color:var(--cyan);font-size:9px">LIVE M5 FEED</span></h2><span class="pill">CLOSED-CANDLE SIGNALS</span></div>
- <div id="chart"></div><div class="small" style="margin-top:8px">Forming candle is displayed; analysis uses closed candles only.</div>
- <div class="legend"><span class="chip">━ Support</span><span class="chip">━ Resistance</span><span class="chip">━ Order Block</span><span class="chip">━ Fair Value Gap</span></div>
+ <div class="top"><h2>🇿🇦 LONDON SESSION MAP · SAST</h2><span class="pill" id="sessionState">10:00–10:30 RANGE</span></div>
+ <div class="setupgrid"><div class="cell"><small>Session clock</small><strong id="sessionClock">—</strong></div><div class="cell"><small>Opening range</small><strong id="sessionRange">Waiting</strong></div><div class="cell"><small>Range high</small><strong id="sessionHigh">—</strong></div><div class="cell"><small>Range low</small><strong id="sessionLow">—</strong></div></div>
+ <div class="small" id="sessionRead" style="margin-top:9px">The first 30 minutes from 10:00 SAST form the reference range. Range signals are informational until structure and zone confirmation.</div>
+</section>
+<section class="scan wide"><div class="scanleft"><span class="orb" id="orb"></span><div><b id="scanTitle">AUTO SCAN ACTIVE</b><small id="countdown">Starting scan…</small></div></div><div class="scanright"><label class="toggle"><input id="auto" type="checkbox" checked> Auto</label><button id="scan">SCAN NOW ↗</button></div></section>
+<section class="card wide">
+ <div class="top"><h2>GOLD / USD <span style="color:var(--cyan);font-size:9px">LIVE M5 FEED</span></h2><span class="pill">CLOSED-CANDLE ANALYSIS</span></div>
+ <div id="chart"></div><div class="small" style="margin-top:8px">Forming candle is shown on chart; setup analysis uses closed candles only.</div>
+ <div class="legend"><span class="chip">━ Support</span><span class="chip">━ Resistance</span><span class="chip">━ Order Block</span><span class="chip">━ FVG</span></div>
  <div class="setup"><div class="top"><h2 style="margin:0">LIVE SETUP MAP</h2><span class="pill" id="setupBadge">SCANNING</span></div><div class="setupgrid" style="margin-top:9px"><div class="cell"><small>Nearest support</small><strong id="support">—</strong></div><div class="cell"><small>Nearest resistance</small><strong id="resistance">—</strong></div><div class="cell"><small>Order block</small><strong id="ob">Searching…</strong></div><div class="cell"><small>Fair value gap</small><strong id="fvg">Searching…</strong></div></div><div class="small" id="setupExplain" style="margin-top:9px">Waiting for closed candles.</div></div>
 </section>
-<details class="wide"><summary>ADVANCED ANALYSIS · Timeframes · ICT · Macro · Risk · Safety</summary><div class="inside">
+<details class="wide"><summary>ADVANCED INTELLIGENCE · Timeframes · ICT · Macro · Risk · Safety</summary><div class="inside">
  <section class="card"><h2>Multi-timeframe direction</h2><table><thead><tr><th>Timeframe</th><th>Direction</th><th>Read</th></tr></thead><tbody id="tfRows"><tr><td colspan="3">Loading…</td></tr></tbody></table></section>
- <section class="card"><h2>Confluence score breakdown</h2><table><tbody id="scoreRows"><tr><td>Waiting for scan…</td></tr></tbody></table><div class="small">Weighted confirmations only; score is not a win probability.</div></section>
- <section class="card"><h2>Strategy votes</h2><table><thead><tr><th>Strategy</th><th>Vote</th><th>Detail</th></tr></thead><tbody id="voteRows"></tbody></table></section>
- <section class="card"><h2>M5 structure</h2><table><tbody id="ictRows"></tbody></table></section>
+ <section class="card"><h2>Confluence breakdown</h2><table><tbody id="scoreRows"></tbody></table><div class="small">Weighted confirmations only. Score is not a probability of profit.</div></section>
+ <section class="card"><h2>M5 market structure</h2><table><tbody id="ictRows"></tbody></table></section>
  <section class="card"><h2>Gold macro confirmation</h2><table><thead><tr><th>Market</th><th>Relationship</th><th>Latest help</th></tr></thead><tbody id="macroRows"></tbody></table><div class="small" id="macroNote" style="margin-top:7px">Waiting for synchronized closed M5 data.</div><div class="small" id="macroStatus" style="margin-top:7px;font-weight:900">MACRO: CHECKING</div></section>
- <section class="card"><h2>Risk calculator · ZAR</h2><div class="fields"><label class="small">Balance (R)<input id="balance" type="number" min="0" value="300"></label><label class="small">Risk %<input id="riskPct" type="number" min=".1" max="2" step=".1" value="1"></label><label class="small">Stop distance<input id="stopDist" type="number" min=".01" step=".01" value="3"></label><label class="small">Value per 1.00 move / lot (R)<input id="contractValue" type="number" min=".01" value="100"></label></div><div class="grid" style="margin-top:10px"><div><div class="label">Maximum risk</div><div class="value" id="riskCash">R3.00</div></div><div><div class="label">Illustrative lot size</div><div class="value" id="lotSize">0.010</div></div></div><p class="small">Illustrative only. Verify Deriv contract size, tick value, spread and minimum lot before trading.</p></section>
+ <section class="card"><h2>Risk calculator · ZAR</h2><div class="fields"><label class="small">Balance (R)<input id="balance" type="number" min="0" value="300"></label><label class="small">Risk %<input id="riskPct" type="number" min=".1" max="2" step=".1" value="1"></label><label class="small">Stop distance<input id="stopDist" type="number" min=".01" step=".01" value="3"></label><label class="small">Value per 1.00 move / lot (R)<input id="contractValue" type="number" min=".01" value="100"></label></div><div class="grid" style="margin-top:10px"><div><div class="label">Maximum risk</div><div class="value" id="riskCash">R3.00</div></div><div><div class="label">Illustrative lot size</div><div class="value" id="lotSize">0.010</div></div></div><p class="small">Illustrative only. Verify your broker's contract size, tick value, spread and minimum lot before trading. This is not a broker-calibrated calculator.</p></section>
  <section class="card"><h2>Safety gates</h2><table><tbody id="gates"></tbody></table></section>
 </div></details>
-<details class="wide"><summary>MANUAL TRADE REVIEW · Approval log · Signal history</summary><div class="inside">
- <section class="card"><div class="top"><h2>Manual MT5 review · No broker connection</h2><span class="pill">NO AUTO-EXECUTION</span></div><div class="small" id="proposalStatus">WAIT cannot be approved.</div><div class="setupgrid" style="margin-top:10px"><div class="cell"><small>Direction</small><strong id="pSide">WAIT</strong></div><div class="cell"><small>Reference entry</small><strong id="pEntry">—</strong></div><div class="cell"><small>Illustrative stop</small><strong id="pSL">—</strong></div><div class="cell"><small>Illustrative target 2R</small><strong id="pTP">—</strong></div></div><div class="actions"><button class="approve" id="approve" disabled>APPROVE FOR MANUAL MT5</button><button class="reject" id="reject" disabled>REJECT SIGNAL</button></div><div class="status" id="approvalFeedback" style="margin-top:9px">No signal awaiting review.</div></section>
- <section class="card"><div class="top"><h2>Approval log</h2><button class="secondary" id="clearLog">Clear log</button></div><table><thead><tr><th>Time</th><th>Side</th><th>Entry</th><th>SL</th><th>TP</th><th>Status</th></tr></thead><tbody id="log"><tr><td colspan="6">No approvals recorded.</td></tr></tbody></table></section>
- <section class="card"><h2>Signal history</h2><table><thead><tr><th>Time</th><th>Decision</th><th>Score</th><th>Reason</th></tr></thead><tbody id="history"><tr><td colspan="4">No scans yet.</td></tr></tbody></table></section>
+<details class="wide"><summary>MANUAL REVIEW · Approval log · Signal history</summary><div class="inside">
+ <section class="card"><div class="top"><h2>Manual MT5 review</h2><span class="pill">NO BROKER CONNECTION</span></div><div class="small" id="proposalStatus">WAIT cannot be approved.</div><div class="setupgrid" style="margin-top:10px"><div class="cell"><small>Direction</small><strong id="pSide">WAIT</strong></div><div class="cell"><small>Reference entry</small><strong id="pEntry">—</strong></div><div class="cell"><small>Illustrative stop</small><strong id="pSL">—</strong></div><div class="cell"><small>Illustrative target 2R</small><strong id="pTP">—</strong></div></div><div class="actions"><button class="approve" id="approve" disabled>APPROVE MANUAL REVIEW</button><button class="reject" id="reject" disabled>REJECT SIGNAL</button></div><div class="status" id="approvalFeedback" style="margin-top:9px">No signal awaiting review.</div></section>
+ <section class="card"><div class="top"><h2>Approval log</h2><button class="secondary" id="clearLog">Clear log</button></div><table><thead><tr><th>Time</th><th>Side</th><th>Entry</th><th>SL</th><th>TP</th><th>Status</th></tr></thead><tbody id="log"></tbody></table></section>
+ <section class="card"><h2>Signal history</h2><table><thead><tr><th>Time</th><th>Decision</th><th>Score</th><th>Reason</th></tr></thead><tbody id="history"></tbody></table></section>
 </div></details>
 <section class="status wide" id="status">Connecting to V7 market engine…</section>
 </main>
-<footer>NK Sniper Entry Robot V11 · Elite Precision Engine · Signals only · Analysis assistance · No broker connection · No order execution · No guaranteed results</footer>
+<footer>NK Sniper Entry Robot V11.1 · Analysis assistance · Signals only · No broker connection · No order execution · No guaranteed results</footer>
 <script>
 "use strict";
-const API="https://v7newcode.nyashank72.workers.dev";
-const $=id=>document.getElementById(id);
-const SCAN_MS=60000;
-let chart=null,series=null,priceLines=[],scanBusy=false,auto=true,lastScan=0,timer=null,countdown=null,proposal=null,lastDecision="",history=[],approvalLog=[];
+const API="https://v7newcode.nyashank72.workers.dev", $=id=>document.getElementById(id), SCAN_MS=60000;
+let chart=null,series=null,priceLines=[],scanBusy=false,auto=true,lastScan=0,timer=null,proposal=null,history=[],approvalLog=[];
 try{approvalLog=JSON.parse(localStorage.getItem("nk_sniper_approval_log")||"[]");if(!Array.isArray(approvalLog))approvalLog=[]}catch(e){approvalLog=[]}
 const fmt=(v,d=2)=>Number.isFinite(+v)?(+v).toFixed(d):"—";
-const SESSION_START_MIN=10*60, SESSION_RANGE_MIN=30, SESSION_END_MIN=12*60;
-function sastParts(date){
- const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Johannesburg",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);
- const o={};for(const p of parts)o[p.type]=p.value;
- return {hour:+o.hour,minute:+o.minute,second:+o.second,total:+o.hour*60 + +o.minute};
-}
-function sastDateKey(date){
- return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Johannesburg",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
-}
-function sessionAnalysis(bars){
- const now=new Date(),nowP=sastParts(now),key=sastDateKey(now);
- const today=bars.filter(b=>sastDateKey(new Date(b.time*1000))===key);
- const range=today.filter(b=>{const p=sastParts(new Date(b.time*1000));return p.total>=SESSION_START_MIN&&p.total<SESSION_START_MIN+SESSION_RANGE_MIN});
- const hi=range.length?Math.max(...range.map(x=>x.high)):null,lo=range.length?Math.min(...range.map(x=>x.low)):null;
- const completed=nowP.total>=SESSION_START_MIN+SESSION_RANGE_MIN;
- const active=nowP.total>=SESSION_START_MIN&&nowP.total<SESSION_END_MIN;
- const last=today.filter(b=>!b.isOpen).at(-1);
- let sweep="NOT READY";
- if(completed&&hi!=null&&lo!=null&&last){
-  sweep=last.high>hi&&last.close<hi?"HIGH SWEPT / REJECTED":last.low<lo&&last.close>lo?"LOW SWEPT / RECLAIMED":last.close>hi?"ABOVE RANGE":last.close<lo?"BELOW RANGE":"INSIDE RANGE";
- }
- return {nowP,key,hi,lo,count:range.length,completed,active,sweep};
-}
-function updateSessionUI(bars){
- const s=sessionAnalysis(bars);
- $("sessionClock").textContent=`${String(s.nowP.hour).padStart(2,"0")}:${String(s.nowP.minute).padStart(2,"0")} SAST`;
- $("sessionRange").textContent=s.count?`${s.count} candles · ${s.completed?"locked":"building"}`:"No range candles yet";
- $("sessionHigh").textContent=s.hi==null?"—":fmt(s.hi);
- $("sessionLow").textContent=s.lo==null?"—":fmt(s.lo);
- $("sessionState").textContent=s.active?"LONDON WINDOW ACTIVE":s.completed?"RANGE COMPLETE":"10:00 SAST WINDOW";
- $("sessionRead").textContent=s.count?`Opening range ${fmt(s.lo)}–${fmt(s.hi)} · ${s.sweep}. Sweep/reclaim is informational until confirmed by structure and zone.`:"Waiting for 10:00–10:30 SAST M5 candles. Historical feed must include today's opening range.";
- return s;
-}
-
+const dirToSide=d=>d==="BULLISH"?"BUY":d==="BEARISH"?"SELL":"WAIT";
+const sideToDir=s=>s==="BUY"?"BULLISH":s==="SELL"?"BEARISH":"NONE";
+const SESSION_START=600,SESSION_RANGE=30,SESSION_END=720;
+function parts(date){let p=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Johannesburg",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date),o={};p.forEach(x=>o[x.type]=x.value);return{hour:+o.hour,minute:+o.minute,second:+o.second,total:+o.hour*60 + +o.minute}}
+function dateKey(date){return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Johannesburg",year:"numeric",month:"2-digit",day:"2-digit"}).format(date)}
+function sessionAnalysis(bars){let now=new Date(),p=parts(now),key=dateKey(now),today=bars.filter(b=>dateKey(new Date(b.time*1000))===key),range=today.filter(b=>{let t=parts(new Date(b.time*1000)).total;return t>=SESSION_START&&t<SESSION_START+SESSION_RANGE}),hi=range.length?Math.max(...range.map(x=>x.high)):null,lo=range.length?Math.min(...range.map(x=>x.low)):null,complete=p.total>=SESSION_START+SESSION_RANGE,active=p.total>=SESSION_START&&p.total<SESSION_END,last=today.filter(b=>!b.isOpen).at(-1),sweep="NOT READY";
+ if(complete&&hi!=null&&lo!=null&&last)sweep=last.high>hi&&last.close<hi?"HIGH SWEPT / REJECTED":last.low<lo&&last.close>lo?"LOW SWEPT / RECLAIMED":last.close>hi?"ABOVE RANGE":last.close<lo?"BELOW RANGE":"INSIDE RANGE";
+ return{p,hi,lo,count:range.length,complete,active,sweep}}
+function updateSession(bars){let s=sessionAnalysis(bars);$("sessionClock").textContent=`${String(s.p.hour).padStart(2,"0")}:${String(s.p.minute).padStart(2,"0")} SAST`;$("sessionRange").textContent=s.count?`${s.count} candles · ${s.complete?"LOCKED":"BUILDING"}`:"No range candles";$("sessionHigh").textContent=s.hi==null?"—":fmt(s.hi);$("sessionLow").textContent=s.lo==null?"—":fmt(s.lo);$("sessionState").textContent=s.active?"LONDON WINDOW ACTIVE":s.complete?"RANGE COMPLETE":"10:00–10:30 SAST";$("sessionRead").textContent=s.count?`Range ${fmt(s.lo)}–${fmt(s.hi)} · ${s.sweep}. Sweep/reclaim alone never creates a trade.`:"Waiting for today's 10:00–10:30 SAST M5 candles.";return s}
 function status(t){$("status").textContent=t}
 function rows(id,data){$(id).innerHTML=data.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}
-async function getJSON(path){
- const r=await fetch(API+path,{cache:"no-store"}),raw=await r.text();let data;
- try{data=JSON.parse(raw)}catch(e){throw new Error(path+" invalid JSON: "+raw.slice(0,180))}
- if(!r.ok||data.ok===false||data.error)throw new Error(path+" · "+(data.error||data.message||"HTTP "+r.status));
- return data;
-}
-function barsOf(p){let a=p?.bars||p?.data?.bars||p?.data||[];if(!Array.isArray(a))return[];return a.map(x=>({time:Math.floor(new Date(x.time??x.timestamp).getTime()/1000),open:+(x.open??x.o),high:+(x.high??x.h),low:+(x.low??x.l),close:+(x.close??x.c),isOpen:!!x.isOpen})).filter(x=>Number.isFinite(x.time)&&[x.open,x.high,x.low,x.close].every(Number.isFinite)).sort((a,b)=>a.time-b.time)}
+async function getJSON(path){let r=await fetch(API+path,{cache:"no-store"}),raw=await r.text(),d;try{d=JSON.parse(raw)}catch(e){throw Error(path+" returned invalid JSON: "+raw.slice(0,140))}if(!r.ok||d.ok===false||d.error)throw Error(path+" · "+(d.error||d.message||"HTTP "+r.status));return d}
+function epoch(v){if(typeof v==="number")return v>1e12?Math.floor(v/1000):Math.floor(v);let n=Date.parse(v);return Number.isFinite(n)?Math.floor(n/1000):NaN}
+function barsOf(p){let a=p?.bars||p?.data?.bars||p?.data||[];if(!Array.isArray(a))return[];return a.map(x=>({time:epoch(x.time??x.timestamp),open:+(x.open??x.o),high:+(x.high??x.h),low:+(x.low??x.l),close:+(x.close??x.c),isOpen:!!x.isOpen})).filter(x=>Number.isFinite(x.time)&&[x.open,x.high,x.low,x.close].every(Number.isFinite)).sort((a,b)=>a.time-b.time).filter((x,i,a)=>i===0||x.time!==a[i-1].time)}
 function closed(a){return a.filter(x=>!x.isOpen)}
-function sma(a,n){return a.length<n?null:a.slice(-n).reduce((x,y)=>x+y,0)/n}
+function sma(a,n){return a.length<n?null:a.slice(-n).reduce((s,x)=>s+x,0)/n}
 function direction(b){let c=b.map(x=>x.close),a=sma(c,20),z=sma(c,50);return a==null||z==null?"INSUFFICIENT":a>z&&c.at(-1)>a?"BULLISH":a<z&&c.at(-1)<a?"BEARISH":"MIXED"}
 function atr(b,n=14){if(b.length<n+1)return null;let s=0;for(let i=b.length-n;i<b.length;i++){let x=b[i],p=b[i-1];s+=Math.max(x.high-x.low,Math.abs(x.high-p.close),Math.abs(x.low-p.close))}return s/n}
-function rsi(a,n=14){if(a.length<n+1)return null;let g=0,l=0;for(let i=a.length-n;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
-function strategyVotes(b){let c=b.map(x=>x.close),m20=sma(c,20),m50=sma(c,50),rv=rsi(c);return[
- {name:"SMA 20 / 50",vote:m20==null||m50==null?0:m20>m50?1:-1,detail:m20==null?"Need 50 candles":`${fmt(m20)} / ${fmt(m50)}`},
- {name:"RSI 14",vote:rv==null?0:rv<30?1:rv>70?-1:rv>=50?1:-1,detail:rv==null?"Insufficient":fmt(rv,1)}
-]}
-function structure(b){if(b.length<12)return{bos:"INSUFFICIENT",choch:"INSUFFICIENT",sweep:"INSUFFICIENT"};let x=b.at(-1),p=b.slice(-11,-1),hi=Math.max(...p.map(z=>z.high)),lo=Math.min(...p.map(z=>z.low));let bos=x.close>hi?"BULLISH":x.close<lo?"BEARISH":"NONE";let pd=direction(b.slice(0,-1)),nd=direction(b);return{bos,choch:pd==="BEARISH"&&bos==="BULLISH"?"BULLISH":pd==="BULLISH"&&bos==="BEARISH"?"BEARISH":"NONE",sweep:x.low<lo&&x.close>lo?"BULLISH":x.high>hi&&x.close<hi?"BEARISH":"NONE"}}
-function findZones(h1,m15,m5){
- const z={support:null,resistance:null,ob:null,fvg:null,markers:[]};
- if(h1.length>=8){let a=h1.slice(-40,-1);z.support=Math.min(...a.map(x=>x.low));z.resistance=Math.max(...a.map(x=>x.high))}
- if(m5.length<25)return z;
- const volatility=atr(m5,14);if(!volatility)return z;
- const minGap=Math.max(0.03,volatility*.08),minBody=volatility*.75,ratio=.55;
- // Search most recent first. FVG requires a three-candle gap plus a strong middle displacement candle.
- for(let i=m5.length-1;i>=Math.max(2,m5.length-45);i--){
-  const a=m5[i-2],b=m5[i-1],c=m5[i],range=Math.max(b.high-b.low,1e-8),body=Math.abs(b.close-b.open);
-  if(body<minBody||body/range<ratio)continue;
-  if(b.close>b.open&&c.low>a.high){
-   const low=a.high,high=c.low;if(high-low<minGap)continue;
-   const filled=m5.slice(i+1).some(x=>x.low<=low);
-   if(!filled){z.fvg={side:"BULLISH",low,high,time:c.time,status:"ACTIVE"};break}
-  }
-  if(b.close<b.open&&c.high<a.low){
-   const low=c.high,high=a.low;if(high-low<minGap)continue;
-   const filled=m5.slice(i+1).some(x=>x.high>=high);
-   if(!filled){z.fvg={side:"BEARISH",low,high,time:c.time,status:"ACTIVE"};break}
-  }
+function structure(b){if(b.length<12)return{bos:"INSUFFICIENT",choch:"INSUFFICIENT",sweep:"INSUFFICIENT"};let x=b.at(-1),p=b.slice(-11,-1),hi=Math.max(...p.map(z=>z.high)),lo=Math.min(...p.map(z=>z.low)),bos=x.close>hi?"BULLISH":x.close<lo?"BEARISH":"NONE",prior=direction(b.slice(0,-1)),now=direction(b);return{bos,choch:prior==="BEARISH"&&now==="BULLISH"?"BULLISH":prior==="BULLISH"&&now==="BEARISH"?"BEARISH":"NONE",sweep:x.low<lo&&x.close>lo?"BULLISH":x.high>hi&&x.close<hi?"BEARISH":"NONE"}}
+function findZones(h1,m5){let z={support:null,resistance:null,ob:null,fvg:null,markers:[]};if(h1.length>=8){let a=h1.slice(-40,-1);z.support=Math.min(...a.map(x=>x.low));z.resistance=Math.max(...a.map(x=>x.high))}if(m5.length<25)return z;let vol=atr(m5,14);if(!vol)return z;let minGap=Math.max(.03,vol*.08),minBody=vol*.75;
+ // Recent unfilled 3-candle FVGs with displacement confirmation.
+ for(let i=m5.length-1;i>=Math.max(2,m5.length-45);i--){let a=m5[i-2],b=m5[i-1],c=m5[i],range=Math.max(b.high-b.low,1e-8),body=Math.abs(b.close-b.open);if(body<minBody||body/range<.55)continue;
+  if(b.close>b.open&&c.low>a.high){let low=a.high,high=c.low;if(high-low>=minGap&&!m5.slice(i+1).some(x=>x.low<=low)){z.fvg={side:"BULLISH",low,high,time:c.time};break}}
+  if(b.close<b.open&&c.high<a.low){let low=c.high,high=a.low;if(high-low>=minGap&&!m5.slice(i+1).some(x=>x.high>=high)){z.fvg={side:"BEARISH",low,high,time:c.time};break}}
  }
- // OB = final opposing candle before a strong displacement close beyond a prior 10-bar swing.
- for(let i=m5.length-4;i>=Math.max(10,m5.length-40);i--){
-  const ob=m5[i],bull=ob.close<ob.open,bear=ob.close>ob.open;if(!bull&&!bear)continue;
-  const prior=m5.slice(Math.max(0,i-10),i);if(prior.length<5)continue;
-  const sh=Math.max(...prior.map(x=>x.high)),sl=Math.min(...prior.map(x=>x.low));
-  let side=null;
-  for(const impulse of m5.slice(i+1,Math.min(i+4,m5.length))){
-   const range=Math.max(impulse.high-impulse.low,1e-8),body=Math.abs(impulse.close-impulse.open);
-   if(body<minBody||body/range<ratio)continue;
-   if(bull&&impulse.close>impulse.open&&impulse.close>sh){side="BULLISH";break}
-   if(bear&&impulse.close<impulse.open&&impulse.close<sl){side="BEARISH";break}
-  }
-  if(!side)continue;
-  const invalid=m5.slice(i+1).some(x=>side==="BULLISH"?x.close<ob.low:x.close>ob.high);
-  if(!invalid){z.ob={side,low:ob.low,high:ob.high,time:ob.time,status:"ACTIVE"};break}
+ // Last opposing candle before a body-led close through the prior 10-bar range.
+ for(let i=m5.length-4;i>=Math.max(10,m5.length-40);i--){let ob=m5[i],prior=m5.slice(Math.max(0,i-10),i);if(prior.length<5)continue;let hi=Math.max(...prior.map(x=>x.high)),lo=Math.min(...prior.map(x=>x.low)),side=null;
+  for(let q of m5.slice(i+1,Math.min(i+4,m5.length))){let r=Math.max(q.high-q.low,1e-8),body=Math.abs(q.close-q.open);if(body<minBody||body/r<.55)continue;if(ob.close<ob.open&&q.close>q.open&&q.close>hi){side="BULLISH";break}if(ob.close>ob.open&&q.close<q.open&&q.close<lo){side="BEARISH";break}}
+  if(!side)continue;let invalid=m5.slice(i+1).some(x=>side==="BULLISH"?x.close<ob.low:x.close>ob.high);if(!invalid){z.ob={side,low:ob.low,high:ob.high,time:ob.time};break}
  }
- if(z.ob)z.markers.push({time:z.ob.time,position:z.ob.side==="BULLISH"?"belowBar":"aboveBar",color:"#f2c46e",shape:"square",text:"OB"});
- if(z.fvg)z.markers.push({time:z.fvg.time,position:z.fvg.side==="BULLISH"?"belowBar":"aboveBar",color:"#77b7ff",shape:"circle",text:"FVG"});
- return z;
-}
+ if(z.ob)z.markers.push({time:z.ob.time,position:z.ob.side==="BULLISH"?"belowBar":"aboveBar",color:"#f2c46e",shape:"square",text:"OB"});if(z.fvg)z.markers.push({time:z.fvg.time,position:z.fvg.side==="BULLISH"?"belowBar":"aboveBar",color:"#77b7ff",shape:"circle",text:"FVG"});return z}
 function pearson(x,y){if(x.length!==y.length||x.length<20)return NaN;let mx=x.reduce((a,b)=>a+b,0)/x.length,my=y.reduce((a,b)=>a+b,0)/y.length,n=0,dx=0,dy=0;for(let i=0;i<x.length;i++){let a=x[i]-mx,b=y[i]-my;n+=a*b;dx+=a*a;dy+=b*b}return dx&&dy?n/Math.sqrt(dx*dy):NaN}
-function macroCalc(payload){
- const s=payload?.series||{},symbols=["DXY","USDJPY","USDZAR"],gold=closed(barsOf(s.XAUUSD||{}));
- const out={};let allFresh=gold.length>=21&&Date.now()/1000-gold.at(-1).time<=120;
- for(const sym of symbols){
-  const other=closed(barsOf(s[sym]||{})),gm=new Map(gold.map(x=>[x.time,x.close])),om=new Map(other.map(x=>[x.time,x.close]));
-  let times=[...gm.keys()].filter(t=>om.has(t)).sort((a,b)=>a-b),gx=[],ox=[];
+function macroCalc(payload){let s=payload?.series||{},gold=closed(barsOf(s.XAUUSD||{})),out={},fresh=gold.length>=21&&Date.now()/1000-gold.at(-1).time<=120;
+ for(let sym of ["DXY","USDJPY","USDZAR"]){let other=closed(barsOf(s[sym]||{})),gm=new Map(gold.map(x=>[x.time,x.close])),om=new Map(other.map(x=>[x.time,x.close])),times=[...gm.keys()].filter(t=>om.has(t)).sort((a,b)=>a-b),gx=[],ox=[];
   for(let i=1;i<times.length;i++){if(times[i]-times[i-1]!==300)continue;let a=gm.get(times[i-1]),b=gm.get(times[i]),c=om.get(times[i-1]),d=om.get(times[i]);if(a>0&&b>0&&c>0&&d>0){gx.push(Math.log(b/a));ox.push(Math.log(d/c))}}
-  let n=Math.min(60,gx.length),corr=n>=20?pearson(gx.slice(-n),ox.slice(-n)):NaN;
-  let gm3=gx.slice(-3).reduce((a,b)=>a+b,0),om3=ox.slice(-3).reduce((a,b)=>a+b,0);
-  let usable=Number.isFinite(corr)&&Math.abs(corr)>=.15&&Math.abs(gm3)>1e-7&&Math.abs(om3)>1e-7;
-  let aligned=usable&&Math.sign(gm3*om3)===Math.sign(corr),opposed=usable&&!aligned;
-  if(other.length<21||Date.now()/1000-other.at(-1).time>180)allFresh=false;
-  out[sym]={corr,aligned,opposed,count:n,relationship:!Number.isFinite(corr)||Math.abs(corr)<.15?"WEAK / NEUTRAL":corr<0?"INVERSE":"POSITIVE"}
- }
- const supports=Object.values(out).filter(x=>x.aligned).length,opposes=Object.values(out).filter(x=>x.opposed).length;
- return{pairs:out,fresh:allFresh,supports,opposes,complete:Object.values(out).every(x=>Number.isFinite(x.corr))}
-}
-function drawZones(z){if(!series)return;for(const l of priceLines){try{series.removePriceLine(l)}catch(e){}}priceLines=[];const add=(p,t,c)=>{if(Number.isFinite(p))priceLines.push(series.createPriceLine({price:p,title:t,color:c,lineWidth:1,lineStyle:2,axisLabelVisible:true}))};add(z.support,"SUPPORT","#38efb4");add(z.resistance,"RESISTANCE","#ff6688");if(z.ob){add(z.ob.low,"OB LOW","#f2c46d");add(z.ob.high,"OB HIGH","#f2c46d")}if(z.fvg){add(z.fvg.low,"FVG LOW","#77b7ff");add(z.fvg.high,"FVG HIGH","#77b7ff")}if(series.setMarkers)series.setMarkers(z.markers)}
-function updateRisk(){let b=Math.max(0,+$("balance").value||0),p=Math.max(0,+$("riskPct").value||0),d=Math.max(0,+$("stopDist").value||0),v=Math.max(0,+$("contractValue").value||0),cash=b*p/100,lot=d*v?cash/(d*v):0;$("riskCash").textContent="R"+fmt(cash);$("lotSize").textContent=fmt(lot,3)}
+  let n=Math.min(60,gx.length),corr=n>=20?pearson(gx.slice(-n),ox.slice(-n)):NaN,g= gx.slice(-3).reduce((a,b)=>a+b,0),o=ox.slice(-3).reduce((a,b)=>a+b,0),usable=Number.isFinite(corr)&&Math.abs(corr)>=.15&&Math.abs(g)>1e-7&&Math.abs(o)>1e-7,aligned=usable&&Math.sign(g*o)===Math.sign(corr),opposed=usable&&!aligned;
+  if(other.length<21||Date.now()/1000-other.at(-1).time>180)fresh=false;out[sym]={corr,aligned,opposed,count:n,relationship:!Number.isFinite(corr)||Math.abs(corr)<.15?"WEAK / NEUTRAL":corr<0?"INVERSE":"POSITIVE"}}
+ let values=Object.values(out);return{pairs:out,fresh,complete:values.every(x=>Number.isFinite(x.corr)),supports:values.filter(x=>x.aligned).length,opposes:values.filter(x=>x.opposed).length}}
+function drawZones(z){if(!series)return;priceLines.forEach(l=>{try{series.removePriceLine(l)}catch(e){}});priceLines=[];let add=(p,t,c)=>{if(Number.isFinite(p))priceLines.push(series.createPriceLine({price:p,title:t,color:c,lineWidth:1,lineStyle:2,axisLabelVisible:true}))};add(z.support,"SUPPORT","#38efb4");add(z.resistance,"RESISTANCE","#ff6688");if(z.ob){add(z.ob.low,"OB LOW","#f2c46d");add(z.ob.high,"OB HIGH","#f2c46d")}if(z.fvg){add(z.fvg.low,"FVG LOW","#77b7ff");add(z.fvg.high,"FVG HIGH","#77b7ff")}if(series.setMarkers)series.setMarkers(z.markers)}
+function updateRisk(){let b=Math.max(0,Math.min(1e9,+$("balance").value||0)),p=Math.max(0,Math.min(2,+$("riskPct").value||0)),d=Math.max(0,+$("stopDist").value||0),v=Math.max(0,+$("contractValue").value||0),cash=b*p/100,lot=d>0&&v>0?cash/(d*v):0;$("riskCash").textContent="R"+fmt(cash);$("lotSize").textContent=fmt(lot,3)}
 ["balance","riskPct","stopDist","contractValue"].forEach(id=>$(id).addEventListener("input",updateRisk));
-function renderLog(){$("log").innerHTML=approvalLog.length?approvalLog.slice(0,20).map(x=>`<tr><td>${x.time}</td><td>${x.side}</td><td>${x.entry}</td><td>${x.sl}</td><td>${x.tp}</td><td>${x.status}</td></tr>`).join(""):'<tr><td colspan="6">No approvals recorded.</td></tr>'}
-function record(statusText){if(!proposal)return;approvalLog.unshift({...proposal,time:new Date().toLocaleString(),status:statusText});approvalLog=approvalLog.slice(0,20);try{localStorage.setItem("nk_sniper_approval_log",JSON.stringify(approvalLog))}catch(e){}renderLog();$("approve").disabled=$("reject").disabled=true;$("approvalFeedback").textContent="Recorded locally. No order was sent to Deriv."}
-function renderHistory(item){if(item.decision!==lastDecision||!history.length){history.unshift(item);history=history.slice(0,8);lastDecision=item.decision}$("history").innerHTML=history.map(x=>`<tr><td>${x.time}</td><td>${x.decision}</td><td>${x.score}</td><td>${x.reason}</td></tr>`).join("")}
-function updateCountdown(){if(!auto){$("countdown").textContent="Paused · tap Auto to resume";return}if(document.hidden){$("countdown").textContent="Background paused · resumes when reopened";return}let left=lastScan?Math.max(0,Math.ceil((SCAN_MS-(Date.now()-lastScan))/1000)):0;$("countdown").textContent=scanBusy?"Refreshing market feeds…":lastScan?`Next full scan in ${left}s · every 60s`:"Waiting for first scan"}
+function renderLog(){$("log").innerHTML=approvalLog.length?approvalLog.slice(0,20).map(x=>`<tr><td>${x.time}</td><td>${x.side}</td><td>${x.entry}</td><td>${x.sl}</td><td>${x.tp}</td><td>${x.status}</td></tr>`).join(""):'<tr><td colspan="6">No review records.</td></tr>'}
+function record(result){if(!proposal)return;approvalLog.unshift({...proposal,time:new Date().toLocaleString(),status:result});approvalLog=approvalLog.slice(0,20);try{localStorage.setItem("nk_sniper_approval_log",JSON.stringify(approvalLog))}catch(e){}renderLog();$("approve").disabled=$("reject").disabled=true;$("approvalFeedback").textContent="Saved locally for your records. No order was sent to any broker."}
+function renderHistory(item){history.unshift(item);history=history.slice(0,10);$("history").innerHTML=history.map(x=>`<tr><td>${x.time}</td><td>${x.decision}</td><td>${x.score}</td><td>${x.reason}</td></tr>`).join("")}
+function quoteTimestamp(q){let raw=q.timestamp??q.updatedAt??q.time??q.receivedAt;return raw==null?NaN:epoch(raw)}
+async function analyze(){if(scanBusy)return;scanBusy=true;$("scan").disabled=true;$("orb").classList.add("busy");$("scanTitle").textContent="SCANNING…";status("Loading market, candles and macro feeds…");
+ try{let [market,m5r,m15r,h1r,h4r,macro,news]=await Promise.all([getJSON("/api/market"),getJSON("/api/ohlc?symbol=XAUUSD&interval=5m"),getJSON("/api/ohlc?symbol=XAUUSD&interval=15m"),getJSON("/api/ohlc?symbol=XAUUSD&interval=1h"),getJSON("/api/ohlc?symbol=XAUUSD&interval=4h"),getJSON("/api/intermarket?interval=5m&limit=120").catch(e=>({ok:false,error:e.message,series:{}})),getJSON("/api/news").catch(e=>({ok:false,error:e.message}))]);
+ let all5=barsOf(m5r),m5=closed(all5),m15=closed(barsOf(m15r)),h1=closed(barsOf(h1r)),h4=closed(barsOf(h4r)),q=market.markets?.XAUUSD||market.XAUUSD||market.quote||{},price=+(q.price??q.mid??q.bid??0),qt=quoteTimestamp(q),age=Date.now()/1000-qt,quoteFresh=q.stale!==true&&Number.isFinite(age)&&age>=-10&&age<=120;
+ $("price").textContent=price?fmt(price):"—";$("quoteMeta").textContent=`${q.provider||"Market"} · ${q.source||"source unavailable"} · ${quoteFresh?"FRESH QUOTE":"QUOTE AGE UNKNOWN / STALE"}`;
+ let dirs=[["H4",direction(h4)],["H1",direction(h1)],["M15",direction(m15)],["M5",direction(m5)]], [h4d,h1d,m15d,m5d]=dirs.map(x=>x[1]);rows("tfRows",dirs.map(([t,d])=>[t,`<b class="${d==="BULLISH"?"good":d==="BEARISH"?"bad":"warn"}">${d}</b>`,d==="INSUFFICIENT"?"Need 50 closed candles":d==="MIXED"?"Mixed / no clear trend":"Trend read"]));
+ let z=findZones(h1,m5);drawZones(z);$("support").textContent=z.support==null?"—":fmt(z.support);$("resistance").textContent=z.resistance==null?"—":fmt(z.resistance);$("ob").textContent=z.ob?`${z.ob.side} · ${fmt(z.ob.low)}–${fmt(z.ob.high)}`:"No valid active OB";$("fvg").textContent=z.fvg?`${z.fvg.side} · ${fmt(z.fvg.low)}–${fmt(z.fvg.high)}`:"No valid active FVG";
+ let mc=macroCalc(macro);rows("macroRows",["DXY","USDJPY","USDZAR"].map(s=>{let p=mc.pairs[s];return[s,p.relationship,p.aligned?"✓ Supports latest gold move":p.opposed?"⚠ Opposes latest gold move":"Neutral / insufficient"]}));let macroReady=mc.fresh&&mc.complete;$("macroStatus").textContent="MACRO: "+(!macroReady?"INCOMPLETE":mc.opposes>=2?"CONFLICT":mc.supports>=2?"SUPPORTIVE":"MIXED / WAIT");$("macroStatus").className="small "+(!macroReady||mc.opposes>=2?"bad":mc.supports>=2?"good":"warn");$("macroNote").textContent="Up to 60 synchronized closed M5 returns; missing intervals are not bridged. Correlation is dynamic, not a permanent inverse rule. "+(macroReady?"Feeds fresh.":"One or more feeds are stale or lack enough synchronized observations.");
+ let biasDir=h4d===h1d&&["BULLISH","BEARISH"].includes(h4d)?h4d:"NONE",bias=dirToSide(biasDir),ict=structure(m5);rows("ictRows",Object.entries(ict).map(([k,v])=>[k.toUpperCase(),`<b>${v}</b>`]));
+ let momentum=dirToSide(m15d),triggerOK=ict.bos===biasDir||ict.choch===biasDir||ict.sweep===biasDir,vol=atr(m5),zoneNear=!!(price&&vol&&((z.ob&&price>=z.ob.low-vol*.15&&price<=z.ob.high+vol*.15)||(z.fvg&&price>=z.fvg.low-vol*.15&&price<=z.fvg.high+vol*.15)||(z.support&&Math.abs(price-z.support)<vol*.5)||(z.resistance&&Math.abs(price-z.resistance)<vol*.5))),obAligned=!!z.ob&&z.ob.side===biasDir,fvgAligned=!!z.fvg&&z.fvg.side===biasDir,zoneAligned=obAligned||fvgAligned,session=updateSession(all5),enough=m5.length>=50&&m15.length>=50&&h1.length>=50&&h4.length>=50,trend=!!biasDir&&momentum===bias&&[m5d].includes(biasDir),macroConflict=mc.opposes>=2;
+ let parts=[["H4 + H1 agree",!!biasDir,20],["M15 agrees",momentum===bias&&!!biasDir,10],["M5 trend agrees",m5d===biasDir&&!!biasDir,10],["M5 BOS / CHOCH / sweep",triggerOK&&!!biasDir,15],["Directional liquidity sweep",ict.sweep===biasDir&&!!biasDir,10],["Aligned active OB or FVG",zoneAligned,15],["Price near mapped zone",zoneNear,5],["London SAST window",session.active,5],["Macro feeds fresh and synchronized",macroReady&&!macroConflict,5],["Fresh quote + enough data",quoteFresh&&enough,5]],score=parts.reduce((s,x)=>s+(x[1]?x[2]:0),0);
+ rows("scoreRows",parts.map(([n,ok,pts])=>[n,`<b class="${ok?"good":"bad"}">${ok?"+"+pts:"0"}</b>`]));
+ let gates=[["Enough closed candles (50 per timeframe)",enough],["H4 and H1 agree",!!biasDir],["M15 agrees with bias",momentum===bias&&!!biasDir],["M5 direction agrees",m5d===biasDir&&!!biasDir],["M5 structure trigger",triggerOK],["Price near mapped zone",zoneNear],["OB / FVG aligned with bias",zoneAligned],["Macro feeds fresh",macroReady],["No strong macro conflict",!macroConflict],["Gold quote timestamp fresh",quoteFresh],["News endpoint reachable",news.ok!==false]];rows("gates",gates.map(([n,ok])=>[n,`<b class="${ok?"good":"bad"}">${ok?"PASS":"BLOCK"}</b>`]));
+ let why=!enough?"Need at least 50 closed candles on each timeframe":!biasDir?"H4 and H1 do not agree":momentum!==bias?"M15 does not agree with H4/H1":m5d!==biasDir?"M5 trend does not agree":!triggerOK?"Waiting for closed-candle BOS, CHOCH or sweep":!zoneNear?"Price is not near an active mapped zone":!zoneAligned?"No directionally aligned active OB or FVG":!macroReady?"Macro feeds incomplete or stale":macroConflict?"Two or more macro markets oppose the latest gold move":!quoteFresh?"Gold quote timestamp is missing, stale or invalid":score<75?"Confluence score below 75":"All mandatory confirmations aligned";
+ let decision=why==="All mandatory confirmations aligned"?"BUY":"WAIT"; // SELL assigned below
+ if(decision==="BUY"&&bias!=="BUY")decision="WAIT";
+ if(why==="All mandatory confirmations aligned"&&bias==="SELL")decision="SELL";
+ $("decision").textContent=decision;$("decision").className="value "+(decision==="BUY"?"buy":decision==="SELL"?"sell":"wait");$("reason").textContent=why;$("score").textContent=score+"/100";$("scoreBar").style.width=score+"%";$("setupBadge").textContent=decision==="WAIT"?"WAIT · NO SETUP":decision+" SETUP";$("setupExplain").textContent=why;
+ proposal=null;let last=m5.at(-1);if(decision!=="WAIT"&&last&&vol){let recent=m5.slice(-8),entry=last.close,buffer=Math.max(vol*.25,.05),sl=decision==="BUY"?Math.min(...recent.map(x=>x.low))-buffer:Math.max(...recent.map(x=>x.high))+buffer,dist=Math.abs(entry-sl);if(dist>0&&Number.isFinite(dist)){let tp=decision==="BUY"?entry+2*dist:entry-2*dist;proposal={side:decision,entry:fmt(entry),sl:fmt(sl),tp:fmt(tp),score};$("pSide").textContent=decision;$("pEntry").textContent=fmt(entry);$("pSL").textContent=fmt(sl);$("pTP").textContent=fmt(tp);$("proposalStatus").textContent="Reference entry uses the last closed M5 close. Stop is beyond the recent 8-candle swing plus ATR buffer; target is illustrative 2R. Recheck live price and spread."; $("approve").disabled=$("reject").disabled=false}}
+ if(!proposal){$("pSide").textContent="WAIT";$("pEntry").textContent=$("pSL").textContent=$("pTP").textContent="—";$("proposalStatus").textContent="No fully confirmed setup. WAIT cannot be approved.";$("approve").disabled=$("reject").disabled=true}
+ if(chart&&series&&all5.length){series.setData(all5.map(x=>({time:x.time,open:x.open,high:x.high,low:x.low,close:x.close})));if(!chart._fitted){chart.timeScale().fitContent();chart._fitted=true}}
+ $("feed").textContent=quoteFresh?"FEEDS CHECKED":"CHECK QUOTE";$("feed").className="value "+(quoteFresh?"good":"bad");$("updated").textContent="Updated "+new Date().toLocaleTimeString();history.unshift({time:new Date().toLocaleTimeString(),decision,score,reason:why});history=history.slice(0,10);$("history").innerHTML=history.map(x=>`<tr><td>${x.time}</td><td>${x.decision}</td><td>${x.score}</td><td>${x.reason}</td></tr>`).join("");
+ lastScan=Date.now();$("scanTitle").textContent=auto?"AUTO SCAN ACTIVE":"AUTO SCAN PAUSED";status(`Scan complete · H4 ${h4d} · H1 ${h1d} · M15 ${m15d} · M5 ${m5d} · ${decision}: ${why}`);
+ }catch(e){$("feed").textContent="ERROR";$("feed").className="value bad";$("decision").textContent="WAIT";$("reason").textContent="Feed request failed";$("scanTitle").textContent="FEED ERROR · RETRY";status("Connection error: "+e.message)}
+ finally{scanBusy=false;$("scan").disabled=false;$("orb").classList.remove("busy");updateCountdown()}}
+function initChart(){let el=$("chart");if(!window.LightweightCharts){el.textContent="Chart library unavailable — check internet connection.";return}chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:el.clientHeight,layout:{background:{color:"#0b1422"},textColor:"#9aaac1"},grid:{vertLines:{color:"#1d3048"},horzLines:{color:"#1d3048"}},rightPriceScale:{borderColor:"#293952"},timeScale:{borderColor:"#293952",timeVisible:true},crosshair:{mode:1}});series=chart.addCandlestickSeries({upColor:"#38efb4",downColor:"#ff6688",borderUpColor:"#38efb4",borderDownColor:"#ff6688",wickUpColor:"#38efb4",wickDownColor:"#ff6688"});if("ResizeObserver"in window)new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth,height:el.clientHeight})).observe(el)}
+function updateCountdown(){if(!auto){$("countdown").textContent="Paused · enable Auto to resume";return}let left=lastScan?Math.max(0,Math.ceil((SCAN_MS-(Date.now()-lastScan))/1000)):0;$("countdown").textContent=scanBusy?"Refreshing feeds…":lastScan?`Next scan in ${left}s · every 60s`:"Waiting for first scan"}
 function schedule(ms=SCAN_MS){clearTimeout(timer);if(auto&&!document.hidden)timer=setTimeout(async()=>{await analyze();schedule()},ms)}
-async function analyze(){
- if(scanBusy)return;scanBusy=true;$("scan").disabled=true;$("orb").classList.add("busy");$("scanTitle").textContent="SCANNING MARKETS…";status("Fetching V7 market data, candles and intermarket feeds…");
- try{
-  const [market,m5r,m15r,h1r,h4r,macro,news]=await Promise.all([
-   getJSON("/api/market"),getJSON("/api/ohlc?symbol=XAUUSD&interval=5m"),getJSON("/api/ohlc?symbol=XAUUSD&interval=15m"),
-   getJSON("/api/ohlc?symbol=XAUUSD&interval=1h"),getJSON("/api/ohlc?symbol=XAUUSD&interval=4h"),
-   getJSON("/api/intermarket?interval=5m&limit=120").catch(e=>({ok:false,error:e.message,series:{}})),
-   getJSON("/api/news").catch(e=>({ok:false,error:e.message}))
-  ]);
-  const all5=barsOf(m5r),m5=closed(all5),m15=closed(barsOf(m15r)),h1=closed(barsOf(h1r)),h4=closed(barsOf(h4r));
-  const q=market.markets?.XAUUSD||market.XAUUSD||market.quote||{},price=+(q.price??q.mid??q.bid??0);
-  $("price").textContent=price?fmt(price):"—";$("quoteMeta").textContent=`${q.provider||"Market"} · ${q.source||"source unavailable"} · ${q.stale===true?"STALE":"quote checked"}`;
-  const dirs=[["H4",direction(h4)],["H1",direction(h1)],["M15",direction(m15)],["M5",direction(m5)]];
-  rows("tfRows",dirs.map(([t,d])=>[t,`<b class="${d==="BULLISH"?"good":d==="BEARISH"?"bad":"warn"}">${d}</b>`,d==="INSUFFICIENT"?"Need more closed candles":d==="MIXED"?"Mixed":"Trend read"]));
-  const z=findZones(h1,m15,m5);drawZones(z);
-  $("support").textContent=z.support==null?"—":fmt(z.support);$("resistance").textContent=z.resistance==null?"—":fmt(z.resistance);
-  $("ob").textContent=z.ob?`${z.ob.side} · ${fmt(z.ob.low)}–${fmt(z.ob.high)}`:"No valid active OB";
-  $("fvg").textContent=z.fvg?`${z.fvg.side} · ${fmt(z.fvg.low)}–${fmt(z.fvg.high)}`:"No valid active FVG";
-  const mc=macroCalc(macro),macroRows=[];
-  for(const s of ["DXY","USDJPY","USDZAR"]){let p=mc.pairs[s],help=p.aligned?"✓ Supports latest gold move":p.opposed?"⚠ Opposes latest gold move":"Neutral / insufficient";macroRows.push([s,p.relationship,help])}
-  rows("macroRows",macroRows);
-  const macroReady=mc.fresh&&mc.complete;
-  $("macroStatus").textContent="MACRO: "+(!macroReady?"INCOMPLETE":mc.opposes>=2?"CONFLICT":mc.supports>=2?"SUPPORTIVE":"MIXED / WAIT");
-  $("macroStatus").className="small "+(!macroReady||mc.opposes>=2?"bad":mc.supports>=2?"good":"warn");
-  $("macroNote").textContent="Rolling correlation uses up to 60 synchronized closed M5 returns; missing 5-minute intervals are not bridged. Correlation is dynamic, not a permanent inverse rule. "+(macroReady?"Feeds fresh.":"At least one macro series is missing, stale or not sufficiently synchronized.");
-  const [h4d,h1d,m15d,m5d]=dirs.map(x=>x[1]),bias=h4d===h1d&&["BULLISH","BEARISH"].includes(h4d)?h4d==="BULLISH"?"BUY":"SELL":"NEUTRAL";
-  const ict=structure(m5);rows("ictRows",Object.entries(ict).map(([k,v])=>[k.toUpperCase(),`<b>${v}</b>`]));
-  const sign=bias==="BUY"?1:bias==="SELL"?-1:0,trigger=ict.bos==="BULLISH"||ict.sweep==="BULLISH"||ict.choch==="BULLISH"?"BUY":ict.bos==="BEARISH"||ict.sweep==="BEARISH"||ict.choch==="BEARISH"?"SELL":"WAIT";
-  const momentum=m15d==="BULLISH"?"BUY":m15d==="BEARISH"?"SELL":"WAIT";
-  const zone=(z.ob&&price>=z.ob.low&&price<=z.ob.high)||(z.fvg&&price>=z.fvg.low&&price<=z.fvg.high)||(z.support&&Math.abs(price-z.support)<(atr(m5)||1)*.5)||(z.resistance&&Math.abs(price-z.resistance)<(atr(m5)||1)*.5);
-  const quoteTime=q.timestamp?new Date(q.timestamp).getTime():NaN,age=(Date.now()-quoteTime)/1000,quoteFresh=q.stale!==true&&Number.isFinite(age)&&age>=-10&&age<=120;
-  const enough=m5.length>=50&&m15.length>=20&&h1.length>=20&&h4.length>=20,trend=!!sign&&momentum===bias&&(m5d===h4d||m5d==="MIXED"),triggerOK=bias==="BUY"?(ict.bos==="BULLISH"||ict.choch==="BULLISH"||ict.sweep==="BULLISH"):bias==="SELL"?(ict.bos==="BEARISH"||ict.choch==="BEARISH"||ict.sweep==="BEARISH"):false,macroConflict=mc.opposes>=2;
-  const session=updateSessionUI(all5);
-  const sweepOK=ict.sweep==="BULLISH"||ict.sweep==="BEARISH";
-  const structureOK=ict.bos===bias||ict.choch===bias||ict.sweep===bias;
-  const obAligned=!!z.ob&&z.ob.side===bias, fvgAligned=!!z.fvg&&z.fvg.side===bias;
-  const zoneAligned=(obAligned||fvgAligned);
-  const sessionBonus=session.active?10:0;
-  const scoreParts=[
-   ["H4 + H1 directional agreement",!!sign,20],
-   ["M15 trend alignment",momentum===bias&&!!sign,10],
-   ["M5 structure confirmation",structureOK&&!!sign,15],
-   ["Liquidity sweep / reclaim",sweepOK&&ict.sweep===bias,15],
-   ["Aligned fresh OB or FVG",zoneAligned,15],
-   ["Price near mapped zone",!!zone,5],
-   ["London SAST session window",sessionBonus>0,10],
-   ["Macro confirmation fresh",macroReady&&!macroConflict,5],
-   ["Fresh gold quote + sufficient data",quoteFresh&&enough,5]
-  ];
-  let score=scoreParts.reduce((n,x)=>n+(x[1]?x[2]:0),0);
-  rows("scoreRows",scoreParts.map(([name,ok,pts])=>[name,`<b class="${ok?"good":"bad"}">${ok?"+"+pts:"0"}</b>`]));
-  const gates=[["Enough closed candles",enough],["H4 and H1 agree",!!sign],["M15 agrees with bias",momentum===bias&&!!sign],["M5 BOS / sweep / CHOCH",triggerOK],["Price at mapped zone",!!zone],["Aligned OB or FVG",zoneAligned],["Macro feeds fresh and synchronized",macroReady],["No strong macro conflict",!macroConflict],["Live quote fresh",quoteFresh],["News feed reachable",news.ok!==false]];
-  rows("gates",gates.map(([n,ok])=>[n,`<b class="${ok?"good":"bad"}">${ok?"PASS":"BLOCK"}</b>`]));
-  const blocked=!enough||!sign||!trend||!triggerOK||!zone||!zoneAligned||!macroReady||macroConflict||!quoteFresh||score<75;
-  const decision=blocked?"WAIT":bias;
-  const why=!enough?"Not enough closed candles":!sign?"H4 and H1 do not agree":!trend?"M15/M5 trend alignment missing":!triggerOK?"Waiting for M5 structure confirmation":!zone?"Price is not inside or near a mapped zone":!zoneAligned?"No directionally aligned active OB/FVG":!macroReady?"Macro feeds incomplete or stale":macroConflict?"Macro markets conflict with gold":!quoteFresh?"Gold quote is stale":score<75?"Confluence score below 75":"All required confirmations aligned";
-  $("decision").textContent=decision;$("decision").className="value "+(decision==="BUY"?"buy":decision==="SELL"?"sell":"wait");$("reason").textContent=why;
-  $("score").textContent=score+"/100";$("scoreBar").style.width=score+"%";$("setupBadge").textContent=decision==="WAIT"?"WAIT · NO SETUP":decision+" SETUP";$("setupExplain").textContent=why;
-  const votes=strategyVotes(m5);rows("voteRows",votes.map(v=>[v.name,v.vote>0?"BUY":v.vote<0?"SELL":"NEUTRAL",v.detail]));
-  const last=m5.at(-1),vol=atr(m5);proposal=null;
-  if((decision==="BUY"||decision==="SELL")&&last&&vol){
-   const recent=m5.slice(-8),entry=last.close,buffer=Math.max(vol*.25,0.05);
-   let sl=decision==="BUY"?Math.min(...recent.map(x=>x.low))-buffer:Math.max(...recent.map(x=>x.high))+buffer;
-   let dist=Math.abs(entry-sl);
-   if(!(dist>0&&Number.isFinite(dist)))dist=vol*1.5,sl=decision==="BUY"?entry-dist:entry+dist;
-   const tp=decision==="BUY"?entry+dist*2:entry-dist*2;
-   proposal={side:decision,entry:fmt(entry),sl:fmt(sl),tp:fmt(tp),score,rr:"1:2"};
-   $("pSide").textContent=decision;$("pEntry").textContent=fmt(entry);$("pSL").textContent=fmt(sl);$("pTP").textContent=fmt(tp);
-   $("proposalStatus").textContent="Entry uses latest closed M5 close; stop is beyond recent 8-candle swing with ATR buffer; target is 2R. Verify spread, contract value and live price manually.";
-   $("approve").disabled=$("reject").disabled=false
-  }else{$("pSide").textContent="WAIT";$("pEntry").textContent=$("pSL").textContent=$("pTP").textContent="—";$("proposalStatus").textContent="No confirmed setup. WAIT cannot be approved.";$("approve").disabled=$("reject").disabled=true}
-  if(chart&&series&&all5.length){series.setData(all5.map(x=>({time:x.time,open:x.open,high:x.high,low:x.low,close:x.close})));if(!chart._fitted){chart.timeScale().fitContent();chart._fitted=true}}
-  $("feed").textContent=quoteFresh?"FEEDS CHECKED":"STALE / CHECK QUOTE";$("feed").className="value "+(quoteFresh?"good":"bad");$("updated").textContent="Updated "+new Date().toLocaleTimeString();
-  renderHistory({time:new Date().toLocaleTimeString(),decision,score,reason:why});
-  lastScan=Date.now();$("scanTitle").textContent=auto?"AUTO SCAN ACTIVE":"AUTO SCAN PAUSED";status(`Scan complete · H4 ${h4d} · H1 ${h1d} · M15 ${m15d} · M5 ${m5d} · ${decision}: ${why}`);
- }catch(e){$("feed").textContent="ERROR";$("decision").textContent="WAIT";$("reason").textContent="Feed request failed";$("scanTitle").textContent="FEED ERROR · RETRY";status("Connection error: "+e.message)}
- finally{scanBusy=false;$("scan").disabled=false;$("orb").classList.remove("busy");updateCountdown()}
-}
-function initChart(){let el=$("chart");if(!window.LightweightCharts){el.textContent="Chart library unavailable";return}chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:el.clientHeight,layout:{background:{color:"#0b1422"},textColor:"#9aaac1"},grid:{vertLines:{color:"#1d3048"},horzLines:{color:"#1d3048"}},rightPriceScale:{borderColor:"#293952"},timeScale:{borderColor:"#293952",timeVisible:true},crosshair:{mode:1}});series=chart.addCandlestickSeries({upColor:"#38efb4",downColor:"#ff6688",borderUpColor:"#38efb4",borderDownColor:"#ff6688",wickUpColor:"#38efb4",wickDownColor:"#ff6688"});if("ResizeObserver"in window)new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth,height:el.clientHeight})).observe(el)}
 function setAuto(v){auto=!!v;try{localStorage.setItem("nk_sniper_auto",auto?"1":"0")}catch(e){}$("auto").checked=auto;$("orb").classList.toggle("off",!auto);clearTimeout(timer);$("scanTitle").textContent=auto?"AUTO SCAN ACTIVE":"AUTO SCAN PAUSED";if(auto){let delay=!lastScan?0:Math.max(0,SCAN_MS-(Date.now()-lastScan));if(delay===0)analyze().then(()=>schedule());else schedule(delay)}updateCountdown()}
-$("scan").addEventListener("click",()=>{clearTimeout(timer);analyze().then(()=>schedule())});$("auto").addEventListener("change",e=>setAuto(e.target.checked));
-document.addEventListener("visibilitychange",()=>{clearTimeout(timer);if(!document.hidden&&auto){let delay=!lastScan?0:Math.max(0,SCAN_MS-(Date.now()-lastScan));if(delay===0)analyze().then(()=>schedule());else schedule(delay)}updateCountdown()});
-window.addEventListener("online",()=>{if(auto)analyze().then(()=>schedule())});
-$("approve").addEventListener("click",()=>record("APPROVED FOR MANUAL REVIEW"));$("reject").addEventListener("click",()=>record("REJECTED"));
-$("clearLog").addEventListener("click",()=>{if(confirm("Clear local approval log?")){approvalLog=[];try{localStorage.removeItem("nk_sniper_approval_log")}catch(e){}renderLog()}});
-try{auto=localStorage.getItem("nk_sniper_auto")!=="0"}catch(e){auto=true}
-$("auto").checked=auto;renderLog();updateRisk();initChart();analyze().then(()=>schedule());countdown=setInterval(updateCountdown,1000);
+$("scan").addEventListener("click",()=>{clearTimeout(timer);analyze().then(()=>schedule())});$("auto").addEventListener("change",e=>setAuto(e.target.checked));document.addEventListener("visibilitychange",()=>{clearTimeout(timer);if(!document.hidden&&auto){let delay=!lastScan?0:Math.max(0,SCAN_MS-(Date.now()-lastScan));if(delay===0)analyze().then(()=>schedule());else schedule(delay)}updateCountdown()});window.addEventListener("online",()=>{if(auto)analyze().then(()=>schedule())});
+$("approve").addEventListener("click",()=>record("APPROVED FOR MANUAL REVIEW"));$("reject").addEventListener("click",()=>record("REJECTED"));$("clearLog").addEventListener("click",()=>{if(confirm("Clear local review log?")){approvalLog=[];try{localStorage.removeItem("nk_sniper_approval_log")}catch(e){}renderLog()}});
+try{auto=localStorage.getItem("nk_sniper_auto")!=="0"}catch(e){auto=true}$("auto").checked=auto;renderLog();updateRisk();initChart();analyze().then(()=>schedule());setInterval(updateCountdown,1000);
 </script>
 </body>
-       </html>
+</html>
