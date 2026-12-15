@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b14">
-<title>NK Sniper Entry Robot V10.8 — Elite London</title>
+<title>NK Sniper Entry Robot V11 — Elite Precision Engine</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#070b14;--panel:#111a2b;--panel2:#0b1422;--line:#293952;--txt:#f1f5ff;--muted:#9aaac1;--gold:#f2c46d;--cyan:#55e6f0;--green:#38efb4;--red:#ff6688;--blue:#77b7ff}
@@ -25,22 +25,9 @@ footer{text-align:center;color:#7f8ba1;font-size:10px;padding:8px 15px 25px}
 @media(min-width:760px){main{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.brand{grid-template-columns:54px 1fr auto}.state{grid-column:auto;margin:0;justify-self:end}}
 @media(max-width:390px){main{padding:10px}.card{padding:12px}.scan{padding:10px 8px}.scanright{gap:5px}.scanright button{padding:8px;font-size:9px}.toggle{font-size:9px}}
 </style>
-
-<style>
-:root{--bg:#060914;--panel:#0d1626;--panel2:#0a1220;--line:#26364d;--txt:#edf3ff;--muted:#8fa2bb;--gold:#e9bd68;--cyan:#67d9e8;--green:#48dfad;--red:#ff718d;--blue:#83b8ff}
-*{scrollbar-width:thin;scrollbar-color:#34445e #080e19}body{background:radial-gradient(ellipse at 50% -18%,#24345c 0,transparent 42%),radial-gradient(ellipse at 100% 20%,#123b42 0,transparent 28%),#060914;letter-spacing:.01em}
-header{background:rgba(6,9,20,.88);border-bottom:1px solid #b18a4b44;box-shadow:0 10px 32px #0005}.brand{max-width:1180px}.logo{border-radius:15px;background:linear-gradient(145deg,#fff0c8,#d9a84d 54%,#6c4c22);box-shadow:0 0 26px #dcae5533}.eyebrow{color:#e8c47e}.brand h1{letter-spacing:.035em}.brand p{letter-spacing:.025em}.state{background:#09251f;border-color:#48dfad55;color:#9af4d2}
-main{max-width:1180px;gap:13px;padding:14px}.card{background:linear-gradient(145deg,rgba(17,28,47,.96),rgba(8,15,27,.98));border:1px solid #31445f;border-radius:18px;box-shadow:0 12px 30px #0005,inset 0 1px #ffffff0a;transition:border-color .2s,transform .2s}.card:hover{border-color:#b18a4b66}.grid{gap:11px}.grid .card{position:relative;overflow:hidden}.grid .card:before{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:linear-gradient(#e9bd68,#67d9e8);opacity:.75}.label{letter-spacing:1.35px;color:#9fb1c8}.value{letter-spacing:-.035em;font-variant-numeric:tabular-nums}.small{line-height:1.5;color:#91a3bb}.meter{height:6px;background:#1b2a40}.meter span{background:linear-gradient(90deg,#a58af8,#67d9e8,#48dfad);box-shadow:0 0 12px #67d9e855}
-.scan{border:1px solid #45617b;background:linear-gradient(105deg,#101c2d,#101a2b 58%,#10272b);box-shadow:0 10px 24px #0004}.scan b{letter-spacing:1.25px;color:#a4f5df}.orb{box-shadow:0 0 13px var(--green)}button{border-radius:11px;letter-spacing:.04em;background:linear-gradient(110deg,#f1d28e,#d4a94f 52%,#7dd8dd);box-shadow:0 5px 15px #0004;transition:filter .15s,transform .15s}button:active{transform:translateY(1px)}button:hover{filter:brightness(1.08)}.secondary{background:#26364d;color:#eaf0fb;box-shadow:none}.approve{background:linear-gradient(110deg,#39d8a6,#168c75);color:#04140f}.reject{background:linear-gradient(110deg,#f0788e,#a93855);color:white}
-#chart{height:clamp(290px,70vw,440px);border:1px solid #2b405c;background:#08111e}.setup{background:linear-gradient(140deg,#0b1727,#0a1120);border-color:#344963}.cell{background:#0b1422;border:1px solid #20334b}.cell strong{font-variant-numeric:tabular-nums}.chip{background:#0b1727;border-color:#30445e;color:#bdcbe0}details{border:1px solid #34445d;background:linear-gradient(145deg,#111a2b,#090f1b);box-shadow:0 10px 24px #0003}summary{color:#e9d7aa;letter-spacing:.045em}summary:after{color:#e9bd68}table{border-collapse:separate;border-spacing:0}td,th{border-bottom:1px solid #26364d;padding:9px 7px}th{color:#9fb1c8;font-size:9px;letter-spacing:.08em;text-transform:uppercase}tbody tr:last-child td{border-bottom:0}input{background:#080f1c;border-color:#30445d}input:focus{outline:1px solid #67d9e8;border-color:#67d9e8}.status{background:#0c1726;border-color:#314761;color:#b7c6d9}footer{color:#70829a;letter-spacing:.035em}
-.session-card{background:linear-gradient(115deg,#101d2d,#0c1726 62%,#14232b);border-color:#92733d66}.session-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.session-title{font-size:20px;font-weight:950;letter-spacing:.045em;color:#f0d49a;margin-top:4px}.session-clock{font-size:13px;font-weight:900;color:#8ee8df;white-space:nowrap;font-variant-numeric:tabular-nums}.session-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px}.session-level{background:#091321;border:1px solid #2b4058;border-radius:11px;padding:10px;min-width:0}.session-level span{display:block;font-size:8px;letter-spacing:1px;color:#8fa2bb;font-weight:900}.session-level b{display:block;font-size:clamp(12px,3.2vw,16px);margin-top:5px;color:#eaf1fc;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.session-foot{font-size:9px;color:#8295ad;margin-top:10px;line-height:1.5}
-@media(max-width:520px){main{padding:10px;gap:10px}.card{padding:12px}.session-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.session-title{font-size:17px}.session-clock{font-size:11px}.brand{gap:9px}.state{margin-left:55px}.grid{gap:8px}}
-@media(min-width:760px){main{grid-template-columns:1fr 1fr}.session-card,.scan,.grid.wide,.card.wide,details.wide,.status.wide{grid-column:1/-1}}
-</style>
-
 </head>
 <body>
-<header><div class="brand"><div class="logo">NK✦</div><div><div class="eyebrow">ELITE MARKET INTELLIGENCE</div><h1>NK SNIPER <em>ENTRY</em> ROBOT</h1><p>XAUUSD · ICT structure · London session · Intermarket confirmation</p></div><div class="state">● SIGNALS ONLY · NO AUTO-EXECUTION</div></div></header>
+<header><div class="brand"><div class="logo">NK✦</div><div><div class="eyebrow">PRECISION MARKET INTELLIGENCE</div><h1>NK SNIPER <em>ENTRY</em> ROBOT</h1><p>Elite precision engine · ICT liquidity · London SAST · H4 / H1 / M15 / M5</p></div><div class="state">● SIGNALS ONLY · NO AUTO-EXECUTION</div></div></header>
 <main>
 <section class="grid wide">
  <div class="card"><div class="label">XAUUSD price</div><div class="value" id="price">—</div><div class="small" id="quoteMeta">Waiting for market feed</div></div>
@@ -48,12 +35,17 @@ main{max-width:1180px;gap:13px;padding:14px}.card{background:linear-gradient(145
  <div class="card"><div class="label">Confirmation score</div><div class="value" id="score">—</div><div class="meter"><span id="scoreBar" style="width:0%"></span></div><div class="small">Confluence score, not win probability</div></div>
  <div class="card"><div class="label">Feed status</div><div class="value" style="font-size:16px" id="feed">CHECKING</div><div class="small" id="updated">—</div></div>
 </section>
-<section class="scan wide"><div class="scanleft"><span class="orb" id="orb"></span><div><b id="scanTitle">AUTO SCAN ACTIVE</b><small id="countdown">Starting market scan…</small></div></div><div class="scanright"><label class="toggle"><input id="auto" type="checkbox" checked> Auto</label><button id="scan">SCAN NOW ↗</button></div></section>
-<section class="card wide session-card">
- <div class="session-head"><div><div class="label">LONDON SESSION PLAYBOOK · SOUTH AFRICA TIME</div><div class="session-title" id="sessionTitle">PRE-LONDON RANGE</div><div class="small" id="sessionHint">Building the Asian range from closed M5 candles.</div></div><div class="session-clock" id="sessionClock">--:-- SAST</div></div>
- <div class="session-grid"><div class="session-level"><span>ASIA HIGH</span><b id="asiaHigh">—</b></div><div class="session-level"><span>ASIA LOW</span><b id="asiaLow">—</b></div><div class="session-level"><span>RANGE SIZE</span><b id="asiaRange">—</b></div><div class="session-level"><span>LIQUIDITY READ</span><b id="asiaSweep">WAITING</b></div></div>
- <div class="session-foot">Asia range: 01:00–09:55 · London monitoring starts 10:00 · SAST (UTC+2). A sweep is context, not an entry by itself.</div>
+<section class="card wide" id="sessionCard">
+ <div class="top"><h2>🇿🇦 LONDON SESSION MAP · SOUTH AFRICA TIME</h2><span class="pill" id="sessionState">10:00 SAST WINDOW</span></div>
+ <div class="setupgrid" style="margin-top:9px">
+  <div class="cell"><small>Session clock</small><strong id="sessionClock">—</strong></div>
+  <div class="cell"><small>Opening range</small><strong id="sessionRange">Waiting for 10:00</strong></div>
+  <div class="cell"><small>Range high</small><strong id="sessionHigh">—</strong></div>
+  <div class="cell"><small>Range low</small><strong id="sessionLow">—</strong></div>
+ </div>
+ <div class="small" id="sessionRead" style="margin-top:9px">Uses the first 30 minutes from 10:00 SAST as a reference range; sweep/reclaim is checked on closed M5 candles. Session timing is configurable in code.</div>
 </section>
+<section class="scan wide"><div class="scanleft"><span class="orb" id="orb"></span><div><b id="scanTitle">AUTO SCAN ACTIVE</b><small id="countdown">Starting market scan…</small></div></div><div class="scanright"><label class="toggle"><input id="auto" type="checkbox" checked> Auto</label><button id="scan">SCAN NOW ↗</button></div></section>
 <section class="card wide">
  <div class="top"><h2>GOLD / USD <span style="color:var(--cyan);font-size:9px">LIVE M5 FEED</span></h2><span class="pill">CLOSED-CANDLE SIGNALS</span></div>
  <div id="chart"></div><div class="small" style="margin-top:8px">Forming candle is displayed; analysis uses closed candles only.</div>
@@ -62,6 +54,7 @@ main{max-width:1180px;gap:13px;padding:14px}.card{background:linear-gradient(145
 </section>
 <details class="wide"><summary>ADVANCED ANALYSIS · Timeframes · ICT · Macro · Risk · Safety</summary><div class="inside">
  <section class="card"><h2>Multi-timeframe direction</h2><table><thead><tr><th>Timeframe</th><th>Direction</th><th>Read</th></tr></thead><tbody id="tfRows"><tr><td colspan="3">Loading…</td></tr></tbody></table></section>
+ <section class="card"><h2>Confluence score breakdown</h2><table><tbody id="scoreRows"><tr><td>Waiting for scan…</td></tr></tbody></table><div class="small">Weighted confirmations only; score is not a win probability.</div></section>
  <section class="card"><h2>Strategy votes</h2><table><thead><tr><th>Strategy</th><th>Vote</th><th>Detail</th></tr></thead><tbody id="voteRows"></tbody></table></section>
  <section class="card"><h2>M5 structure</h2><table><tbody id="ictRows"></tbody></table></section>
  <section class="card"><h2>Gold macro confirmation</h2><table><thead><tr><th>Market</th><th>Relationship</th><th>Latest help</th></tr></thead><tbody id="macroRows"></tbody></table><div class="small" id="macroNote" style="margin-top:7px">Waiting for synchronized closed M5 data.</div><div class="small" id="macroStatus" style="margin-top:7px;font-weight:900">MACRO: CHECKING</div></section>
@@ -75,7 +68,7 @@ main{max-width:1180px;gap:13px;padding:14px}.card{background:linear-gradient(145
 </div></details>
 <section class="status wide" id="status">Connecting to V7 market engine…</section>
 </main>
-<footer>NK Sniper Entry Robot V10.8 · Elite London · Signals only · Analysis assistance · No broker connection · No order execution · No guaranteed results</footer>
+<footer>NK Sniper Entry Robot V11 · Elite Precision Engine · Signals only · Analysis assistance · No broker connection · No order execution · No guaranteed results</footer>
 <script>
 "use strict";
 const API="https://v7newcode.nyashank72.workers.dev";
@@ -84,6 +77,40 @@ const SCAN_MS=60000;
 let chart=null,series=null,priceLines=[],scanBusy=false,auto=true,lastScan=0,timer=null,countdown=null,proposal=null,lastDecision="",history=[],approvalLog=[];
 try{approvalLog=JSON.parse(localStorage.getItem("nk_sniper_approval_log")||"[]");if(!Array.isArray(approvalLog))approvalLog=[]}catch(e){approvalLog=[]}
 const fmt=(v,d=2)=>Number.isFinite(+v)?(+v).toFixed(d):"—";
+const SESSION_START_MIN=10*60, SESSION_RANGE_MIN=30, SESSION_END_MIN=12*60;
+function sastParts(date){
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Johannesburg",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);
+ const o={};for(const p of parts)o[p.type]=p.value;
+ return {hour:+o.hour,minute:+o.minute,second:+o.second,total:+o.hour*60 + +o.minute};
+}
+function sastDateKey(date){
+ return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Johannesburg",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
+}
+function sessionAnalysis(bars){
+ const now=new Date(),nowP=sastParts(now),key=sastDateKey(now);
+ const today=bars.filter(b=>sastDateKey(new Date(b.time*1000))===key);
+ const range=today.filter(b=>{const p=sastParts(new Date(b.time*1000));return p.total>=SESSION_START_MIN&&p.total<SESSION_START_MIN+SESSION_RANGE_MIN});
+ const hi=range.length?Math.max(...range.map(x=>x.high)):null,lo=range.length?Math.min(...range.map(x=>x.low)):null;
+ const completed=nowP.total>=SESSION_START_MIN+SESSION_RANGE_MIN;
+ const active=nowP.total>=SESSION_START_MIN&&nowP.total<SESSION_END_MIN;
+ const last=today.filter(b=>!b.isOpen).at(-1);
+ let sweep="NOT READY";
+ if(completed&&hi!=null&&lo!=null&&last){
+  sweep=last.high>hi&&last.close<hi?"HIGH SWEPT / REJECTED":last.low<lo&&last.close>lo?"LOW SWEPT / RECLAIMED":last.close>hi?"ABOVE RANGE":last.close<lo?"BELOW RANGE":"INSIDE RANGE";
+ }
+ return {nowP,key,hi,lo,count:range.length,completed,active,sweep};
+}
+function updateSessionUI(bars){
+ const s=sessionAnalysis(bars);
+ $("sessionClock").textContent=`${String(s.nowP.hour).padStart(2,"0")}:${String(s.nowP.minute).padStart(2,"0")} SAST`;
+ $("sessionRange").textContent=s.count?`${s.count} candles · ${s.completed?"locked":"building"}`:"No range candles yet";
+ $("sessionHigh").textContent=s.hi==null?"—":fmt(s.hi);
+ $("sessionLow").textContent=s.lo==null?"—":fmt(s.lo);
+ $("sessionState").textContent=s.active?"LONDON WINDOW ACTIVE":s.completed?"RANGE COMPLETE":"10:00 SAST WINDOW";
+ $("sessionRead").textContent=s.count?`Opening range ${fmt(s.lo)}–${fmt(s.hi)} · ${s.sweep}. Sweep/reclaim is informational until confirmed by structure and zone.`:"Waiting for 10:00–10:30 SAST M5 candles. Historical feed must include today's opening range.";
+ return s;
+}
+
 function status(t){$("status").textContent=t}
 function rows(id,data){$(id).innerHTML=data.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}
 async function getJSON(path){
@@ -162,20 +189,6 @@ function macroCalc(payload){
  const supports=Object.values(out).filter(x=>x.aligned).length,opposes=Object.values(out).filter(x=>x.opposed).length;
  return{pairs:out,fresh:allFresh,supports,opposes,complete:Object.values(out).every(x=>Number.isFinite(x.corr))}
 }
-function updateLondonSession(m5){
- const now=new Date(),sast=new Date(now.getTime()+2*60*60*1000),hh=sast.getUTCHours(),mm=sast.getUTCMinutes();
- $("sessionClock").textContent=String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0")+" SAST";
- const dayKey=sast.toISOString().slice(0,10),asia=m5.filter(x=>{const d=new Date(x.time*1000+2*60*60*1000);return d.toISOString().slice(0,10)===dayKey&&d.getUTCHours()>=1&&(d.getUTCHours()<10)});
- if(asia.length<3 || (hh>=10 && (new Date(asia[0].time*1000+2*60*60*1000).getUTCHours()>1 || new Date(asia.at(-1).time*1000+2*60*60*1000).getUTCHours()<9))){$("sessionTitle").textContent=hh<10?"BUILDING ASIA RANGE":"ASIA RANGE INCOMPLETE";$("sessionHint").textContent="Full 01:00–09:55 SAST range is not available in the current candle window; range levels are withheld.";$("asiaHigh").textContent=$("asiaLow").textContent=$("asiaRange").textContent="—";$("asiaSweep").textContent="WAITING";return null}
- const high=Math.max(...asia.map(x=>x.high)),low=Math.min(...asia.map(x=>x.low)),range=high-low,last=m5.at(-1);
- const sweptHigh=last.high>high&&last.close<high,sweptLow=last.low<low&&last.close>low;
- $("asiaHigh").textContent=fmt(high);$("asiaLow").textContent=fmt(low);$("asiaRange").textContent=fmt(range);
- $("asiaSweep").textContent=sweptHigh?"HIGH SWEPT":sweptLow?"LOW SWEPT":last.close>high?"ABOVE RANGE":last.close<low?"BELOW RANGE":"INSIDE RANGE";
- $("asiaSweep").style.color=sweptHigh||sweptLow?"#e9bd68":"#eaf1fc";
- $("sessionTitle").textContent=hh<10?"ASIA RANGE FORMING":hh<18?"LONDON SESSION ACTIVE":"LONDON SESSION COMPLETE";
- $("sessionHint").textContent=hh<10?"Mark the completed Asian high and low before London opens.":"Watch for a liquidity sweep, displacement and retracement; never enter on the sweep alone.";
- return {high,low};
-}
 function drawZones(z){if(!series)return;for(const l of priceLines){try{series.removePriceLine(l)}catch(e){}}priceLines=[];const add=(p,t,c)=>{if(Number.isFinite(p))priceLines.push(series.createPriceLine({price:p,title:t,color:c,lineWidth:1,lineStyle:2,axisLabelVisible:true}))};add(z.support,"SUPPORT","#38efb4");add(z.resistance,"RESISTANCE","#ff6688");if(z.ob){add(z.ob.low,"OB LOW","#f2c46d");add(z.ob.high,"OB HIGH","#f2c46d")}if(z.fvg){add(z.fvg.low,"FVG LOW","#77b7ff");add(z.fvg.high,"FVG HIGH","#77b7ff")}if(series.setMarkers)series.setMarkers(z.markers)}
 function updateRisk(){let b=Math.max(0,+$("balance").value||0),p=Math.max(0,+$("riskPct").value||0),d=Math.max(0,+$("stopDist").value||0),v=Math.max(0,+$("contractValue").value||0),cash=b*p/100,lot=d*v?cash/(d*v):0;$("riskCash").textContent="R"+fmt(cash);$("lotSize").textContent=fmt(lot,3)}
 ["balance","riskPct","stopDist","contractValue"].forEach(id=>$(id).addEventListener("input",updateRisk));
@@ -198,7 +211,7 @@ async function analyze(){
   $("price").textContent=price?fmt(price):"—";$("quoteMeta").textContent=`${q.provider||"Market"} · ${q.source||"source unavailable"} · ${q.stale===true?"STALE":"quote checked"}`;
   const dirs=[["H4",direction(h4)],["H1",direction(h1)],["M15",direction(m15)],["M5",direction(m5)]];
   rows("tfRows",dirs.map(([t,d])=>[t,`<b class="${d==="BULLISH"?"good":d==="BEARISH"?"bad":"warn"}">${d}</b>`,d==="INSUFFICIENT"?"Need more closed candles":d==="MIXED"?"Mixed":"Trend read"]));
-  const z=findZones(h1,m15,m5);const londonRange=updateLondonSession(m5);drawZones(z);if(londonRange){priceLines.push(series.createPriceLine({price:londonRange.high,title:"ASIA HIGH",color:"#e9bd68",lineWidth:1,lineStyle:1,axisLabelVisible:true}));priceLines.push(series.createPriceLine({price:londonRange.low,title:"ASIA LOW",color:"#67d9e8",lineWidth:1,lineStyle:1,axisLabelVisible:true}))}
+  const z=findZones(h1,m15,m5);drawZones(z);
   $("support").textContent=z.support==null?"—":fmt(z.support);$("resistance").textContent=z.resistance==null?"—":fmt(z.resistance);
   $("ob").textContent=z.ob?`${z.ob.side} · ${fmt(z.ob.low)}–${fmt(z.ob.high)}`:"No valid active OB";
   $("fvg").textContent=z.fvg?`${z.fvg.side} · ${fmt(z.fvg.low)}–${fmt(z.fvg.high)}`:"No valid active FVG";
@@ -215,18 +228,46 @@ async function analyze(){
   const momentum=m15d==="BULLISH"?"BUY":m15d==="BEARISH"?"SELL":"WAIT";
   const zone=(z.ob&&price>=z.ob.low&&price<=z.ob.high)||(z.fvg&&price>=z.fvg.low&&price<=z.fvg.high)||(z.support&&Math.abs(price-z.support)<(atr(m5)||1)*.5)||(z.resistance&&Math.abs(price-z.resistance)<(atr(m5)||1)*.5);
   const quoteTime=q.timestamp?new Date(q.timestamp).getTime():NaN,age=(Date.now()-quoteTime)/1000,quoteFresh=q.stale!==true&&Number.isFinite(age)&&age>=-10&&age<=120;
-  const enough=m5.length>=50&&m15.length>=20&&h1.length>=20&&h4.length>=20,trend=!!sign&&momentum===bias&&(m5d===h4d||m5d==="MIXED"),triggerOK=trigger===bias,macroConflict=mc.opposes>=2;
-  let score=(sign?30:0)+(trend?20:0)+(triggerOK?25:0)+(zone?15:0)+(macroReady&&!macroConflict?10:0);
-  const gates=[["Enough closed candles",enough],["H4 and H1 agree",!!sign],["M15 agrees with bias",momentum===bias&&!!sign],["M5 BOS / sweep / CHOCH",triggerOK],["Price at mapped zone",!!zone],["Macro feeds fresh and synchronized",macroReady],["No strong macro conflict",!macroConflict],["Live quote fresh",quoteFresh],["News feed reachable",news.ok!==false]];
+  const enough=m5.length>=50&&m15.length>=20&&h1.length>=20&&h4.length>=20,trend=!!sign&&momentum===bias&&(m5d===h4d||m5d==="MIXED"),triggerOK=bias==="BUY"?(ict.bos==="BULLISH"||ict.choch==="BULLISH"||ict.sweep==="BULLISH"):bias==="SELL"?(ict.bos==="BEARISH"||ict.choch==="BEARISH"||ict.sweep==="BEARISH"):false,macroConflict=mc.opposes>=2;
+  const session=updateSessionUI(all5);
+  const sweepOK=ict.sweep==="BULLISH"||ict.sweep==="BEARISH";
+  const structureOK=ict.bos===bias||ict.choch===bias||ict.sweep===bias;
+  const obAligned=!!z.ob&&z.ob.side===bias, fvgAligned=!!z.fvg&&z.fvg.side===bias;
+  const zoneAligned=(obAligned||fvgAligned);
+  const sessionBonus=session.active?10:0;
+  const scoreParts=[
+   ["H4 + H1 directional agreement",!!sign,20],
+   ["M15 trend alignment",momentum===bias&&!!sign,10],
+   ["M5 structure confirmation",structureOK&&!!sign,15],
+   ["Liquidity sweep / reclaim",sweepOK&&ict.sweep===bias,15],
+   ["Aligned fresh OB or FVG",zoneAligned,15],
+   ["Price near mapped zone",!!zone,5],
+   ["London SAST session window",sessionBonus>0,10],
+   ["Macro confirmation fresh",macroReady&&!macroConflict,5],
+   ["Fresh gold quote + sufficient data",quoteFresh&&enough,5]
+  ];
+  let score=scoreParts.reduce((n,x)=>n+(x[1]?x[2]:0),0);
+  rows("scoreRows",scoreParts.map(([name,ok,pts])=>[name,`<b class="${ok?"good":"bad"}">${ok?"+"+pts:"0"}</b>`]));
+  const gates=[["Enough closed candles",enough],["H4 and H1 agree",!!sign],["M15 agrees with bias",momentum===bias&&!!sign],["M5 BOS / sweep / CHOCH",triggerOK],["Price at mapped zone",!!zone],["Aligned OB or FVG",zoneAligned],["Macro feeds fresh and synchronized",macroReady],["No strong macro conflict",!macroConflict],["Live quote fresh",quoteFresh],["News feed reachable",news.ok!==false]];
   rows("gates",gates.map(([n,ok])=>[n,`<b class="${ok?"good":"bad"}">${ok?"PASS":"BLOCK"}</b>`]));
-  const blocked=!enough||!sign||!trend||!triggerOK||!zone||!macroReady||macroConflict||!quoteFresh||score<75;
+  const blocked=!enough||!sign||!trend||!triggerOK||!zone||!zoneAligned||!macroReady||macroConflict||!quoteFresh||score<75;
   const decision=blocked?"WAIT":bias;
-  const why=!enough?"Not enough closed candles":!sign?"H4 and H1 do not agree":!trend?"M15/M5 trend alignment missing":!triggerOK?"Waiting for M5 structure confirmation":!zone?"Price is not inside or near a mapped zone":!macroReady?"Macro feeds incomplete or stale":macroConflict?"Macro markets conflict with gold":!quoteFresh?"Gold quote is stale":score<75?"Confluence score below 75":"All required confirmations aligned";
+  const why=!enough?"Not enough closed candles":!sign?"H4 and H1 do not agree":!trend?"M15/M5 trend alignment missing":!triggerOK?"Waiting for M5 structure confirmation":!zone?"Price is not inside or near a mapped zone":!zoneAligned?"No directionally aligned active OB/FVG":!macroReady?"Macro feeds incomplete or stale":macroConflict?"Macro markets conflict with gold":!quoteFresh?"Gold quote is stale":score<75?"Confluence score below 75":"All required confirmations aligned";
   $("decision").textContent=decision;$("decision").className="value "+(decision==="BUY"?"buy":decision==="SELL"?"sell":"wait");$("reason").textContent=why;
   $("score").textContent=score+"/100";$("scoreBar").style.width=score+"%";$("setupBadge").textContent=decision==="WAIT"?"WAIT · NO SETUP":decision+" SETUP";$("setupExplain").textContent=why;
   const votes=strategyVotes(m5);rows("voteRows",votes.map(v=>[v.name,v.vote>0?"BUY":v.vote<0?"SELL":"NEUTRAL",v.detail]));
   const last=m5.at(-1),vol=atr(m5);proposal=null;
-  if((decision==="BUY"||decision==="SELL")&&last&&vol){let dist=vol*1.5,entry=last.close,sl=decision==="BUY"?entry-dist:entry+dist,tp=decision==="BUY"?entry+dist*2:entry-dist*2;proposal={side:decision,entry:fmt(entry),sl:fmt(sl),tp:fmt(tp),score};$("pSide").textContent=decision;$("pEntry").textContent=fmt(entry);$("pSL").textContent=fmt(sl);$("pTP").textContent=fmt(tp);$("proposalStatus").textContent="Reference levels from latest closed M5 candle. Verify live price and spread manually.";$("approve").disabled=$("reject").disabled=false}else{$("pSide").textContent="WAIT";$("pEntry").textContent=$("pSL").textContent=$("pTP").textContent="—";$("proposalStatus").textContent="No confirmed setup. WAIT cannot be approved.";$("approve").disabled=$("reject").disabled=true}
+  if((decision==="BUY"||decision==="SELL")&&last&&vol){
+   const recent=m5.slice(-8),entry=last.close,buffer=Math.max(vol*.25,0.05);
+   let sl=decision==="BUY"?Math.min(...recent.map(x=>x.low))-buffer:Math.max(...recent.map(x=>x.high))+buffer;
+   let dist=Math.abs(entry-sl);
+   if(!(dist>0&&Number.isFinite(dist)))dist=vol*1.5,sl=decision==="BUY"?entry-dist:entry+dist;
+   const tp=decision==="BUY"?entry+dist*2:entry-dist*2;
+   proposal={side:decision,entry:fmt(entry),sl:fmt(sl),tp:fmt(tp),score,rr:"1:2"};
+   $("pSide").textContent=decision;$("pEntry").textContent=fmt(entry);$("pSL").textContent=fmt(sl);$("pTP").textContent=fmt(tp);
+   $("proposalStatus").textContent="Entry uses latest closed M5 close; stop is beyond recent 8-candle swing with ATR buffer; target is 2R. Verify spread, contract value and live price manually.";
+   $("approve").disabled=$("reject").disabled=false
+  }else{$("pSide").textContent="WAIT";$("pEntry").textContent=$("pSL").textContent=$("pTP").textContent="—";$("proposalStatus").textContent="No confirmed setup. WAIT cannot be approved.";$("approve").disabled=$("reject").disabled=true}
   if(chart&&series&&all5.length){series.setData(all5.map(x=>({time:x.time,open:x.open,high:x.high,low:x.low,close:x.close})));if(!chart._fitted){chart.timeScale().fitContent();chart._fitted=true}}
   $("feed").textContent=quoteFresh?"FEEDS CHECKED":"STALE / CHECK QUOTE";$("feed").className="value "+(quoteFresh?"good":"bad");$("updated").textContent="Updated "+new Date().toLocaleTimeString();
   renderHistory({time:new Date().toLocaleTimeString(),decision,score,reason:why});
@@ -245,4 +286,4 @@ try{auto=localStorage.getItem("nk_sniper_auto")!=="0"}catch(e){auto=true}
 $("auto").checked=auto;renderLog();updateRisk();initChart();analyze().then(()=>schedule());countdown=setInterval(updateCountdown,1000);
 </script>
 </body>
-</html>
+       </html>
