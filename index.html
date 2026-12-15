@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
-<title>NK Sniper Entry Robot — V10.5 Auto Scan</title>
+<title>NK Sniper Entry Robot — V10.6 Unified Sniper</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#263952;--text:#eaf2ff;--muted:#91a4bd;--green:#26d69a;--red:#ff667d;--amber:#f5bd55;--blue:#6ca8ff}
@@ -163,6 +163,12 @@ button{background:linear-gradient(110deg,#f3cc7a,#a88aff 58%,#55e6f0);color:#080
 .advanced{border-color:#a78bfa55;background:linear-gradient(145deg,#15152a,#0a101b)}
 .advanced summary{color:#d9d2ff}
 @media(max-width:430px){.scan-console{padding:11px 10px;gap:7px}.scan-left{gap:8px}.scan-left b{font-size:9px}.scan-left small{font-size:9px}.scan-actions{gap:7px}.scan-actions button{padding:8px 9px;font-size:9px}.auto-toggle{font-size:9px}.chart-foot{flex-direction:column;gap:3px}}
+
+/* V10.6 unified sniper visual layer */
+.zone-legend{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.zone-chip{font-size:10px;padding:5px 8px;border-radius:8px;background:#101a2b;border:1px solid #34445e;color:#d7e5f8}.zone-chip b{margin-right:4px}.zone-chip.support b{color:#32dfad}.zone-chip.resist b{color:#ff7187}.zone-chip.ob b{color:#f2c46e}.zone-chip.fvg b{color:#77b7ff}
+.setup-panel{margin-top:10px;padding:12px;border-radius:12px;background:linear-gradient(135deg,#111d30,#0a111f);border:1px solid #34445e}.setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.setup-cell{padding:8px;border-radius:9px;background:#080f1b}.setup-cell small{display:block;color:#93a8c2;font-size:10px;text-transform:uppercase}.setup-cell strong{display:block;font-size:13px;margin-top:3px;overflow-wrap:anywhere}.macro-simple td:last-child{font-weight:800}.macro-help{font-size:11px;color:#9eb0c8;line-height:1.5;margin-top:8px}
+@media(max-width:390px){.setup-grid{gap:6px}.setup-cell{padding:7px}}
+
 </style>
 </head>
 <body>
@@ -188,6 +194,8 @@ button{background:linear-gradient(110deg,#f3cc7a,#a88aff 58%,#55e6f0);color:#080
   <div class="topline"><h2>GOLD / USD <span class="chart-tag">LIVE M5 FEED</span></h2><span class="pill">CLOSED-CANDLE SIGNALS</span></div>
   <div id="chart"></div>
   <div class="chart-foot"><span>● LIVE MARKET DATA</span><span>Forming candle visible · signal uses closed candles only</span></div>
+  <div class="zone-legend"><span class="zone-chip support"><b>━</b>Support</span><span class="zone-chip resist"><b>━</b>Resistance</span><span class="zone-chip ob"><b>━</b>Order block</span><span class="zone-chip fvg"><b>━</b>Fair value gap</span></div>
+  <div class="setup-panel"><div class="topline"><h2 style="margin:0">LIVE SETUP MAP</h2><span class="pill" id="setupBadge">SCANNING</span></div><div class="setup-grid" style="margin-top:9px"><div class="setup-cell"><small>Nearest support</small><strong id="zoneSupport">—</strong></div><div class="setup-cell"><small>Nearest resistance</small><strong id="zoneResistance">—</strong></div><div class="setup-cell"><small>Order block</small><strong id="zoneOB">Searching…</strong></div><div class="setup-cell"><small>Fair value gap</small><strong id="zoneFVG">Searching…</strong></div></div><div class="small" id="setupExplain" style="margin-top:9px">Waiting for closed candles to map a setup.</div></div>
  </section>
  <details class="advanced wide">
   <summary><span>Advanced analysis</span><small>Timeframes · Strategies · ICT · Macro · Risk · Safety</small></summary>
@@ -197,23 +205,23 @@ button{background:linear-gradient(110deg,#f3cc7a,#a88aff 58%,#55e6f0);color:#080
   <table><thead><tr><th>Timeframe</th><th>Direction</th><th>Read</th></tr></thead><tbody id="tfRows"><tr><td colspan="3">Loading…</td></tr></tbody></table>
  </section>
  <section class="card">
-  <h2>Five-strategy voting</h2>
+  <h2>Unified sniper strategy</h2>
   <table><thead><tr><th>Strategy</th><th>Vote</th><th>Detail</th></tr></thead><tbody id="voteRows"><tr><td colspan="3">Waiting for data…</td></tr></tbody></table>
  </section>
  <section class="card">
-  <h2>PipCraft-style hot spots</h2>
+  <h2>Unified setup breakdown</h2>
   <table><tbody id="pipcraftRows"><tr><td>Waiting for H1/M15 candles…</td></tr></tbody></table>
-  <p class="small">Rule-based interpretation of the supplied description: H1/M15 support-resistance zones plus closed M15 momentum/rejection. Not verified official PipCraft rules.</p>
+  <p class="small">One combined setup model: higher-timeframe direction, mapped levels, M5 structure trigger and macro context.</p>
  </section>
  <section class="card">
-  <h2>ICT-style structure checks</h2>
+  <h2>M5 structure trigger detail</h2>
   <table><tbody id="ictRows"><tr><td>Waiting for candles…</td></tr></tbody></table>
-  <p class="small">Structure checks are rule-based approximations, not discretionary institutional order-flow data.</p>
+  <p class="small">BOS, CHOCH, liquidity sweep and FVG labels are rule-based candle approximations.</p>
  </section>
  <section class="card">
-  <h2>Intermarket confirmation</h2>
-  <table><thead><tr><th>Market</th><th>Price</th><th>Correlation / move</th></tr></thead><tbody id="macroRows"><tr><td colspan="3">Loading…</td></tr></tbody></table>
-  <div class="small" id="macroNote">Calculating synchronized closed M5 correlations…</div>
+  <h2>Gold macro check · simple view</h2>
+  <table class="macro-simple"><thead><tr><th>Market</th><th>Relationship to gold</th><th>Current help</th></tr></thead><tbody id="macroRows"><tr><td colspan="3">Loading…</td></tr></tbody></table>
+  <div class="macro-help" id="macroNote">Calculating synchronized closed M5 correlations…</div>
   <div class="small" id="macroStatus" style="margin-top:7px;font-weight:800">MACRO: CHECKING</div>
  </section>
  <section class="card">
@@ -267,12 +275,12 @@ button{background:linear-gradient(110deg,#f3cc7a,#a88aff 58%,#55e6f0);color:#080
  </details>
  <section class="status wide" id="status">Connecting to NK Sniper market engine…</section>
 </main>
-<footer>NK Sniper Entry Robot V10.5 · Auto-scan precision confirmation engine + rolling macro confirmation · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
+<footer>NK Sniper Entry Robot V10.6 · Unified sniper strategy + chart zones + auto scan · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
 <script>
 "use strict";
 const API="https://v7newcode.nyashank72.workers.dev";
 const $=id=>document.getElementById(id);
-let chart=null,candleSeries=null,chartHasData=false,history=[],lastDecision="",currentProposal=null;
+let chart=null,candleSeries=null,chartHasData=false,history=[],lastDecision="",currentProposal=null,zoneLines=[];
 const SCAN_INTERVAL=60000;let autoScan=true,scanTimer=null,countdownTimer=null,lastScanAt=0,scanBusy=false;
 let approvalLog=[];
 try{approvalLog=JSON.parse(localStorage.getItem("ts_v8_approval_log")||"[]");if(!Array.isArray(approvalLog))approvalLog=[];}catch(e){approvalLog=[];}
@@ -408,6 +416,31 @@ function pipcraftHotspots(h1,m15){
  else if(bearReject||bearBreak){side="SELL";zone=bearReject?"H1 resistance reaction":"H1 support breakout";trigger=bearReject?"Bearish M15 rejection close":"Bearish M15 breakout close";}
  return {vote:side==="BUY"?1:side==="SELL"?-1:0,side,zone,trigger,support,resistance};
 }
+function findZones(h1,m15,m5){
+ const out={support:null,resistance:null,ob:null,fvg:null,markers:[]};
+ if(h1.length>=8){const a=h1.slice(-40,-1);out.support=Math.min(...a.map(x=>x.low));out.resistance=Math.max(...a.map(x=>x.high));}
+ // Order block: last opposite candle before a confirmed 10-bar displacement break.
+ if(m5.length>=15){
+  const last=m5.at(-1),prior=m5.slice(-11,-1),hi=Math.max(...prior.map(x=>x.high)),lo=Math.min(...prior.map(x=>x.low));
+  if(last.close>hi){for(let i=m5.length-2;i>=Math.max(0,m5.length-12);i--){const b=m5[i];if(b.close<b.open){out.ob={side:"BULLISH",low:b.low,high:b.open,time:b.time};break;}}}
+  else if(last.close<lo){for(let i=m5.length-2;i>=Math.max(0,m5.length-12);i--){const b=m5[i];if(b.close>b.open){out.ob={side:"BEARISH",low:b.open,high:b.high,time:b.time};break;}}}
+ }
+ // Three-candle imbalance / fair-value-gap approximation on closed M5 bars.
+ for(let i=m5.length-1;i>=2&&i>=m5.length-30;i--){const a=m5[i-2],c=m5[i];if(c.low>a.high){out.fvg={side:"BULLISH",low:a.high,high:c.low,time:c.time};break;}if(c.high<a.low){out.fvg={side:"BEARISH",low:c.high,high:a.low,time:c.time};break;}}
+ if(out.ob)out.markers.push({time:out.ob.time,position:out.ob.side==="BULLISH"?"belowBar":"aboveBar",color:out.ob.side==="BULLISH"?"#f2c46e":"#ffb45e",shape:"square",text:"OB"});
+ if(out.fvg)out.markers.push({time:out.fvg.time,position:out.fvg.side==="BULLISH"?"belowBar":"aboveBar",color:"#77b7ff",shape:"circle",text:"FVG"});
+ return out;
+}
+function drawZones(z){
+ if(!candleSeries)return;
+ zoneLines.forEach(x=>{try{candleSeries.removePriceLine(x)}catch(e){}});zoneLines=[];
+ const add=(price,title,color,style=2)=>{if(Number.isFinite(price))zoneLines.push(candleSeries.createPriceLine({price,title,color,lineWidth:1,lineStyle:style,axisLabelVisible:true}));};
+ add(z.support,"SUPPORT","#32dfad",2);add(z.resistance,"RESISTANCE","#ff7187",2);
+ if(z.ob){add(z.ob.low,"OB LOW","#f2c46e",1);add(z.ob.high,"OB HIGH","#f2c46e",1);}
+ if(z.fvg){add(z.fvg.low,"FVG LOW","#77b7ff",1);add(z.fvg.high,"FVG HIGH","#77b7ff",1);}
+ if(candleSeries.setMarkers)candleSeries.setMarkers(z.markers);
+}
+function macroWord(pair){if(!Number.isFinite(pair.corr))return "No data";if(Math.abs(pair.corr)<0.15)return "Neutral link";return pair.corr<0?"Usually opposite":"Usually together";}
 function renderRows(id,rows){$(id).innerHTML=rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}
 function updateRisk(){
  let bal=Math.max(0,+$("balance").value||0),pct=Math.max(0,+$("riskPct").value||0),dist=Math.max(0,+$("stopDist").value||0),val=Math.max(0,+$("contractValue").value||0);
@@ -432,40 +465,45 @@ async function analyze(){
   $("quoteMeta").textContent=`${q.provider||"Market feed"} · ${q.source||"source unavailable"} · ${q.stale===true?"STALE":"status checked"}`;
   const tfs=[["H4",direction(h4)],["H1",direction(h1)],["M15",direction(m15)],["M5",direction(m5)]];
   renderRows("tfRows",tfs.map(([t,d])=>[t,`<b class="${d==="BULLISH"?"good":d==="BEARISH"?"bad":"warn"}">${d}</b>`,`${({BULLISH:"Uptrend",BEARISH:"Downtrend",MIXED:"Mixed",INSUFFICIENT:"Need more bars"})[d]}`]));
-  const coreVotes=strategyVotes(m5);
-  const votes=coreVotes.slice();
-  const pipcraft=pipcraftHotspots(h1,m15);
-  votes.push({name:"PipCraft-style hot spots",vote:pipcraft.vote,detail:pipcraft.zone+" · "+pipcraft.trigger});
-  renderRows("voteRows",votes.map(v=>[v.name,`<b class="${v.vote>0?"good":v.vote<0?"bad":"warn"}">${v.vote>0?"BUY":v.vote<0?"SELL":"NEUTRAL"}</b>`,v.detail]));
-  renderRows("pipcraftRows",[["H1 support",pipcraft.support==null?"—":fmt(pipcraft.support)], ["H1 resistance",pipcraft.resistance==null?"—":fmt(pipcraft.resistance)], ["Setup",pipcraft.side], ["Zone",pipcraft.zone], ["M15 trigger",pipcraft.trigger]]);
-  const ict=structure(m5);renderRows("ictRows",Object.entries(ict).map(([k,v])=>[k.toUpperCase(),`<b>${v}</b>`]));
-  const series=macro.series||{},mrows=[];
-  for(const s of ["DXY","USDJPY","USDZAR"]){const obj=series[s]||{},bars=normalizeBars(obj).filter(x=>!x.isOpen);const move=bars.length>1?bars.at(-1).close-bars.at(-2).close:null;const p=obj.price??obj.bars?.at?.(-1)?.close??"—";mrows.push([s,fmt(p,s==="USDJPY"?3:s==="USDZAR"?4:2),move==null?"—":(move>0?"↑ ":"↓ ")+fmt(Math.abs(move),4)]);}
-  const macroCheck=calculateMacro(macro);
-  for(const [sym,label] of [["DXY","DXY"],["USDJPY","USDJPY"],["USDZAR","USDZAR"]]){const x=macroCheck.pairs[sym];mrows.push(["Gold ↔ "+label,Number.isFinite(x.corr)?x.corr.toFixed(2)+" · "+(x.relationship||""):"Unavailable",x.count+" synchronized returns"]);}
+  const series=macro.series||{},macroCheck=calculateMacro(macro),mrows=[];
+  for(const sym of ["DXY","USDJPY","USDZAR"]){const x=macroCheck.pairs[sym];let help="Neutral / not enough evidence";if(!Number.isFinite(x.corr))help="Unavailable";else if(x.aligned)help="✓ Supports current gold move";else if(x.opposed)help="⚠ Against current gold move";else if(Math.abs(x.corr)<0.15)help="No clear relationship";mrows.push([sym,macroWord(x),help]);}
   renderRows("macroRows",mrows);
-  $("macroStatus").textContent="MACRO: "+macroCheck.status+(macroCheck.complete?" · "+macroCheck.score+"/100":"");
-  $("macroStatus").className=macroCheck.confirmed?"good":"wait";
-  $("macroNote").textContent=`Pearson correlations use up to 60 synchronized closed M5 returns (minimum 20); only adjacent 5-minute intervals are paired. Latest 3-bar gold move: ${macroCheck.direction||"unclear"}. ${macroCheck.detail} ${macroCheck.fresh?"Feeds are fresh.":"A feed is stale, missing or lacks enough synchronized data; macro approval is blocked."} Correlation is dynamic, not a permanent inverse rule.`;
-  const tfReady=tfs.every(x=>x[1]!=="INSUFFICIENT"),h4h1=tfs[0][1]===tfs[1][1]&&["BULLISH","BEARISH"].includes(tfs[0][1]);
-  const allTrendAgree=h4h1&&tfs[2][1]===tfs[0][1]&&tfs[3][1]===tfs[0][1];
-  const vscore=coreVotes.reduce((a,v)=>a+v.vote,0),vdir=vscore>=2?"BUY":vscore<=-2?"SELL":"NEUTRAL";
-  const m5dir=tfs[3][1],ictConfirm=(vdir==="BUY"&&ict.sweep==="BULLISH"||vdir==="SELL"&&ict.sweep==="BEARISH"||vdir==="BUY"&&ict.bos==="BULLISH"||vdir==="SELL"&&ict.bos==="BEARISH");
+  const macroSupport=Object.values(macroCheck.pairs).filter(x=>x.aligned).length,macroAgainst=Object.values(macroCheck.pairs).filter(x=>x.opposed).length;
+  $("macroStatus").textContent="MACRO: "+(macroCheck.fresh?(macroAgainst>=2?"CONFLICTING":macroSupport>=2?"SUPPORTIVE":"MIXED / NEUTRAL"):"FEED CHECK NEEDED");
+  $("macroStatus").className=macroCheck.fresh?(macroAgainst>=2?"bad":macroSupport>=2?"good":"wait"):"bad";
+  $("macroNote").textContent=`Read it simply: “Usually opposite” means the pair has tended to move against gold; “Usually together” means it has tended to move with gold. The check mark / warning compares its latest move with gold's latest move. Correlation is calculated from up to 60 synchronized closed M5 returns and can change. ${macroCheck.fresh?"Feeds are fresh.":"One or more feeds are missing, stale or not sufficiently synchronized."}`;
+  const zones=findZones(h1,m15,m5);drawZones(zones);
+  $("zoneSupport").textContent=zones.support==null?"—":fmt(zones.support);
+  $("zoneResistance").textContent=zones.resistance==null?"—":fmt(zones.resistance);
+  $("zoneOB").textContent=zones.ob?`${zones.ob.side} · ${fmt(zones.ob.low)}–${fmt(zones.ob.high)}`:"No confirmed OB";
+  $("zoneFVG").textContent=zones.fvg?`${zones.fvg.side} · ${fmt(zones.fvg.low)}–${fmt(zones.fvg.high)}`:"No open FVG found";
+  const h4dir=tfs[0][1],h1dir=tfs[1][1],m15dir=tfs[2][1],m5dir=tfs[3][1];
+  const bias=h4dir===h1dir&&["BULLISH","BEARISH"].includes(h4dir)?(h4dir==="BULLISH"?"BUY":"SELL"):"NEUTRAL";
+  const sideSign=bias==="BUY"?1:bias==="SELL"?-1:0;
+  const ict=structure(m5);renderRows("ictRows",Object.entries(ict).map(([k,v])=>[k.toUpperCase(),`<b>${v}</b>`]));
+  const atZone=!!((zones.ob&&price>=zones.ob.low&&price<=zones.ob.high)||(zones.fvg&&price>=zones.fvg.low&&price<=zones.fvg.high)||(zones.support&&Math.abs(price-zones.support)<(atrApprox(m5)||1)*0.5)||(zones.resistance&&Math.abs(price-zones.resistance)<(atrApprox(m5)||1)*0.5));
+  const triggerSide=ict.bos==="BULLISH"||ict.sweep==="BULLISH"||ict.choch==="BULLISH"?"BUY":ict.bos==="BEARISH"||ict.sweep==="BEARISH"||ict.choch==="BEARISH"?"SELL":"WAIT";
+  const momentumSide=m15dir==="BULLISH"?"BUY":m15dir==="BEARISH"?"SELL":"WAIT";
+  const macroReady=macroCheck.fresh&&macroCheck.complete;
   const quoteTime=q.timestamp?new Date(q.timestamp).getTime():NaN;
   const quoteAge=Number.isFinite(quoteTime)?(Date.now()-quoteTime)/1000:Infinity;
   const quoteFresh=q.stale!==true&&quoteAge>=-10&&quoteAge<=120;
-  const stale=!quoteFresh,hasCandles=m5.length>=50&&m15.length>=20&&h1.length>=20&&h4.length>=20;
-  const agrees=allTrendAgree&&vdir===m5dir;
-  const macroAgrees=macroCheck.confirmed&&macroCheck.direction===vdir;
-  const pipcraftAgrees=pipcraft.vote!==0&&((vdir==="BUY"&&pipcraft.vote===1)||(vdir==="SELL"&&pipcraft.vote===-1));
-  let score=0;score+=h4h1?25:0;score+=vdir!=="NEUTRAL"&&vdir===m5dir?25:0;score+=ictConfirm?20:0;score+=coreVotes.filter(v=>v.vote=== (vdir==="BUY"?1:-1)).length*5;score+=macroCheck.confirmed?10:0;score+=pipcraftAgrees?10:0;
-  const gates=[["Enough closed candles on all timeframes",hasCandles],["H4 and H1 agree",h4h1],["H4/H1/M15/M5 trend alignment",agrees],["Strategy vote agrees with M5",vdir!=="NEUTRAL"&&vdir===m5dir],["BOS or liquidity sweep confirmation",ictConfirm],["PipCraft-style hot-spot confirmation",pipcraftAgrees],["Macro feeds fresh and synchronized",macroCheck.complete&&macroCheck.fresh],["Macro confirms gold direction",macroAgrees],["Quote timestamp fresh (within 120s)",quoteFresh],["News endpoint reachable (still check event risk manually)",news.ok!==false&&!news.unavailable]];
+  const hasCandles=m5.length>=50&&m15.length>=20&&h1.length>=20&&h4.length>=20;
+  const trendAligned=sideSign!==0&&momentumSide===bias&&(m5dir===h4dir||m5dir==="MIXED");
+  const triggerAligned=triggerSide===bias;
+  const macroConflict=macroAgainst>=2;
+  let score=0;score+=sideSign?30:0;score+=trendAligned?20:0;score+=triggerAligned?25:0;score+=atZone?15:0;score+=macroReady&&!macroConflict?10:0;
+  const gates=[["Enough closed candles",hasCandles],["H4 and H1 share one direction",sideSign!==0],["M15 agrees with higher-timeframe bias",momentumSide===bias&&sideSign!==0],["M5 confirms with BOS / sweep / CHOCH",triggerAligned],["Price is near a mapped setup zone",atZone],["Macro feeds are fresh and synchronized",macroReady],["No strong macro conflict",!macroConflict],["Live quote is fresh",quoteFresh],["News feed reachable · check event risk manually",news.ok!==false&&!news.unavailable]];
   renderRows("gateRows",gates.map(([n,ok])=>[n,`<b class="${ok?"good":"bad"}">${ok?"PASS":"BLOCK"}</b>`]));
-  const blocked=gates.some((g,i)=>i!==8&&!g[1])||score<65;
-  const decision=blocked?"WAIT":vdir;
+  const blocked=!hasCandles||!sideSign||!trendAligned||!triggerAligned||!atZone||!macroReady||macroConflict||!quoteFresh||score<75;
+  const decision=blocked?"WAIT":bias;
+  const why=blocked?(!hasCandles?"Waiting for enough closed candles":!sideSign?"H4 and H1 do not agree":!trendAligned?"M15 / M5 has not aligned with the main trend":!triggerAligned?"Waiting for an M5 break, sweep or CHOCH in the trend direction":!atZone?"Price is not at support, resistance, OB or FVG":!macroReady?"Macro feeds are incomplete or stale":macroConflict?"Two or more macro markets currently oppose gold":!quoteFresh?"Live gold quote is stale":"Unified setup score is below 75"):`H4/H1 bias + M15 alignment + M5 trigger + mapped zone confirmed`;
   $("decision").textContent=decision;$("decision").className="value "+(decision==="BUY"?"buy":decision==="SELL"?"sell":"wait");
-  const why=blocked?(!hasCandles?"Insufficient closed candles":!h4h1?"H4/H1 conflict":!agrees?"H4/H1/M15/M5 or strategy direction is not aligned":!ictConfirm?"No BOS or liquidity-sweep confirmation":!pipcraftAgrees?"No matching PipCraft-style hot-spot confirmation":!macroCheck.complete||!macroCheck.fresh?"Macro feeds incomplete, stale or insufficient":!macroAgrees?"Macro does not confirm gold direction":!quoteFresh?"Quote is stale or has no valid timestamp":"Confirmation score below threshold"):"All required confirmation gates passed";
   $("decisionReason").textContent=why;
+  $("setupBadge").textContent=decision==="WAIT"?"WAIT · NO SETUP":decision+" SETUP";
+  $("setupExplain").textContent=decision==="WAIT"?why:`${decision} setup: wait for price to retest the marked area and verify spread / execution price manually. Score ${score}/100 is a rule-based confluence score, not a win probability.`;
+  renderRows("voteRows",[["H4 + H1 trend",bias],["M15 confirmation",momentumSide],["M5 trigger",triggerSide],["Entry location",atZone?"AT MAPPED ZONE":"NOT AT ZONE"],["Macro",macroConflict?"CONFLICT":macroSupport>=2?"SUPPORTIVE":"NEUTRAL / MIXED"]].map(([n,v])=>[n,`<b>${v}</b>`,"One combined decision model"]));
+  renderRows("pipcraftRows",[["H1 support",zones.support==null?"—":fmt(zones.support)],["H1 resistance",zones.resistance==null?"—":fmt(zones.resistance)],["Unified setup",decision],["Order block",zones.ob?zones.ob.side:"Not detected"],["Fair value gap",zones.fvg?zones.fvg.side:"Not detected"]]);
   const last=m5.at(-1),atr=atrApprox(m5);
   currentProposal=null;
   if((decision==="BUY"||decision==="SELL")&&last&&atr&&atr>0){
