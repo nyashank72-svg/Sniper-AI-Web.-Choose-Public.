@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
-<title>NK Sniper Entry Robot — V10.6 Unified Sniper</title>
+<title>NK Sniper Entry Robot — V10.6.1 Feed Fix</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#263952;--text:#eaf2ff;--muted:#91a4bd;--green:#26d69a;--red:#ff667d;--amber:#f5bd55;--blue:#6ca8ff}
@@ -275,7 +275,7 @@ button{background:linear-gradient(110deg,#f3cc7a,#a88aff 58%,#55e6f0);color:#080
  </details>
  <section class="status wide" id="status">Connecting to NK Sniper market engine…</section>
 </main>
-<footer>NK Sniper Entry Robot V10.6 · Unified sniper strategy + chart zones + auto scan · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
+<footer>NK Sniper Entry Robot V10.6.1 · Unified sniper strategy + chart zones + auto scan · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
 <script>
 "use strict";
 const API="https://v7newcode.nyashank72.workers.dev";
@@ -522,7 +522,7 @@ async function analyze(){
    $("approvalFeedback").textContent="No actionable signal. No trade should be placed.";
   }
   $("score").textContent=score+"/100";$("scoreBar").style.width=Math.min(100,score)+"%";
-  $("feedStatus").textContent=stale?"STALE":"FEEDS CHECKED";$("updated").textContent="Updated "+new Date().toLocaleTimeString();
+  $("feedStatus").textContent=!quoteFresh?"STALE":"FEEDS CHECKED";$("updated").textContent="Updated "+new Date().toLocaleTimeString();
   if(chart&&candleSeries&&m5All.length){candleSeries.setData(m5All.map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close})));if(!chartHasData){chart.timeScale().fitContent();chartHasData=true;}}
   const item={time:new Date().toLocaleTimeString(),decision,score,why};
   if(decision!==lastDecision||!history.length){history.unshift(item);history=history.slice(0,8);lastDecision=decision;}
