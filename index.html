@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
-<title>NK Sniper Entry Robot — V10.3</title>
+<title>NK Sniper Entry Robot — V10.4 Compact</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#263952;--text:#eaf2ff;--muted:#91a4bd;--green:#26d69a;--red:#ff667d;--amber:#f5bd55;--blue:#6ca8ff}
@@ -122,6 +122,19 @@ footer{padding:12px 18px 30px;line-height:1.7}
 @media(max-width:390px){header{padding:16px 13px 14px}.brandbar{grid-template-columns:46px minmax(0,1fr);gap:10px}.brandmark{width:44px;height:44px;border-radius:13px;font-size:18px}.brandstate{margin-left:56px}.brandcopy h1{font-size:17px}.brandcopy p{font-size:10px}main{padding:12px 10px 18px;gap:11px}.card{padding:13px;border-radius:16px}.row{gap:9px}.label{font-size:9px}.value{font-size:20px}#chart{height:260px}}
 @media(min-width:760px){.brandstate{grid-column:auto;justify-self:end;margin:0}}
 
+
+/* V10.4 — compact first view; advanced tools remain available without changing logic */
+.advanced{border:1px solid rgba(217,173,104,.28);border-radius:17px;background:linear-gradient(145deg,rgba(18,25,38,.96),rgba(8,12,20,.98));overflow:hidden;box-shadow:0 12px 28px #0004}
+.advanced summary{list-style:none;cursor:pointer;padding:16px;display:flex;flex-direction:column;gap:4px;font-weight:850;color:#f1d5a5}
+.advanced summary::-webkit-details-marker{display:none}
+.advanced summary:after{content:'＋';float:right;position:absolute;right:17px;color:var(--gold);font-size:18px}
+.advanced[open] summary:after{content:'−'}
+.advanced summary small{font-size:10px;font-weight:550;color:var(--muted);letter-spacing:.25px;padding-right:25px}
+.advanced-content{display:grid;gap:12px;padding:0 10px 12px}
+.advanced-content>.card{margin:0}
+main{gap:11px}
+@media(max-width:390px){.advanced summary{padding:14px}.advanced-content{padding:0 8px 9px}}
+
 </style>
 </head>
 <body>
@@ -144,6 +157,9 @@ footer{padding:12px 18px 30px;line-height:1.7}
   <div id="chart"></div>
   <div class="small">Chart displays the returned M5 candles. The newest forming candle is excluded from signal calculations.</div>
  </section>
+ <details class="advanced wide">
+  <summary><span>Advanced analysis</span><small>Timeframes · Strategies · ICT · Macro · Risk · Safety</small></summary>
+  <div class="advanced-content">
  <section class="card">
   <h2>Multi-timeframe direction</h2>
   <table><thead><tr><th>Timeframe</th><th>Direction</th><th>Read</th></tr></thead><tbody id="tfRows"><tr><td colspan="3">Loading…</td></tr></tbody></table>
@@ -185,6 +201,11 @@ footer{padding:12px 18px 30px;line-height:1.7}
   <p class="small">A blocked or WAIT result is intentional when data or confirmations are incomplete.</p>
  </section>
 
+  </div>
+ </details>
+ <details class="advanced wide">
+  <summary><span>Trade controls & history</span><small>Manual approval · Logs · Signal history</small></summary>
+  <div class="advanced-content">
  <section class="card wide" id="approvalPanel">
   <div class="topline"><h2>Manual trade approval · Deriv MT5</h2><span class="pill">NO AUTO-EXECUTION</span></div>
   <div class="small" id="proposalStatus">Waiting for a confirmed signal. A WAIT decision cannot be approved.</div>
@@ -210,9 +231,11 @@ footer{padding:12px 18px 30px;line-height:1.7}
   <h2>Signal history</h2>
   <table><thead><tr><th>Time</th><th>Decision</th><th>Score</th><th>Reason</th></tr></thead><tbody id="history"><tr><td colspan="4">No completed analysis yet.</td></tr></tbody></table>
  </section>
+  </div>
+ </details>
  <section class="status wide" id="status">Connecting to NK Sniper market engine…</section>
 </main>
-<footer>NK Sniper Entry Robot · Precision confirmation engine + rolling macro confirmation · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
+<footer>NK Sniper Entry Robot V10.4 · Compact precision confirmation engine + rolling macro confirmation · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
 <script>
 "use strict";
 const API="https://v7newcode.nyashank72.workers.dev";
