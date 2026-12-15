@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
-<title>TradeSniper AI V10 — Precision Confirmation Engine</title>
+<title>TradeSniper AI V10.2 — Dark Cinematic</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#263952;--text:#eaf2ff;--muted:#91a4bd;--green:#26d69a;--red:#ff667d;--amber:#f5bd55;--blue:#6ca8ff}
@@ -34,11 +34,70 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:8px 16px 24px
 button.approve{background:#087b5a}button.reject{background:#9d3044}
 button.secondary{background:#263952}
 
+/* V10.2 — Dark Cinematic visual refresh. Layout and trading logic unchanged. */
+:root{
+ --bg:#07090f;--panel:#10141f;--panel2:#171d2b;--line:#293246;
+ --text:#f3f5fb;--muted:#98a3b8;--green:#37e0ad;--red:#ff637d;
+ --amber:#ffc56b;--blue:#73a7ff;--gold:#d7ad67;--cyan:#72d8e8;
+}
+html{background:var(--bg);scroll-behavior:smooth}
+body{
+ background:radial-gradient(ellipse at 50% -18%,#26324b 0%,#111827 34%,#080b12 72%);
+ color:var(--text);letter-spacing:.12px;
+}
+header{
+ background:linear-gradient(180deg,rgba(10,13,21,.97),rgba(10,13,21,.88));
+ border-bottom:1px solid rgba(215,173,103,.24);
+ box-shadow:0 10px 35px rgba(0,0,0,.28);
+}
+h1{letter-spacing:.65px;text-shadow:0 0 24px rgba(215,173,103,.16)}
+header p{letter-spacing:.35px}
+main{gap:13px}
+.card{
+ background:linear-gradient(145deg,rgba(23,29,43,.97),rgba(13,17,27,.98));
+ border:1px solid rgba(125,145,178,.18);border-radius:17px;
+ box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.025);
+ padding:15px;
+}
+.card h2{letter-spacing:.35px;font-weight:750;color:#e8edf7}
+.label{color:#a9b4c8;letter-spacing:1.05px;font-weight:700}
+.value{letter-spacing:-.45px}
+.small{color:var(--muted)}
+.pill{
+ background:rgba(215,173,103,.12);border:1px solid rgba(215,173,103,.28);
+ color:#f0d5a6;letter-spacing:.45px;
+}
+button{
+ background:linear-gradient(135deg,#c69a55,#8e6938);color:#11131a;
+ border:1px solid rgba(255,225,173,.22);border-radius:11px;
+ box-shadow:0 5px 16px rgba(0,0,0,.24);transition:filter .15s ease,transform .15s ease;
+}
+button:active{transform:translateY(1px);filter:brightness(1.08)}
+button:disabled{box-shadow:none}
+button.approve{background:linear-gradient(135deg,#27c99a,#087c67);color:#04140f}
+button.reject{background:linear-gradient(135deg,#ed637b,#a92d49);color:#fff}
+button.secondary{background:linear-gradient(135deg,#303b52,#20293a);color:#eaf0fb;border:1px solid #3b4962}
+select,input{
+ background:#0a0f19;border:1px solid #303b50;color:var(--text);border-radius:10px;
+}
+select:focus,input:focus{outline:1px solid rgba(215,173,103,.75);border-color:var(--gold)}
+.status,.metric{
+ background:linear-gradient(145deg,#0d1420,#0a0f18);
+ border:1px solid rgba(125,145,178,.2);border-radius:12px;
+}
+td,th{border-bottom-color:rgba(125,145,178,.16)}
+th{color:#b0bdd2;letter-spacing:.35px}
+.meter{background:#273044}
+.meter span{background:linear-gradient(90deg,#6f9fff,#48dfbd,#d7ad67)}
+#chart{border-radius:12px;overflow:hidden}
+footer{color:#7f8ba1;letter-spacing:.25px}
+@media(hover:hover){button:hover{filter:brightness(1.08)}}
+
 </style>
 </head>
 <body>
 <header>
- <div class="topline"><div><h1>🎯 TradeSniper AI V10</h1><p>Precision engine • H4/H1/M15/M5 • ICT + intermarket • Signals only</p></div><span class="pill">V7 API CONNECTED · V10 ENGINE</span></div>
+ <div class="topline"><div><h1>🎯 SUPER SNIPER V10.2</h1><p>Precision engine • H4/H1/M15/M5 • ICT + intermarket • Signals only</p></div><span class="pill">V7 API · SIGNALS ONLY</span></div>
 </header>
 <main>
  <section class="wide row">
@@ -120,7 +179,7 @@ button.secondary{background:#263952}
  </section>
  <section class="status wide" id="status">Connecting to TradeSniper V7 API · V10 engine…</section>
 </main>
-<footer>TradeSniper AI V10 · Precision confirmation engine + rolling macro confirmation · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
+<footer>Super Sniper V10.2 · Precision confirmation engine + rolling macro confirmation · Analysis assistance only · No broker connection · No order execution · No guaranteed results</footer>
 <script>
 "use strict";
 const API="https://v7newcode.nyashank72.workers.dev";
