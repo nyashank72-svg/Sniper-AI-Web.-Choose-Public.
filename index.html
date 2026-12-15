@@ -40,7 +40,7 @@ footer{text-align:center;color:#66758c;font-size:10px;padding:8px 18px 28px}
 <section class="card wide">
  <div class="section-head"><h2>LIVE MARKET CHART</h2><span class="tag" id="chartStatus">XAUUSD · M5</span></div>
  <div class="chart-tools"><button class="active" data-tf="5m">M5</button><button data-tf="15m">M15</button><button data-tf="1h">H1</button><button data-tf="4h">H4</button><button id="refreshBtn" class="primary">↻ CHECK QUOTE</button></div>
- <div id="chart"></div><div class="small" style="margin-top:9px">Chart uses returned OHLC candles. ICT zones are calculated from available closed candles; drawings are educational signals, not guaranteed levels.</div>
+ <div id="chartWrap" style="position:relative"><div id="chart"></div><div id="zoneOverlay" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div></div><div class="small" style="margin-top:9px">Chart uses returned OHLC candles. ICT zones are calculated from available closed candles; drawings are educational signals, not guaranteed levels.</div>
 </section>
 
 <section class="card">
@@ -103,15 +103,15 @@ footer{text-align:center;color:#66758c;font-size:10px;padding:8px 18px 28px}
 const DEFAULT_API = 'https://v7newcode.nyashank72.workers.dev';
 const API = (localStorage.getItem('nk_api_url') || DEFAULT_API).replace(/\/+$/,'');
 const $ = id => document.getElementById(id);
-let chart, candleSeries, bars=[], quote=null, currentTf='5m', auto=true, timer=null, lastAnalysis=null;
+let chart, candleSeries, bars=[], quote=null, currentTf='5m', auto=true, timer=null, lastAnalysis=null, zoneData=null;
 const fmt = n => Number.isFinite(Number(n)) ? Number(n).toFixed(2) : '—';
 const setText=(id,v)=>$(id).textContent=v;
 function setFeed(ok,msg,detail){$('feedDot').className='dot '+(ok?'ok':'');$('feedText').textContent=msg;$('feedText').className='value '+(ok?'green':'red');setText('feedDetail',detail);}
 function initChart(){
  const el=$('chart'); if(!window.LightweightCharts){el.textContent='Chart library unavailable. Check internet connection.';return;}
  chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:el.clientHeight,layout:{background:{color:'#080f1b'},textColor:'#91a0b7'},grid:{vertLines:{color:'#142238'},horzLines:{color:'#142238'}},rightPriceScale:{borderColor:'#24364e'},timeScale:{borderColor:'#24364e',timeVisible:true,secondsVisible:false},crosshair:{mode:1}});
- candleSeries=chart.addCandlestickSeries({upColor:'#35c99a',downColor:'#fa627e',borderUpColor:'#35c99a',borderDownColor:'#fa627e',wickUpColor:'#35c99a',wickDownColor:'#fa627e'});
- new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth})).observe(el);
+ candleSeries=chart.addCandlestickSeries({upColor:'#35c99a',downColor:'#fa627e',borderUpColor:'#35c99a',borderDownColor:'#fa627e',wickUpColor:'#35c99a',wickDownColor:'#fa627e'}); chart.timeScale().subscribeVisibleTimeRangeChange(drawZones);
+ new ResizeObserver(()=>{chart.applyOptions({width:el.clientWidth});drawZones();}).observe(el);
 }
 function findBars(data){
  let candidates=[data?.bars,data?.candles,data?.data?.bars,data?.series?.XAUUSD?.bars,data?.series?.bars,data?.ohlc,data?.data];
@@ -159,14 +159,21 @@ function analyze(){
  const bos=last.close>priorHigh?'Bullish BOS':last.close<priorLow?'Bearish BOS':'No BOS';
  const choch=(prev.close<prev.open&&last.close>prev.high)?'Bullish shift':(prev.close>prev.open&&last.close<prev.low)?'Bearish shift':'No CHOCH';
  const a=closed.at(-3), b=closed.at(-2), c=closed.at(-1);
- let fvg='None', fvgZone=null;
- if(c.low>a.high){fvg='Bullish FVG';fvgZone=[a.high,c.low];}
- if(c.high<a.low){fvg='Bearish FVG';fvgZone=[c.high,a.low];}
- let ob='Not confirmed';
- for(let i=closed.length-5;i>=Math.max(0,closed.length-18);i--){
-  const candle=closed[i], later=closed.slice(i+1,i+5);
-  if(candle.close<candle.open&&later.some(x=>x.close>candle.high)){ob='Bullish OB';break;}
-  if(candle.close>candle.open&&later.some(x=>x.close<candle.low)){ob='Bearish OB';break;}
+ let fvg='None', fvgZone=null, fvgTime=null;
+ if(c.low>a.high){fvg='Bullish FVG';fvgZone=[a.high,c.low];fvgTime=a.time;}
+ if(c.high<a.low){fvg='Bearish FVG';fvgZone=[c.high,a.low];fvgTime=a.time;}
+ let ob='Not confirmed', obZone=null;
+ // Find the latest opposing candle followed by a decisive displacement candle.
+ for(let i=closed.length-2;i>=Math.max(0,closed.length-25);i--){
+  const candle=closed[i], move=closed[i+1];
+  const body=Math.abs(move.close-move.open), range=move.high-move.low;
+  const displacement=range>0 && body/range>=0.60;
+  if(displacement && candle.close<candle.open && move.close>candle.high){
+   ob='Bullish OB';obZone={low:candle.low,high:candle.open,time:candle.time,side:'bullish'};break;
+  }
+  if(displacement && candle.close>candle.open && move.close<candle.low){
+   ob='Bearish OB';obZone={low:candle.open,high:candle.high,time:candle.time,side:'bearish'};break;
+  }
  }
  const sweep=last.high>priorHigh&&last.close<priorHigh?'Buy-side sweep':last.low<priorLow&&last.close>priorLow?'Sell-side sweep':'No sweep';
  const h4= currentTf==='4h' ? closed : null;
@@ -177,11 +184,34 @@ function analyze(){
  const bear=(bos==='Bearish BOS'||choch==='Bearish shift'||fvg==='Bearish FVG'||ob==='Bearish OB');
  if(score>=60&&bull&&!bear)direction='BUY WATCH';
  if(score>=60&&bear&&!bull)direction='SELL WATCH';
- return {last,bos,choch,fvg,fvgZone,ob,sweep,bias,score,direction};
+ return {last,bos,choch,fvg,fvgZone,ob,obZone,sweep,bias,score,direction,fvgTime};
+}
+function drawZones(){
+ const layer=$('zoneOverlay'); if(!layer) return;
+ layer.innerHTML='';
+ if(!chart||!candleSeries||!zoneData) return;
+ const zones=[];
+ if(zoneData.obZone) zones.push({z:zoneData.obZone,label:(zoneData.obZone.side==='bullish'?'BULLISH':'BEARISH')+' ORDER BLOCK',color:zoneData.obZone.side==='bullish'?'#35c99a':'#fa627e'});
+ if(zoneData.fvgZone) zones.push({z:{low:Math.min(...zoneData.fvgZone),high:Math.max(...zoneData.fvgZone),time:zoneData.fvgTime},label:'FAIR VALUE GAP',color:'#78aaff'});
+ const width=layer.clientWidth,height=layer.clientHeight;
+ for(const item of zones){
+  const z=item.z;if(!z||!Number.isFinite(z.low)||!Number.isFinite(z.high))continue;
+  const y1=candleSeries.priceToCoordinate(z.high),y2=candleSeries.priceToCoordinate(z.low);
+  const x=chart.timeScale().timeToCoordinate(z.time);
+  if(y1===null||y2===null||x===null)continue;
+  const top=Math.max(0,Math.min(y1,y2)),bottom=Math.min(height,Math.max(y1,y2));
+  const left=Math.max(0,Math.min(width-30,x)),w=Math.max(28,width-left);
+  if(bottom-top<1||left>=width)continue;
+  const box=document.createElement('div');
+  box.style.cssText=`position:absolute;left:${left}px;top:${top}px;width:${w}px;height:${bottom-top}px;background:${item.color}18;border:1px dashed ${item.color}bb;border-left:2px solid ${item.color};`;
+  const label=document.createElement('span');label.textContent=item.label;
+  label.style.cssText=`position:absolute;left:4px;top:2px;font:800 9px system-ui;color:${item.color};text-shadow:0 1px 3px #000;background:#08111dcc;padding:2px 4px;border-radius:4px;white-space:nowrap`;
+  box.appendChild(label);layer.appendChild(box);
+ }
 }
 function renderAnalysis(a){
  if(!a)return;
- lastAnalysis=a;setText('bos',a.bos);setText('choch',a.choch);setText('fvg',a.fvg);setText('ob',a.ob);setText('sweep',a.sweep);setText('bias',a.bias);
+ lastAnalysis=a;zoneData=a;drawZones();setText('bos',a.bos);setText('choch',a.choch);setText('fvg',a.fvg);setText('ob',a.ob);setText('sweep',a.sweep);setText('bias',a.bias);
  setText('score',a.score+'/100');$('scoreBar').style.width=a.score+'%';
  const safe=quote&&Date.now()-quote.received<60000;
  const decision=safe?a.direction:'WAIT';
