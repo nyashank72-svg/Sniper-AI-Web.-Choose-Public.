@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d17">
-<title>NK Sniper Entry Robot V13 — AI Scanner Edition</title>
+<title>NK Sniper Entry Robot V14 — True AI Vision Scanner</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#080d17;--panel:#101827;--panel2:#131f31;--line:#26354a;--muted:#8fa1b8;--text:#edf4ff;--blue:#438cff;--cyan:#43d4e8;--green:#25c995;--red:#ff647c;--gold:#f2bd55}
@@ -18,14 +18,14 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
 .sectiontitle{font-size:11px;color:#a9bad0;text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px}.checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}.check{border:1px solid var(--line);background:#0c1522;border-radius:9px;padding:9px;font-size:11px;display:flex;justify-content:space-between;gap:8px}.check strong{font-size:10px}.yes{color:var(--green)}.no{color:var(--gold)}
 .chartpanel{min-width:0}.charthead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.charthead button{padding:7px 10px;font-size:11px}.charthead button.active{background:#1c4b83;border-color:#438cff}.chartbox{height:420px;width:100%;background:#0b1420}.chartfoot{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:10px;padding:9px 13px;border-top:1px solid var(--line)}
 .lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.riskgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.fieldwrap label{display:block;color:var(--muted);font-size:10px;margin:0 0 5px}.fieldwrap input,.fieldwrap select{width:100%;background:#0b1421;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:9px}.riskresult{margin-top:10px;padding:11px;border:1px solid #285a54;background:#102c2a;border-radius:10px;color:#a6f2dd;font-size:12px}
-.uploadzone{border:1px dashed #45617f;background:#0b1523;border-radius:12px;padding:14px;text-align:center}.uploadzone input{max-width:100%;font-size:11px}.preview{display:none;margin-top:10px;max-height:240px;max-width:100%;border-radius:10px;border:1px solid var(--line)}.notice{font-size:11px;color:#b6c7da;background:#172538;border:1px solid #2b405a;padding:10px;border-radius:9px;margin-top:10px}.log{max-height:190px;overflow:auto}.logrow{padding:8px 0;border-bottom:1px solid #243247;font-size:11px;color:#bdcadd}.logrow time{color:var(--muted);margin-right:7px}.footer{text-align:center;color:#71849c;font-size:10px;padding:20px 8px}
+.uploadzone{border:1px dashed #45617f;background:#0b1523;border-radius:12px;padding:14px;text-align:center}.uploadzone input{max-width:100%;font-size:11px}.preview{display:none;margin-top:10px;max-height:240px;max-width:100%;border-radius:10px;border:1px solid var(--line)}.visionresult{margin-top:10px;padding:12px;border:1px solid #2b405a;border-radius:10px;background:#081321;min-height:90px;color:#dce9fa;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.notice{font-size:11px;color:#b6c7da;background:#172538;border:1px solid #2b405a;padding:10px;border-radius:9px;margin-top:10px}.log{max-height:190px;overflow:auto}.logrow{padding:8px 0;border-bottom:1px solid #243247;font-size:11px;color:#bdcadd}.logrow time{color:var(--muted);margin-right:7px}.footer{text-align:center;color:#71849c;font-size:10px;padding:20px 8px}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.chartbox{height:360px}.lower{grid-template-columns:1fr}}
 @media(max-width:520px){.wrap{padding:9px}.top{padding:10px}.brand b{font-size:12px}.topright .pill:nth-child(2){display:none}.chartbox{height:310px}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:8px}.stat b{font-size:12px}.toolbar>*{flex:1}.toolbar button{flex:1}.checks{gap:5px}.check{padding:8px 6px}.lower{gap:9px}}
 </style>
 </head>
 <body>
 <header class="top">
- <div class="brand"><div class="logo">NK</div><div><b>NK SNIPER ENTRY ROBOT</b><small>V13 · AI SCANNER EDITION · SIGNALS ONLY</small></div></div>
+ <div class="brand"><div class="logo">NK</div><div><b>NK SNIPER ENTRY ROBOT</b><small>V14 · TRUE AI VISION · SIGNALS ONLY</small></div></div>
  <div class="topright"><span class="pill"><span class="dot" id="feedDot"></span><span id="feedStatus">Connecting feed</span></span><span class="pill" id="clock">SAST --:--:--</span></div>
 </header>
 <main class="wrap">
@@ -70,12 +70,14 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
  </section>
  <section class="lower">
   <div class="panel">
-   <div class="ph"><h2>Screenshot Scanner</h2><span class="pill">IMAGE INPUT</span></div>
+   <div class="ph"><h2>True AI Vision Scanner</h2><span class="pill"><span class="dot" id="visionDot"></span><span id="visionStatus">VISION STANDBY</span></span></div>
    <div class="pad">
-    <div class="uploadzone"><div style="font-size:24px">▧</div><b>Upload a trading chart screenshot</b><p class="sub">MT5 / TradingView · PNG, JPG or WEBP</p><input id="imageInput" type="file" accept="image/*"><br><img id="preview" class="preview" alt="Uploaded chart preview"></div>
-    <div class="notice" id="imageStatus">Upload a chart image to prepare a structured review. The current Worker has no image-vision route, so this webpage cannot honestly claim to interpret pixels as AI.</div>
-    <button id="copyImagePrompt" style="width:100%;margin-top:9px" disabled>Copy screenshot analysis prompt</button>
-    <p class="sub" style="margin-bottom:0">For actual visual interpretation, attach the same screenshot in ChatGPT and ask it to assess trend, liquidity, BOS/CHOCH, FVG, order blocks and a possible entry. Do not treat image-only output as a live signal.</p>
+    <div class="uploadzone"><div style="font-size:24px">▧</div><b>Upload a trading chart screenshot</b><p class="sub">MT5 / TradingView · PNG, JPG or WEBP · max 8 MB</p><input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp"><br><img id="preview" class="preview" alt="Uploaded chart preview"></div>
+    <div class="toolbar" style="margin:10px 0 0"><select id="visionSymbol"><option value="XAUUSD">XAUUSD · Gold</option><option value="UNKNOWN">Instrument not sure</option><option value="BTCUSD">BTCUSD</option><option value="GBPUSD">GBPUSD</option><option value="EURUSD">EURUSD</option><option value="NAS100">NAS100</option></select><select id="visionTf"><option value="UNKNOWN">Timeframe not sure</option><option value="M1">M1</option><option value="M5">M5</option><option value="M15">M15</option><option value="M30">M30</option><option value="H1">H1</option><option value="H4">H4</option><option value="D1">D1</option></select></div>
+    <button class="primary" id="analyzeImage" style="width:100%;margin-top:8px" disabled>✦ Analyse screenshot with AI vision</button>
+    <div class="notice" id="imageStatus">Upload a screenshot. The image will be sent to your secure Vision Worker for actual AI interpretation. Your API key stays on the server, not in this webpage.</div>
+    <div id="visionResult" class="visionresult" aria-live="polite"><div class="sub">AI analysis will appear here. Image-only findings are not live market signals.</div></div>
+    <p class="sub" style="margin-bottom:0">AI may misread chart labels, prices and structure. Verify every level against your broker chart. No trades are placed automatically.</p>
    </div>
   </div>
   <div class="panel">
@@ -92,14 +94,16 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
    </div>
   </div>
  </section>
- <div class="footer">NK SNIPER ENTRY ROBOT · V13 · SIGNALS ONLY · NO BROKER ORDERS · Market data may be delayed or unavailable.</div>
+ <div class="footer">NK SNIPER ENTRY ROBOT · V14 · SIGNALS ONLY · NO BROKER ORDERS · Market data may be delayed or unavailable.</div>
 </main>
 <script>
 (() => {
 'use strict';
 const API='https://v7newcode.nyashank72.workers.dev';
+// Deploy the companion Cloudflare Vision Worker, then paste its URL below. Keep the V7 market-data Worker unchanged.
+const VISION_API='PASTE_YOUR_NK_SNIPER_VISION_WORKER_URL_HERE';
 const $=id=>document.getElementById(id);
-let chart=null,candleSeries=null,markers=[],bars=[],h4Bars=[],m15Bars=[],lastQuote=null,scanTimer=null,lastSignalKey='',uploadedName='';
+let chart=null,candleSeries=null,markers=[],bars=[],h4Bars=[],m15Bars=[],lastQuote=null,scanTimer=null,lastSignalKey='',uploadedName='',uploadedFile=null;
 const intervalMap={'5m':'5m','15m':'15m','1h':'1h','4h':'4h'};
 function fmt(n){return Number.isFinite(Number(n))?Number(n).toFixed(2):'--'}
 function timeNow(){const d=new Date();$('clock').textContent='SAST '+new Intl.DateTimeFormat('en-ZA',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(d)}
@@ -202,8 +206,11 @@ $('symbol').addEventListener('change',loadMarket);$('tf').addEventListener('chan
 document.querySelectorAll('[data-tf]').forEach(b=>b.addEventListener('click',()=>{$('tf').value=b.dataset.tf;document.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('active',x===b));loadMarket()}));
 function riskCalc(){const bal=Number($('balance').value),pct=Number($('riskPct').value),dist=Number($('stopDistance').value);const amount=bal*pct/100;$('riskAmount').value='R'+(Number.isFinite(amount)?amount.toFixed(2):'0.00');$('riskResult').textContent='Maximum planned loss: R'+(Number.isFinite(amount)?amount.toFixed(2):'0.00')+'. Stop distance: '+(Number.isFinite(dist)?dist:'--')+'. Lot size is intentionally not calculated because contract size and tick value vary by broker.'}
 ['balance','riskPct','stopDistance'].forEach(id=>$(id).addEventListener('input',riskCalc));riskCalc();
-$('imageInput').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image file.');return}uploadedName=file.name;const url=URL.createObjectURL(file);$('preview').src=url;$('preview').style.display='block';$('imageStatus').textContent='Image loaded: '+file.name+' ('+Math.round(file.size/1024)+' KB). Preview ready. This browser-only build does not send the image to a vision model.';$('copyImagePrompt').disabled=false});
-$('copyImagePrompt').addEventListener('click',async()=>{const prompt='Please visually analyse my uploaded trading chart screenshot for NK Sniper Entry Robot. Identify the visible instrument and timeframe if readable; market structure and directional bias; recent liquidity sweep; BOS/CHOCH; fair value gaps; order blocks; key support/resistance; whether a setup is confirmed or WAIT. If a possible setup exists, provide an entry zone, invalidation/stop level and TP1/TP2/TP3 with a clear explanation. Distinguish what is visible from what is uncertain. Do not invent prices or claim live market data. Screenshot filename: '+uploadedName+'. I will execute manually only.';try{await navigator.clipboard.writeText(prompt);$('imageStatus').textContent='Analysis prompt copied. Attach the screenshot in ChatGPT and paste the prompt for visual review.'}catch(e){$('imageStatus').textContent=prompt}});
+function setVisionStatus(ok,msg){$('visionDot').classList.toggle('on',!!ok);$('visionStatus').textContent=msg}
+$('imageInput').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;uploadedFile=file;uploadedName=file.name;$('visionResult').innerHTML='<div class="sub">Ready for visual analysis.</div>';if(!['image/png','image/jpeg','image/webp'].includes(file.type)){uploadedFile=null;$('analyzeImage').disabled=true;$('imageStatus').textContent='Unsupported file. Choose PNG, JPG or WEBP.';return}if(file.size>8*1024*1024){uploadedFile=null;$('analyzeImage').disabled=true;$('imageStatus').textContent='Image is larger than 8 MB. Take or export a smaller screenshot.';return}const url=URL.createObjectURL(file);$('preview').src=url;$('preview').style.display='block';$('analyzeImage').disabled=false;$('imageStatus').textContent='Image loaded: '+file.name+' · '+Math.round(file.size/1024)+' KB. Ready to send to AI vision.';setVisionStatus(false,'IMAGE READY')});
+function fileAsDataURL(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(file)})}
+function showVisionText(text){const box=$('visionResult');box.textContent=text;box.style.whiteSpace='pre-wrap';box.style.lineHeight='1.6'}
+$('analyzeImage').addEventListener('click',async()=>{if(!uploadedFile)return;if(!VISION_API.startsWith('https://')){$('imageStatus').textContent='Vision Worker URL is not configured yet. Deploy the companion Worker and paste its HTTPS URL into VISION_API in this HTML.';setVisionStatus(false,'SETUP REQUIRED');return}const btn=$('analyzeImage');btn.disabled=true;btn.textContent='◌ AI is analysing image…';setVisionStatus(false,'ANALYSING');$('imageStatus').textContent='Uploading screenshot securely to your Vision Worker. This may take a few seconds.';showVisionText('Reading visible chart structure, labels and price action…');try{const imageData=await fileAsDataURL(uploadedFile);const res=await fetch(VISION_API.replace(/\/$/, '')+'/api/vision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({imageData,filename:uploadedName,symbol:$('visionSymbol').value,timeframe:$('visionTf').value})});const data=await res.json().catch(()=>({}));if(!res.ok||!data.ok)throw new Error(data.error||('Vision service returned HTTP '+res.status));showVisionText(data.analysis||'The vision service returned no analysis text.');$('imageStatus').textContent='AI vision analysis complete · '+(data.model||'Vision model')+' · Screenshot only, not a live signal.';setVisionStatus(true,'ANALYSIS READY')}catch(err){showVisionText('Analysis unavailable. '+err.message+'\n\nCheck that the Vision Worker is deployed, OPENAI_API_KEY is set as a Worker secret, and VISION_API contains the correct Worker URL.');$('imageStatus').textContent='Vision analysis failed. No signal has been generated.';setVisionStatus(false,'VISION ERROR')}finally{btn.disabled=!uploadedFile;btn.textContent='✦ Analyse screenshot with AI vision'}});
 initChart();loadMarket();scanTimer=setInterval(loadMarket,60000);
 })();
 </script>
