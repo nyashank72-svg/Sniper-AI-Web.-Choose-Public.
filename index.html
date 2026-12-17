@@ -3,201 +3,209 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070b14">
-<title>NK Sniper Entry Robot V12.1 — Precision Desk Fix</title>
+<meta name="theme-color" content="#080d17">
+<title>NK Sniper Entry Robot V13 — AI Scanner Edition</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
-:root{--bg:#070b14;--panel:#0c1424;--line:#1b2b43;--muted:#91a0b7;--text:#eef4ff;--gold:#e6b85c;--cyan:#52e0d0;--green:#42d6a4;--red:#ff6484;--amber:#f0bd58;--blue:#78aaff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#182c49 0%,var(--bg) 55%);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-header{padding:22px 18px 18px;border-bottom:1px solid var(--line);background:#070b14dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#3a230d,#111d38);display:grid;place-items:center;color:#fff;font-weight:900;font-size:17px;border:1px solid #76572c;box-shadow:0 0 28px #d6a64a22}
-.kicker{font-size:10px;letter-spacing:3px;color:var(--gold);font-weight:800}.brand h1{font-size:20px;line-height:1.1;margin:3px 0}.sub{color:var(--muted);font-size:12px;margin-top:5px}.pill{margin-left:auto;border:1px solid #28675d;color:#8ef1d7;border-radius:30px;padding:7px 10px;font-size:10px;font-weight:900;letter-spacing:1px;white-space:nowrap}
-main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:linear-gradient(150deg,#101b2d,#080f1d 75%);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 12px 32px #0004;min-width:0}.label{font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:800;text-transform:uppercase}.value{font-size:27px;font-weight:900;margin:7px 0 2px;letter-spacing:-.7px}.small{font-size:12px;color:var(--muted)}.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}.cyan{color:var(--cyan)}
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.section-head h2{font-size:15px;margin:0}.tag{font-size:10px;border:1px solid var(--line);border-radius:30px;padding:5px 8px;color:var(--muted)}
-button,select,input{font:inherit;color:var(--text);background:#0a1322;border:1px solid #263954;border-radius:11px;padding:10px}button{cursor:pointer;font-weight:800}button.primary{background:linear-gradient(110deg,#a8792c,#e6bd69);color:#16100a;border:0}button:active{transform:scale(.98)}.controls{display:flex;gap:8px;flex-wrap:wrap}.controls button{flex:1;min-width:105px}.feedline{display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 12px currentColor}.dot.ok{background:var(--green)}.dot.wait{background:var(--amber)}
-#chart{height:340px;width:100%;overflow:hidden;border-radius:12px;background:#080f1b}.chart-tools{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.chart-tools button{padding:7px 12px;font-size:11px}.chart-tools button.active{border-color:var(--gold);color:var(--gold)}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#080f1c;border:1px solid #17263b;border-radius:13px;padding:11px}.metric b{display:block;font-size:16px;margin-top:4px}.bar{height:7px;background:#1a2b42;border-radius:10px;overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#5542c8,#3bd8b3);width:0%}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:5px}.field label{font-size:11px;color:var(--muted)}.field input,.field select{width:100%}
-.signal{border-left:3px solid var(--amber);padding:10px 12px;background:#111b2b;border-radius:0 12px 12px 0}.signal.buy{border-color:var(--green)}.signal.sell{border-color:var(--red)}
-.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:11px;background:#080f1c;border:1px solid #17263b;font-size:12px}.check strong{font-size:11px}
-table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #1b2a40}th{color:var(--muted);font-weight:700}
-.notice{font-size:11px;color:#aebbd0;line-height:1.5;padding:12px;border:1px solid #493d26;background:#19170f;border-radius:12px}
-footer{text-align:center;color:#66758c;font-size:10px;padding:8px 18px 28px}
-@media(min-width:760px){main{grid-template-columns:1.2fr .8fr}.wide{grid-column:1/-1}.grid{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:430px){main{padding:11px}.card{padding:13px;border-radius:17px}.value{font-size:23px}#chart{height:290px}.metrics{grid-template-columns:repeat(2,1fr)}header{padding:16px 13px}.brand h1{font-size:18px}}
+:root{--bg:#080d17;--panel:#101827;--panel2:#131f31;--line:#26354a;--muted:#8fa1b8;--text:#edf4ff;--blue:#438cff;--cyan:#43d4e8;--green:#25c995;--red:#ff647c;--gold:#f2bd55}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% -10%,#173253 0,transparent 34%),var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,Segoe UI,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#18263a;color:var(--text);font-weight:700}button:hover{border-color:var(--blue)}button.primary{background:linear-gradient(110deg,#2869db,#31a8df);border:0}button.good{background:#123d37;border-color:#1e806c;color:#8ff3d4}button.danger{background:#401d2a;border-color:#773344;color:#ff9bad}
+.top{position:sticky;top:0;z-index:5;background:#080d17ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#2b7cff,#2dd5d0);display:grid;place-items:center;font-size:19px;font-weight:900;color:white;box-shadow:0 6px 22px #287be655}.brand b{font-size:15px;letter-spacing:.5px}.brand small{display:block;color:var(--muted);font-size:11px}.topright{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:30px;padding:6px 10px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px}.dot.on{background:var(--green);box-shadow:0 0 10px #25c995}
+.wrap{max-width:1500px;margin:auto;padding:16px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.toolbar select,.toolbar input,.field{background:#0c1523;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 11px}.layout{display:grid;grid-template-columns:minmax(300px,.88fr) minmax(420px,1.55fr);gap:14px;align-items:start}
+.panel{background:linear-gradient(160deg,#121e2e,#0e1725);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 32px #0003}.ph{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}.ph h2{margin:0;font-size:13px;letter-spacing:.7px;text-transform:uppercase}.sub{color:var(--muted);font-size:11px}.pad{padding:14px}.signal{border:1px solid #34465f;border-radius:14px;padding:15px;background:linear-gradient(135deg,#17263a,#111a29);position:relative;overflow:hidden}.signal:after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;right:-50px;top:-65px;background:#438cff18}.signalrow{display:flex;justify-content:space-between;align-items:center;gap:8px}.signalword{font-size:27px;font-weight:900;letter-spacing:1px}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--gold)}.confidence{font-size:12px;color:#c4d2e5;background:#26364c;padding:5px 8px;border-radius:20px}.reason{color:#c1cfe0;font-size:12px;margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stat{background:#0b1421;border:1px solid #24344a;border-radius:10px;padding:10px}.stat small{display:block;color:var(--muted);font-size:10px}.stat b{font-size:14px;display:block;margin-top:3px;overflow-wrap:anywhere}
+.sectiontitle{font-size:11px;color:#a9bad0;text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px}.checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}.check{border:1px solid var(--line);background:#0c1522;border-radius:9px;padding:9px;font-size:11px;display:flex;justify-content:space-between;gap:8px}.check strong{font-size:10px}.yes{color:var(--green)}.no{color:var(--gold)}
+.chartpanel{min-width:0}.charthead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.charthead button{padding:7px 10px;font-size:11px}.charthead button.active{background:#1c4b83;border-color:#438cff}.chartbox{height:420px;width:100%;background:#0b1420}.chartfoot{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:10px;padding:9px 13px;border-top:1px solid var(--line)}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.riskgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.fieldwrap label{display:block;color:var(--muted);font-size:10px;margin:0 0 5px}.fieldwrap input,.fieldwrap select{width:100%;background:#0b1421;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:9px}.riskresult{margin-top:10px;padding:11px;border:1px solid #285a54;background:#102c2a;border-radius:10px;color:#a6f2dd;font-size:12px}
+.uploadzone{border:1px dashed #45617f;background:#0b1523;border-radius:12px;padding:14px;text-align:center}.uploadzone input{max-width:100%;font-size:11px}.preview{display:none;margin-top:10px;max-height:240px;max-width:100%;border-radius:10px;border:1px solid var(--line)}.notice{font-size:11px;color:#b6c7da;background:#172538;border:1px solid #2b405a;padding:10px;border-radius:9px;margin-top:10px}.log{max-height:190px;overflow:auto}.logrow{padding:8px 0;border-bottom:1px solid #243247;font-size:11px;color:#bdcadd}.logrow time{color:var(--muted);margin-right:7px}.footer{text-align:center;color:#71849c;font-size:10px;padding:20px 8px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.chartbox{height:360px}.lower{grid-template-columns:1fr}}
+@media(max-width:520px){.wrap{padding:9px}.top{padding:10px}.brand b{font-size:12px}.topright .pill:nth-child(2){display:none}.chartbox{height:310px}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:8px}.stat b{font-size:12px}.toolbar>*{flex:1}.toolbar button{flex:1}.checks{gap:5px}.check{padding:8px 6px}.lower{gap:9px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">NK✦</div><div><div class="kicker">PRECISION MARKET INTELLIGENCE</div><h1>NK SNIPER ENTRY ROBOT</h1><div class="sub">V12.1 · ICT liquidity engine · H4 / H1 / M15 / M5</div></div><div class="pill">● SIGNALS ONLY</div></div></header>
-<main>
-<section class="grid wide">
- <div class="card"><div class="label">XAUUSD live quote</div><div class="value" id="price">—</div><div class="small" id="quoteMeta">Waiting for quote…</div></div>
- <div class="card"><div class="label">Trade decision</div><div class="value amber" id="decision">WAIT</div><div class="small" id="decisionWhy">Waiting for verified market data</div></div>
- <div class="card"><div class="label">Confluence score</div><div class="value" id="score">—/100</div><div class="bar"><i id="scoreBar"></i></div><div class="small">Rule-based confluence · not win probability</div></div>
- <div class="card"><div class="label">Feed status</div><div class="value red" style="font-size:19px" id="feedText">CHECK QUOTE</div><div class="small feedline"><i class="dot" id="feedDot"></i><span id="feedDetail">Not checked yet</span></div></div>
-</section>
-<section class="card wide">
- <div class="section-head"><h2>LIVE MARKET CHART</h2><span class="tag" id="chartStatus">XAUUSD · M5</span></div>
- <div class="chart-tools"><button class="active" data-tf="5m">M5</button><button data-tf="15m">M15</button><button data-tf="1h">H1</button><button data-tf="4h">H4</button><button id="refreshBtn" class="primary">↻ CHECK QUOTE</button></div>
- <div id="chartWrap" style="position:relative"><div id="chart"></div><div id="zoneOverlay" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div></div><div class="small" style="margin-top:9px">Chart uses returned OHLC candles. ICT zones are calculated from available closed candles; drawings are educational signals, not guaranteed levels.</div>
-</section>
-<section class="card"><div class="section-head"><h2>ICT MARKET STRUCTURE</h2><span class="tag">CLOSED CANDLES</span></div><div class="checks">
-  <div class="check"><span>Structure / BOS</span><strong id="bos">—</strong></div><div class="check"><span>CHOCH</span><strong id="choch">—</strong></div><div class="check"><span>Fair value gap</span><strong id="fvg">—</strong></div><div class="check"><span>Order block</span><strong id="ob">—</strong></div><div class="check"><span>Liquidity sweep</span><strong id="sweep">—</strong></div><div class="check"><span>H4 bias</span><strong id="bias">—</strong></div>
- </div></section>
-<section class="card"><div class="section-head"><h2>INTERMARKET CONFIRMATION</h2><span class="tag">CONFIRMATION ONLY</span></div><div class="checks">
- <div class="check"><span>DXY</span><strong id="dxy">—</strong></div><div class="check"><span>USDJPY</span><strong id="usdjpy">—</strong></div><div class="check"><span>USDZAR</span><strong id="usdzar">—</strong></div>
- </div><p class="small" id="macroNote">Macro markets do not generate trades by themselves. Macro feed is not loaded in this build.</p></section>
-<section class="card"><div class="section-head"><h2>LONDON OPENING RANGE · SAST</h2><span class="tag">10:00–10:30</span></div><div class="metrics">
- <div class="metric"><span class="small">Session clock</span><b id="clock">--:-- SAST</b></div><div class="metric"><span class="small">Range status</span><b id="rangeStatus">Waiting</b></div><div class="metric"><span class="small">Range high</span><b id="rangeHigh">—</b></div><div class="metric"><span class="small">Range low</span><b id="rangeLow">—</b></div><div class="metric"><span class="small">Session</span><b id="sessionName">—</b></div><div class="metric"><span class="small">Data day</span><b id="dateNow">—</b></div>
- </div><p class="small">Opening range is built from the M5 candles between 10:00 and 10:30 South African time. It is not projected before those candles exist.</p></section>
-<section class="card"><div class="section-head"><h2>RISK & POSITION PLANNER</h2><span class="tag">NO ORDER PLACEMENT</span></div><div class="two">
- <div class="field"><label>Account balance (ZAR)</label><input id="balance" type="number" min="0" value="300"></div><div class="field"><label>Risk per setup (%)</label><input id="riskPct" type="number" min="0.1" max="5" step=".1" value="1"></div><div class="field"><label>Stop distance (price points)</label><input id="stopDist" type="number" min="0" step=".01" placeholder="Enter SL distance"></div><div class="field"><label>Estimated ZAR per price point per 1.00 lot</label><input id="pointValue" type="number" min="0" step=".01" placeholder="Set from broker contract"></div>
- </div><div class="metrics" style="margin-top:10px"><div class="metric"><span class="small">Cash risk cap</span><b id="riskCash">R3.00</b></div><div class="metric"><span class="small">Calculated lot</span><b id="lotSize">—</b></div></div><p class="small">Lot estimate is only valid if your broker's contract value and point definition are entered correctly. Check on Deriv MT5 before any real trade.</p></section>
-<section class="card wide"><div class="section-head"><h2>ENGINE CONTROLS</h2><span class="tag">SAFE MODE</span></div><div class="controls"><button class="primary" id="scanBtn">RUN FULL SCAN</button><button id="autoBtn">AUTO SCAN: ON</button><button id="copyBtn">COPY DIAGNOSTICS</button></div><div class="small" id="lastScan" style="margin-top:10px">No scan completed yet.</div></section>
-<section class="card wide"><div class="section-head"><h2>SIGNAL EXPLANATION</h2><span class="tag">TRANSPARENT RULES</span></div><div class="signal" id="signalBox"><b id="signalHeading">WAIT — DATA REQUIRED</b><div class="small" id="signalText">A signal is blocked until the quote is fresh and candle data is usable. No automatic execution is enabled.</div></div><div style="margin-top:13px"><table><thead><tr><th>Gate</th><th>Status</th><th>Reason</th></tr></thead><tbody id="gateRows"><tr><td>Quote freshness</td><td>WAIT</td><td>Awaiting check</td></tr><tr><td>Closed candles</td><td>WAIT</td><td>Awaiting OHLC</td></tr><tr><td>Structure</td><td>WAIT</td><td>Awaiting analysis</td></tr></tbody></table></div></section>
-<div class="notice wide">Risk warning: this is a rule-based analysis dashboard, not an AI that knows the future. A score is not a probability of winning. Quotes and candles can differ from Deriv MT5, become delayed, or fail. Verify price, spread, contract size and stop distance in your broker platform. Signals only: this page never places trades.</div>
-</main><footer>NK SNIPER ENTRY ROBOT V12.1 · SIGNALS ONLY · BUILT FOR MOBILE</footer>
+<header class="top">
+ <div class="brand"><div class="logo">NK</div><div><b>NK SNIPER ENTRY ROBOT</b><small>V13 · AI SCANNER EDITION · SIGNALS ONLY</small></div></div>
+ <div class="topright"><span class="pill"><span class="dot" id="feedDot"></span><span id="feedStatus">Connecting feed</span></span><span class="pill" id="clock">SAST --:--:--</span></div>
+</header>
+<main class="wrap">
+ <div class="toolbar">
+  <select id="symbol"><option value="XAUUSD">XAUUSD · Gold</option><option value="DXY">DXY · Dollar Index</option><option value="USDJPY">USDJPY</option><option value="USDZAR">USDZAR</option></select>
+  <select id="tf"><option value="5m">M5</option><option value="15m">M15</option><option value="1h">H1</option><option value="4h">H4</option></select>
+  <button class="primary" id="scanBtn">⌕ Scan market</button><button id="refreshBtn">↻ Refresh</button>
+  <span class="pill" id="lastUpdate">Waiting for data</span>
+ </div>
+ <section class="layout">
+  <div class="panel">
+   <div class="ph"><h2>AI Market Scanner</h2><span class="pill">LIVE ANALYSIS</span></div>
+   <div class="pad">
+    <div class="signal">
+     <div class="signalrow"><span class="sub">CURRENT RECOMMENDATION</span><span class="confidence" id="confidence">Awaiting data</span></div>
+     <div class="signalrow" style="margin-top:5px"><div class="signalword wait" id="signalWord">WAIT</div><span class="pill" id="biasTag">BIAS: --</span></div>
+     <p class="reason" id="signalReason">Waiting for a valid candle feed. No trade is suggested until data and closed-candle checks are available.</p>
+    </div>
+    <div class="stats">
+     <div class="stat"><small>MARKET PRICE</small><b id="price">--</b></div>
+     <div class="stat"><small>ENTRY ZONE</small><b id="entry">--</b></div>
+     <div class="stat"><small>RISK / REWARD</small><b id="rr">--</b></div>
+    </div>
+    <div class="sectiontitle">Trade plan · indicative only</div>
+    <div class="stats">
+     <div class="stat"><small>STOP LOSS</small><b id="sl">--</b></div><div class="stat"><small>TAKE PROFIT 1</small><b id="tp1">--</b></div><div class="stat"><small>TAKE PROFIT 2 / 3</small><b id="tp23">--</b></div>
+    </div>
+    <div class="sectiontitle">Confluence checklist</div>
+    <div class="checks" id="checks">
+     <div class="check">H4 directional bias <strong class="no">WAIT</strong></div><div class="check">BOS / CHOCH <strong class="no">WAIT</strong></div>
+     <div class="check">Fair value gap <strong class="no">WAIT</strong></div><div class="check">Order block <strong class="no">WAIT</strong></div>
+     <div class="check">Liquidity sweep <strong class="no">WAIT</strong></div><div class="check">Closed candle <strong class="no">WAIT</strong></div>
+    </div>
+    <div class="notice">Scanner is a rule-based technical assistant, not a predictive AI. Signals require closed-candle confirmation. Always compare the quote with your MT5 broker before considering a setup.</div>
+   </div>
+  </div>
+  <div class="panel chartpanel">
+   <div class="ph"><div><h2>Live Market Chart</h2><div class="sub" id="chartSub">XAUUSD · M5 · Worker feed</div></div><div class="charthead"><button data-tf="5m" class="active">M5</button><button data-tf="15m">M15</button><button data-tf="1h">H1</button><button data-tf="4h">H4</button></div></div>
+   <div id="chart" class="chartbox"></div>
+   <div class="chartfoot"><span>● <span style="color:#25c995">Bull candle</span></span><span>● <span style="color:#ff647c">Bear candle</span></span><span>Markers: confirmed structure only</span><span id="candleCount">0 candles</span></div>
+  </div>
+ </section>
+ <section class="lower">
+  <div class="panel">
+   <div class="ph"><h2>Screenshot Scanner</h2><span class="pill">IMAGE INPUT</span></div>
+   <div class="pad">
+    <div class="uploadzone"><div style="font-size:24px">▧</div><b>Upload a trading chart screenshot</b><p class="sub">MT5 / TradingView · PNG, JPG or WEBP</p><input id="imageInput" type="file" accept="image/*"><br><img id="preview" class="preview" alt="Uploaded chart preview"></div>
+    <div class="notice" id="imageStatus">Upload a chart image to prepare a structured review. The current Worker has no image-vision route, so this webpage cannot honestly claim to interpret pixels as AI.</div>
+    <button id="copyImagePrompt" style="width:100%;margin-top:9px" disabled>Copy screenshot analysis prompt</button>
+    <p class="sub" style="margin-bottom:0">For actual visual interpretation, attach the same screenshot in ChatGPT and ask it to assess trend, liquidity, BOS/CHOCH, FVG, order blocks and a possible entry. Do not treat image-only output as a live signal.</p>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="ph"><h2>ZAR Risk Calculator</h2><span class="pill">1% RISK DEFAULT</span></div>
+   <div class="pad">
+    <div class="riskgrid">
+     <div class="fieldwrap"><label>ACCOUNT BALANCE (ZAR)</label><input id="balance" type="number" value="300" min="0" step="10"></div>
+     <div class="fieldwrap"><label>RISK (%)</label><input id="riskPct" type="number" value="1" min=".1" max="5" step=".1"></div>
+     <div class="fieldwrap"><label>STOP DISTANCE (PRICE)</label><input id="stopDistance" type="number" value="5" min=".01" step=".01"></div>
+     <div class="fieldwrap"><label>RISK AMOUNT</label><input id="riskAmount" type="text" value="R3.00" readonly></div>
+    </div>
+    <div class="riskresult" id="riskResult">Maximum planned loss: R3.00. Confirm contract size, tick value and lot sizing with your broker; this calculator does not guess a lot size.</div>
+    <div class="sectiontitle">Signal history</div><div class="log" id="history"><div class="logrow">No confirmed scanner events yet.</div></div>
+   </div>
+  </div>
+ </section>
+ <div class="footer">NK SNIPER ENTRY ROBOT · V13 · SIGNALS ONLY · NO BROKER ORDERS · Market data may be delayed or unavailable.</div>
+</main>
 <script>
 (() => {
 'use strict';
-const DEFAULT_API='https://v7newcode.nyashank72.workers.dev';
-const savedApi=(()=>{try{return localStorage.getItem('nk_api_url')}catch(e){return null}})();
-const API=(savedApi||DEFAULT_API).replace(/\/+$/,'');
+const API='https://v7newcode.nyashank72.workers.dev';
 const $=id=>document.getElementById(id);
-const setText=(id,v)=>{const el=$(id);if(el)el.textContent=String(v);else console.warn('Missing dashboard element:',id)};
-let chart=null,candleSeries=null,bars=[],quote=null,currentTf='5m',auto=true,timer=null,lastAnalysis=null,zoneData=null,scanBusy=false;
-const fmt=n=>Number.isFinite(Number(n))?Number(n).toFixed(2):'—';
-function setFeed(ok,msg,detail){const dot=$('feedDot'),title=$('feedText');if(dot)dot.className='dot '+(ok?'ok':'');if(title){title.textContent=msg;title.className='value '+(ok?'green':'red');}setText('feedDetail',detail);}
+let chart=null,candleSeries=null,markers=[],bars=[],h4Bars=[],m15Bars=[],lastQuote=null,scanTimer=null,lastSignalKey='',uploadedName='';
+const intervalMap={'5m':'5m','15m':'15m','1h':'1h','4h':'4h'};
+function fmt(n){return Number.isFinite(Number(n))?Number(n).toFixed(2):'--'}
+function timeNow(){const d=new Date();$('clock').textContent='SAST '+new Intl.DateTimeFormat('en-ZA',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(d)}
+setInterval(timeNow,1000);timeNow();
+function setFeed(ok,msg){$('feedDot').classList.toggle('on',!!ok);$('feedStatus').textContent=msg}
 function initChart(){
- const el=$('chart');if(!el)return;
- if(!window.LightweightCharts){el.textContent='Chart library unavailable. Check internet connection.';return;}
- chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:el.clientHeight,layout:{background:{color:'#080f1b'},textColor:'#91a0b7'},grid:{vertLines:{color:'#142238'},horzLines:{color:'#142238'}},rightPriceScale:{borderColor:'#24364e'},timeScale:{borderColor:'#24364e',timeVisible:true,secondsVisible:false},crosshair:{mode:1}});
- candleSeries=chart.addCandlestickSeries({upColor:'#35c99a',downColor:'#fa627e',borderUpColor:'#35c99a',borderDownColor:'#fa627e',wickUpColor:'#35c99a',wickDownColor:'#fa627e'});
- chart.timeScale().subscribeVisibleTimeRangeChange(drawZones);
- if(window.ResizeObserver)new ResizeObserver(()=>{if(chart){chart.applyOptions({width:el.clientWidth});drawZones()}}).observe(el);
+ const el=$('chart');if(!window.LightweightCharts){el.textContent='Chart library could not load. Check internet connection.';return}
+ chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:el.clientHeight,layout:{background:{color:'#0b1420'},textColor:'#9fb0c6'},grid:{vertLines:{color:'#172438'},horzLines:{color:'#172438'}},rightPriceScale:{borderColor:'#2a3a50'},timeScale:{borderColor:'#2a3a50',timeVisible:true,secondsVisible:false},crosshair:{mode:0}});
+ candleSeries=chart.addCandlestickSeries({upColor:'#25c995',downColor:'#ff647c',borderUpColor:'#25c995',borderDownColor:'#ff647c',wickUpColor:'#25c995',wickDownColor:'#ff647c'});
+ new ResizeObserver(()=>{if(chart)chart.applyOptions({width:el.clientWidth,height:el.clientHeight})}).observe(el);
 }
-function findBars(data){
- const candidates=[data?.bars,data?.candles,data?.data?.bars,data?.series?.XAUUSD?.bars,data?.series?.bars,data?.ohlc,data?.data?.candles];
- return candidates.find(Array.isArray)||[];
+function toEpoch(t){if(typeof t==='number')return t>1e12?Math.floor(t/1000):Math.floor(t);let x=Date.parse(t);return Number.isFinite(x)?Math.floor(x/1000):NaN}
+function normalize(raw){
+ if(!Array.isArray(raw))return [];
+ const out=raw.map(b=>({time:toEpoch(b.time??b.timestamp??b.datetime??b.date),open:Number(b.open??b.o),high:Number(b.high??b.h),low:Number(b.low??b.l),close:Number(b.close??b.c)}))
+ .filter(b=>Number.isFinite(b.time)&&[b.open,b.high,b.low,b.close].every(Number.isFinite)&&b.high>=b.low&&b.time>0);
+ const map=new Map();out.forEach(b=>map.set(b.time,b));return [...map.values()].sort((a,b)=>a.time-b.time);
 }
-function normalizeBars(arr){
- return arr.map(b=>{const t=b.time??b.timestamp??b.date;const parsed=typeof t==='number'?(t>1e12?Math.floor(t/1000):t):Math.floor(new Date(t).getTime()/1000);
- return {time:parsed,open:Number(b.open),high:Number(b.high),low:Number(b.low),close:Number(b.close)};})
- .filter(b=>Number.isFinite(b.time)&&[b.open,b.high,b.low,b.close].every(Number.isFinite)&&b.high>=b.low)
- .sort((a,b)=>a.time-b.time).filter((b,i,a)=>i===0||b.time>a[i-1].time);
+function extractBars(j){
+ return j?.bars??j?.candles??j?.data?.bars??j?.series?.bars??j?.ohlc??j?.data?.candles??[];
 }
-function quotePrice(d){
- const q=d?.quote??d?.data?.quote??d?.data??d;
- for(const v of [q?.mid,q?.price,q?.last,q?.close,q?.bid,q?.ask])if(v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v)))return Number(v);
- return null;
-}
-async function getJSON(path){
- const r=await fetch(API+path,{cache:'no-store',headers:{Accept:'application/json'}});
- const body=await r.json().catch(()=>null);
- if(!r.ok)throw new Error('HTTP '+r.status+' on '+path+(body?.error?': '+body.error:''));
- if(body&&body.ok===false)throw new Error(body.error||'API returned ok:false');
- return body;
-}
-async function loadQuote(){
+async function getJSON(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function loadMarket(){
+ const symbol=$('symbol').value,tf=$('tf').value;setFeed(false,'Refreshing');
+ $('chartSub').textContent=symbol+' · '+tf.toUpperCase()+' · Worker feed';
  try{
-  const data=await getJSON('/api/quote?symbol=XAUUSD'),p=quotePrice(data);
-  if(p===null)throw new Error('Quote response has no recognized price field');
-  quote={price:p,received:Date.now(),raw:data};setText('price',fmt(p));
-  setText('quoteMeta','XAUUSD · '+(data.provider||data.source||data.quote?.source||'API source')+' · received just now');
-  return true;
- }catch(e){quote=null;setText('price','—');setText('quoteMeta','Source unavailable · '+e.message);return false;}
+  const [q,c,h4,m15]=await Promise.allSettled([
+   getJSON(API+'/api/quote?symbol='+encodeURIComponent(symbol)),
+   getJSON(API+'/api/ohlc?symbol='+encodeURIComponent(symbol)+'&interval='+encodeURIComponent(intervalMap[tf])+'&limit=250'),
+   getJSON(API+'/api/ohlc?symbol='+encodeURIComponent(symbol)+'&interval=4h&limit=120'),
+   getJSON(API+'/api/ohlc?symbol='+encodeURIComponent(symbol)+'&interval=15m&limit=160')
+  ]);
+  h4Bars=h4.status==='fulfilled'?normalize(extractBars(h4.value)):[];
+  m15Bars=m15.status==='fulfilled'?normalize(extractBars(m15.value)):[];
+  if(q.status==='fulfilled'){
+   const j=q.value;const p=Number(j.mid??j.price??j.last??j.close??j.bid??j.ask??j.data?.price);
+   if(Number.isFinite(p)){lastQuote=p;$('price').textContent=fmt(p)}else $('price').textContent='Quote unavailable';
+  }else $('price').textContent='Quote unavailable';
+  if(c.status==='fulfilled'){
+   const j=c.value;const normalized=normalize(extractBars(j));if(!normalized.length)throw new Error('OHLC response contained no valid candles');
+   bars=normalized;candleSeries.setData(bars);$('candleCount').textContent=bars.length+' candles';
+   const visible=bars.slice(-120);if(visible.length)candleSeries.setMarkers(buildMarkers(visible));
+   chart.timeScale().fitContent();analyse();
+  }else throw c.reason;
+  const good=q.status==='fulfilled'||c.status==='fulfilled';setFeed(good,good?'Feed connected':'Feed error');
+  $('lastUpdate').textContent='Updated '+new Date().toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ }catch(e){setFeed(false,'Feed issue');$('signalWord').textContent='WAIT';$('signalWord').className='signalword wait';$('signalReason').textContent='Market data unavailable: '+e.message+'. No new signal generated.';$('confidence').textContent='No data';$('lastUpdate').textContent='Update failed'}
 }
-async function loadCandles(tf){
- const d=await getJSON('/api/ohlc?symbol=XAUUSD&interval='+encodeURIComponent(tf)+'&limit=250');
- const raw=findBars(d),a=normalizeBars(raw);
- if(a.length<10)throw new Error('Only '+a.length+' usable candles returned'+(d?.error?': '+d.error:''));
- bars=a;if(candleSeries){candleSeries.setData(a);chart?.timeScale().fitContent();}
- setText('chartStatus','XAUUSD · '+tf.toUpperCase()+' · '+a.length+' candles');
- return true;
+function buildMarkers(data){
+ const m=[];for(let i=2;i<data.length;i++){const a=data[i-2],b=data[i-1],c=data[i];
+  if(c.close>a.high&&b.close<=a.high)m.push({time:c.time,position:'belowBar',color:'#25c995',shape:'arrowUp',text:'BOS'});
+  if(c.close<a.low&&b.close>=a.low)m.push({time:c.time,position:'aboveBar',color:'#ff647c',shape:'arrowDown',text:'BOS'});
+  if(c.low>b.high)m.push({time:c.time,position:'belowBar',color:'#43d4e8',shape:'circle',text:'FVG'});
+  if(c.high<b.low)m.push({time:c.time,position:'aboveBar',color:'#43d4e8',shape:'circle',text:'FVG'});
+ }return m.slice(-30);
 }
-function analyze(){
- const closed=bars.slice(0,-1);if(closed.length<20||!quote)return null;
- const last=closed.at(-1),prev=closed.at(-2),look=closed.slice(-21,-1);
- const priorHigh=Math.max(...look.map(x=>x.high)),priorLow=Math.min(...look.map(x=>x.low));
- const bos=last.close>priorHigh?'Bullish BOS':last.close<priorLow?'Bearish BOS':'No BOS';
- const choch=(prev.close<prev.open&&last.close>prev.high)?'Bullish shift':(prev.close>prev.open&&last.close<prev.low)?'Bearish shift':'No CHOCH';
- const a=closed.at(-3),c=closed.at(-1);let fvg='None',fvgZone=null,fvgTime=null;
- if(c.low>a.high){fvg='Bullish FVG';fvgZone=[a.high,c.low];fvgTime=a.time}
- if(c.high<a.low){fvg='Bearish FVG';fvgZone=[c.high,a.low];fvgTime=a.time}
- let ob='Not confirmed',obZone=null;
- for(let i=closed.length-2;i>=Math.max(0,closed.length-25);i--){
-  const candle=closed[i],move=closed[i+1],body=Math.abs(move.close-move.open),range=move.high-move.low,displacement=range>0&&body/range>=.60;
-  if(displacement&&candle.close<candle.open&&move.close>candle.high){ob='Bullish OB';obZone={low:candle.low,high:candle.open,time:candle.time,side:'bullish'};break}
-  if(displacement&&candle.close>candle.open&&move.close<candle.low){ob='Bearish OB';obZone={low:candle.open,high:candle.high,time:candle.time,side:'bearish'};break}
- }
- const sweep=last.high>priorHigh&&last.close<priorHigh?'Buy-side sweep':last.low<priorLow&&last.close>priorLow?'Sell-side sweep':'No sweep';
- const bias=last.close>closed.at(-10).close?'Bullish':last.close<closed.at(-10).close?'Bearish':'Neutral';
- let score=0;if(bos!=='No BOS')score+=25;if(choch!=='No CHOCH')score+=20;if(fvg!=='None')score+=20;if(ob!=='Not confirmed')score+=20;if(sweep!=='No sweep')score+=15;
- const bull=bos==='Bullish BOS'||choch==='Bullish shift'||fvg==='Bullish FVG'||ob==='Bullish OB';
- const bear=bos==='Bearish BOS'||choch==='Bearish shift'||fvg==='Bearish FVG'||ob==='Bearish OB';
- let direction='WAIT';if(score>=60&&bull&&!bear)direction='BUY WATCH';if(score>=60&&bear&&!bull)direction='SELL WATCH';
- return {last,bos,choch,fvg,fvgZone,ob,obZone,sweep,bias,score,direction,fvgTime};
+function trendOf(series){
+ const closed=series.slice(0,-1);if(closed.length<22)return 'UNKNOWN';
+ const ema=(arr,n)=>{const k=2/(n+1);let v=arr[0].close;for(let i=1;i<arr.length;i++)v=arr[i].close*k+v*(1-k);return v};
+ const fast=ema(closed.slice(-30),8),slow=ema(closed.slice(-30),21),last=closed.at(-1).close;
+ return last>fast&&fast>slow?'BULLISH':last<fast&&fast<slow?'BEARISH':'NEUTRAL';
 }
-function drawZones(){
- const layer=$('zoneOverlay');if(!layer)return;layer.innerHTML='';
- if(!chart||!candleSeries||!zoneData)return;
- const zones=[];
- if(zoneData.obZone)zones.push({z:zoneData.obZone,label:(zoneData.obZone.side==='bullish'?'BULLISH':'BEARISH')+' ORDER BLOCK',color:zoneData.obZone.side==='bullish'?'#35c99a':'#fa627e'});
- if(zoneData.fvgZone)zones.push({z:{low:Math.min(...zoneData.fvgZone),high:Math.max(...zoneData.fvgZone),time:zoneData.fvgTime},label:'FAIR VALUE GAP',color:'#78aaff'});
- const width=layer.clientWidth,height=layer.clientHeight;
- for(const item of zones){const z=item.z;if(!z||!Number.isFinite(z.low)||!Number.isFinite(z.high))continue;
-  const y1=candleSeries.priceToCoordinate(z.high),y2=candleSeries.priceToCoordinate(z.low),x=chart.timeScale().timeToCoordinate(z.time);
-  if(y1===null||y2===null||x===null)continue;const top=Math.max(0,Math.min(y1,y2)),bottom=Math.min(height,Math.max(y1,y2)),left=Math.max(0,Math.min(width-30,x)),w=Math.max(28,width-left);
-  if(bottom-top<1||left>=width)continue;const box=document.createElement('div');
-  box.style.cssText=`position:absolute;left:${left}px;top:${top}px;width:${w}px;height:${bottom-top}px;background:${item.color}18;border:1px dashed ${item.color}bb;border-left:2px solid ${item.color}`;
-  const label=document.createElement('span');label.textContent=item.label;label.style.cssText=`position:absolute;left:4px;top:2px;font:800 9px system-ui;color:${item.color};text-shadow:0 1px 3px #000;background:#08111dcc;padding:2px 4px;border-radius:4px;white-space:nowrap`;box.appendChild(label);layer.appendChild(box);
- }
+function analyse(){
+ if(bars.length<25)return;const closed=bars.slice(0,-1);if(closed.length<20)return;
+ const last=closed.at(-1),prev=closed.at(-2),recent=closed.slice(-20),high=Math.max(...recent.slice(0,-1).map(x=>x.high)),low=Math.min(...recent.slice(0,-1).map(x=>x.low));
+ const ema=(arr,n)=>{let k=2/(n+1),v=arr[0].close;for(let i=1;i<arr.length;i++)v=arr[i].close*k+v*(1-k);return v};
+ const eFast=ema(closed.slice(-20),8),eSlow=ema(closed.slice(-20),20);
+ const localBull=last.close>eFast&&eFast>eSlow,localBear=last.close<eFast&&eFast<eSlow;
+ const h4Trend=trendOf(h4Bars),m15Trend=trendOf(m15Bars);
+ const h4Bull=h4Trend==='BULLISH',h4Bear=h4Trend==='BEARISH';
+ const m15Bull=m15Trend==='BULLISH',m15Bear=m15Trend==='BEARISH';
+ const bullBos=last.close>high,bearBos=last.close<low;
+ const sweepLow=last.low<Math.min(...closed.slice(-6,-1).map(x=>x.low))&&last.close>prev.close;
+ const sweepHigh=last.high>Math.max(...closed.slice(-6,-1).map(x=>x.high))&&last.close<prev.close;
+ const fvgBull=last.low>closed.at(-3).high,fvgBear=last.high<closed.at(-3).low;
+ const obBull=closed.slice(-8,-2).some((x,i)=>x.close<x.open&&closed.slice(-8+i+1,-8+i+4).some(y=>y.close>x.high));
+ const obBear=closed.slice(-8,-2).some((x,i)=>x.close>x.open&&closed.slice(-8+i+1,-8+i+4).some(y=>y.close<x.low));
+ const buyScore=[h4Bull,m15Bull,localBull,bullBos,sweepLow,fvgBull,obBull].filter(Boolean).length;
+ const sellScore=[h4Bear,m15Bear,localBear,bearBos,sweepHigh,fvgBear,obBear].filter(Boolean).length;
+ let side='WAIT',score=Math.max(buyScore,sellScore),direction=buyScore>sellScore?'BUY':sellScore>buyScore?'SELL':'WAIT';
+ // Require higher-timeframe agreement plus at least two additional M5 structure conditions.
+ const buyConfirmed=h4Bull&&m15Bull&&localBull&&[bullBos,sweepLow,fvgBull,obBull].filter(Boolean).length>=2;
+ const sellConfirmed=h4Bear&&m15Bear&&localBear&&[bearBos,sweepHigh,fvgBear,obBear].filter(Boolean).length>=2;
+ if(buyConfirmed)side='BUY';else if(sellConfirmed)side='SELL';
+ const dist=Math.max(last.close*.0008,(last.high-last.low)*1.8,Math.abs(last.close-prev.close)*2);
+ const entry=last.close,sl=side==='BUY'?entry-dist:side==='SELL'?entry+dist:null;
+ const t1=side==='BUY'?entry+dist:side==='SELL'?entry-dist:null,t2=side==='BUY'?entry+dist*2:side==='SELL'?entry-dist*2:null,t3=side==='BUY'?entry+dist*3:side==='SELL'?entry-dist*3:null;
+ $('signalWord').textContent=side;$('signalWord').className='signalword '+(side==='BUY'?'buy':side==='SELL'?'sell':'wait');
+ $('confidence').textContent=side==='WAIT'?'Confluence incomplete':score>=6?'High · rule score':'Medium · rule score';
+ $('biasTag').textContent='H4: '+h4Trend;
+ $('signalReason').textContent=side==='WAIT'?'No confirmed setup. Require aligned closed-candle H4 bias, M15 trend and M5 structure confirmation. Missing or unavailable higher-timeframe data means WAIT.':side+' candidate: H4 and M15 agree with M5 structure. This is a technical candidate, not a guaranteed entry; verify spread, broker quote and risk manually.';
+ $('entry').textContent=side==='WAIT'?'--':fmt(entry);$('sl').textContent=sl===null?'--':fmt(sl);$('tp1').textContent=t1===null?'--':fmt(t1);$('tp23').textContent=t2===null?'-- / --':fmt(t2)+' / '+fmt(t3);$('rr').textContent=side==='WAIT'?'--':'1:1 / 1:2 / 1:3';
+ const rows=[['H4 directional bias',h4Bull||h4Bear],['M15 confirmation',m15Bull&&h4Bull||m15Bear&&h4Bear],['M5 trend alignment',localBull&&h4Bull||localBear&&h4Bear],['BOS break',bullBos||bearBos],['FVG / order block',fvgBull||fvgBear||obBull||obBear],['Liquidity sweep',sweepLow||sweepHigh],['Closed candle',true]];
+ $('checks').innerHTML=rows.map(([n,v])=>'<div class="check">'+n+' <strong class="'+(v?'yes':'no')+'">'+(v?'PASS':'WAIT')+'</strong></div>').join('');
+ const key=side+':'+last.time;if(side!=='WAIT'&&key!==lastSignalKey){lastSignalKey=key;addHistory(side,entry,score)}
 }
-function renderAnalysis(a){
- if(!a)return;lastAnalysis=a;zoneData=a;drawZones();
- for(const [id,val] of Object.entries({bos:a.bos,choch:a.choch,fvg:a.fvg,ob:a.ob,sweep:a.sweep,bias:a.bias,score:a.score+'/100'}))setText(id,val);
- const scoreBar=$('scoreBar');if(scoreBar)scoreBar.style.width=a.score+'%';
- const safe=!!quote&&Date.now()-quote.received<60000,decision=safe?a.direction:'WAIT';
- setText('decision',decision);const decisionEl=$('decision');if(decisionEl)decisionEl.className='value '+(decision==='BUY WATCH'?'green':decision==='SELL WATCH'?'red':'amber');
- setText('decisionWhy',safe?'Structure score '+a.score+'/100 · confirmation still required':'Quote not fresh — entries blocked');
- const box=$('signalBox');if(box)box.className='signal '+(decision==='BUY WATCH'?'buy':decision==='SELL WATCH'?'sell':'');
- // IMPORTANT FIX: update the child elements, never replace signalBox.textContent.
- setText('signalHeading',decision+' — '+a.bos+' · '+a.fvg+' · '+a.ob);
- setText('signalText',safe?'Watchlist condition only. Wait for a separate M5 trigger, spread check and broker-price confirmation.':'No signal can be considered while quote freshness is unverified.');
- const gates=$('gateRows');if(gates)gates.innerHTML='<tr><td>Quote freshness</td><td>'+(safe?'PASS':'BLOCK')+'</td><td>'+(safe?'Received within 60 seconds':'Quote missing or stale')+'</td></tr><tr><td>Closed candles</td><td>PASS</td><td>'+bars.length+' bars received; latest excluded from structure</td></tr><tr><td>Structure</td><td>'+(a.score>=60?'WATCH':'WAIT')+'</td><td>Confluence '+a.score+'/100</td></tr>';
-}
-function session(){
- const d=new Date(),parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(d),get=k=>parts.find(p=>p.type===k)?.value,hh=+get('hour'),mm=+get('minute'),mins=hh*60+mm;
- setText('clock',get('hour')+':'+get('minute')+' SAST');setText('dateNow',new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Johannesburg',day:'2-digit',month:'short'}).format(d));
- setText('sessionName',mins>=600&&mins<1230?'London / overlap':mins>=480&&mins<600?'Pre-London':'Off session');
- const range=bars.filter(b=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date(b.time*1000)),m=+p.find(z=>z.type==='hour').value*60 + +p.find(z=>z.type==='minute').value;return m>=600&&m<630});
- if(range.length){setText('rangeStatus',range.length>=6?'Captured':'Building');setText('rangeHigh',fmt(Math.max(...range.map(x=>x.high))));setText('rangeLow',fmt(Math.min(...range.map(x=>x.low))))}
- else{setText('rangeStatus',mins<630?'Waiting':'No data');setText('rangeHigh','—');setText('rangeLow','—')}
-}
-async function scan(){
- if(scanBusy)return;scanBusy=true;setText('lastScan','Checking quote and '+currentTf.toUpperCase()+' candles…');
- let quoteOK=false,candleOK=false,analysisOK=false,errors=[];
- try{quoteOK=await loadQuote();}catch(e){errors.push('Quote: '+e.message)}
- try{candleOK=await loadCandles(currentTf);}catch(e){errors.push('Candles: '+e.message);bars=[];if(candleSeries)candleSeries.setData([]);setText('chartStatus','CANDLE FEED ERROR')}
- try{
-  if(candleOK&&quoteOK){const a=analyze();if(a){renderAnalysis(a);analysisOK=true}else{setText('decision','WAIT');setText('decisionWhy','Not enough closed candles to analyse');setText('signalHeading','WAIT — MORE CANDLES REQUIRED');setText('signalText','At least 21 usable candles and a fresh quote are required.');}}
-  else{setText('decision','WAIT');setText('decisionWhy',!quoteOK?'Quote unavailable — entries blocked':'Candle feed unavailable — entries blocked');setText('signalHeading','WAIT — FEED CHECK REQUIRED');setText('signalText',errors.join(' | ')||'Quote and candle data must both be valid.')}
- }catch(e){errors.push('Analysis/render: '+e.message);setText('decision','WAIT');setText('decisionWhy','Analysis error — entries blocked');setText('signalHeading','WAIT — ANALYSIS ERROR');setText('signalText',e.message)}
- if(quoteOK&&candleOK){setFeed(true,'FEED LIVE','Quote and '+bars.length+' candles received'+(analysisOK?' · analysis updated':' · waiting for enough closed candles'))}
- else setFeed(false,'FEED ERROR',errors.join(' | ')||(!quoteOK?'Quote request failed':'Candle request failed'));
- session();setText('lastScan','Last scan: '+new Date().toLocaleTimeString()+' · '+(quoteOK?'quote OK':'quote failed')+' · '+(candleOK?bars.length+' candles':'candles failed'));
- scanBusy=false;
-}
-function calcRisk(){
- const bal=Number($('balance')?.value),pct=Number($('riskPct')?.value),dist=Number($('stopDist')?.value),pv=Number($('pointValue')?.value),risk=bal*pct/100;
- setText('riskCash','R'+fmt(risk));const lots=dist>0&&pv>0?risk/(dist*pv):NaN;setText('lotSize',Number.isFinite(lots)?lots.toFixed(3):'—');
-}
-['balance','riskPct','stopDist','pointValue'].forEach(id=>$(id)?.addEventListener('input',calcRisk));
-document.querySelectorAll('[data-tf]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tf]').forEach(x=>x.classList.remove('active'));b.classList.add('active');currentTf=b.dataset.tf;scan()}));
-$('refreshBtn').onclick=scan;$('scanBtn').onclick=scan;
-$('autoBtn').onclick=()=>{auto=!auto;$('autoBtn').textContent='AUTO SCAN: '+(auto?'ON':'OFF');if(timer)clearInterval(timer);timer=auto?setInterval(scan,60000):null};
-$('copyBtn').onclick=async()=>{const d={api:API,quote:quote?.raw||null,timeframe:currentTf,candles:bars.length,analysis:lastAnalysis};try{await navigator.clipboard.writeText(JSON.stringify(d,null,2));setText('lastScan','Diagnostics copied.')}catch(e){setText('lastScan','Clipboard unavailable on this browser.')}};
-calcRisk();initChart();session();scan();timer=setInterval(scan,60000);
+function addHistory(side,price,score){const el=$('history');if(el.children.length===1&&el.textContent.includes('No confirmed'))el.innerHTML='';const row=document.createElement('div');row.className='logrow';row.innerHTML='<time>'+new Date().toLocaleTimeString()+'</time><b class="'+(side==='BUY'?'buy':'sell')+'">'+side+'</b> · '+fmt(price)+' · '+score+'/5 rule checks';el.prepend(row);while(el.children.length>20)el.lastChild.remove()}
+$('scanBtn').addEventListener('click',()=>{loadMarket()});$('refreshBtn').addEventListener('click',loadMarket);
+$('symbol').addEventListener('change',loadMarket);$('tf').addEventListener('change',()=>{document.querySelectorAll('[data-tf]').forEach(b=>b.classList.toggle('active',b.dataset.tf===$('tf').value));loadMarket()});
+document.querySelectorAll('[data-tf]').forEach(b=>b.addEventListener('click',()=>{$('tf').value=b.dataset.tf;document.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('active',x===b));loadMarket()}));
+function riskCalc(){const bal=Number($('balance').value),pct=Number($('riskPct').value),dist=Number($('stopDistance').value);const amount=bal*pct/100;$('riskAmount').value='R'+(Number.isFinite(amount)?amount.toFixed(2):'0.00');$('riskResult').textContent='Maximum planned loss: R'+(Number.isFinite(amount)?amount.toFixed(2):'0.00')+'. Stop distance: '+(Number.isFinite(dist)?dist:'--')+'. Lot size is intentionally not calculated because contract size and tick value vary by broker.'}
+['balance','riskPct','stopDistance'].forEach(id=>$(id).addEventListener('input',riskCalc));riskCalc();
+$('imageInput').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image file.');return}uploadedName=file.name;const url=URL.createObjectURL(file);$('preview').src=url;$('preview').style.display='block';$('imageStatus').textContent='Image loaded: '+file.name+' ('+Math.round(file.size/1024)+' KB). Preview ready. This browser-only build does not send the image to a vision model.';$('copyImagePrompt').disabled=false});
+$('copyImagePrompt').addEventListener('click',async()=>{const prompt='Please visually analyse my uploaded trading chart screenshot for NK Sniper Entry Robot. Identify the visible instrument and timeframe if readable; market structure and directional bias; recent liquidity sweep; BOS/CHOCH; fair value gaps; order blocks; key support/resistance; whether a setup is confirmed or WAIT. If a possible setup exists, provide an entry zone, invalidation/stop level and TP1/TP2/TP3 with a clear explanation. Distinguish what is visible from what is uncertain. Do not invent prices or claim live market data. Screenshot filename: '+uploadedName+'. I will execute manually only.';try{await navigator.clipboard.writeText(prompt);$('imageStatus').textContent='Analysis prompt copied. Attach the screenshot in ChatGPT and paste the prompt for visual review.'}catch(e){$('imageStatus').textContent=prompt}});
+initChart();loadMarket();scanTimer=setInterval(loadMarket,60000);
 })();
 </script>
-</body></html>
+</body>
+</html>
