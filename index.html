@@ -3,6 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b14"><title>NK Sniper Entry Robot V2.1 — Precision Desk</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
 <style>
 :root{--bg:#070b14;--panel:#0c1424;--line:#1b2b43;--muted:#91a0b7;--text:#eef4ff;--gold:#e6b85c;--cyan:#52e0d0;--green:#42d6a4;--red:#ff6484;--amber:#f0bd58;--blue:#78aaff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#182c49 0%,var(--bg) 55%);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
@@ -27,7 +28,7 @@ footer{text-align:center;color:#66758c;font-size:10px;padding:8px 18px 25px}
 <main>
 <section class="grid">
  <div class="card"><div class="label">Selected market</div><div class="value gold" id="marketName">XAUUSD</div><div class="small" id="quoteMeta">Connecting to feed…</div></div>
- <div class="card"><div class="label">Live price</div><div class="value" id="price">—</div><div class="small" id="priceTime">Waiting for quote</div></div>
+ <div class="card"><div class="label">Live price</div><div class="value" id="price">—</div><div class="small" id="priceTime">Waiting for quote</div><div class="small" id="bidAsk">Bid — · Ask — · Spread —</div></div>
  <div class="card"><div class="label">Trade decision</div><div class="value amber" id="decision">WAIT</div><div class="small" id="decisionWhy">Waiting for full scan</div></div>
  <div class="card"><div class="label">Confluence score</div><div class="value" id="score">—/100</div><div class="bar"><i id="scoreBar"></i></div><div class="small">Score is not win probability</div></div>
 </section>
@@ -52,9 +53,13 @@ footer{text-align:center;color:#66758c;font-size:10px;padding:8px 18px 25px}
 <section class="two">
  <div class="card"><div class="section-head"><h2>COMBINED STRATEGY CONFIRMATION</h2><span class="tag">AUTOMATIC</span></div><div class="checks" id="checks">
  <div class="check"><span>H4 / H1 trend alignment</span><strong>—</strong></div><div class="check"><span>M15 BOS / CHOCH</span><strong>—</strong></div><div class="check"><span>M5 liquidity sweep</span><strong>—</strong></div><div class="check"><span>Displacement</span><strong>—</strong></div><div class="check"><span>FVG alignment</span><strong>—</strong></div><div class="check"><span>Order block</span><strong>—</strong></div><div class="check"><span>Premium / discount</span><strong>—</strong></div><div class="check"><span>Session filter</span><strong>—</strong></div></div></div>
- <div class="card"><div class="section-head"><h2>FINVIZ CONFIRMATION</h2><span class="tag">SECOND OPINION</span></div><div class="small" style="margin-bottom:9px">Use Finviz to check broader market direction. It is kept separate and is not falsely represented as a live data feed into this scanner.</div>
- <div class="links"><a href="https://finviz.com/futures" target="_blank" rel="noopener">Futures</a><a href="https://finviz.com/indices" target="_blank" rel="noopener">Indices</a><a href="https://finviz.com/forex" target="_blank" rel="noopener">Forex</a></div>
- <div class="notice" style="margin-top:9px">If Finviz and the chart disagree, downgrade the setup and wait for clearer alignment. Finviz coverage and advanced filters may vary by instrument and subscription.</div></div>
+ <div class="card"><div class="section-head"><h2>FINVIZ & GOLD / USD NEWS INTELLIGENCE</h2><span class="tag" id="newsStatus">NEWS: LOADING</span></div>
+ <div class="small" style="margin-bottom:9px">Live market headlines filtered for gold, USD, Federal Reserve, inflation, jobs, Treasury yields, DXY and geopolitical risk. News is contextual confirmation, never a trade trigger by itself.</div>
+ <div class="links"><a href="https://finviz.com/news" target="_blank" rel="noopener">Finviz News</a><a href="https://finviz.com/futures" target="_blank" rel="noopener">Futures</a><a href="https://finviz.com/forex" target="_blank" rel="noopener">Forex</a></div>
+ <div class="section-head" style="margin-top:13px"><h2>GOLD / USD HEADLINES</h2><button id="newsRefresh" style="padding:6px 9px;font-size:10px">↻ REFRESH</button></div>
+ <div id="newsFeed" class="small">Loading relevant headlines…</div>
+ <div class="section-head" style="margin-top:13px"><h2>UPCOMING US ECONOMIC EVENTS</h2><span class="tag">HIGH / MEDIUM IMPACT</span></div><div id="calendarFeed" class="small">Loading US calendar…</div>
+ <div class="notice" style="margin-top:9px">The news feed is sourced from the market-data provider, not scraped from Finviz. Finviz opens separately. No public feed can guarantee every global story; this panel shows the relevant stories returned by the connected feed.</div></div>
 </section>
 <section class="card">
  <div class="section-head"><h2>RISK & CAPITAL PROTECTION</h2><span class="tag">NO AUTO-TRADING</span></div>
@@ -180,4 +185,122 @@ $('autoBtn').onclick=()=>{state.auto=!state.auto;$('autoBtn').textContent='AUTO 
 function risk(){let b=+$('balance').value||0,p=+$('riskPct').value||0;$('riskCash').textContent='R'+(b*p/100).toFixed(2);$('dailyStop').textContent='R'+(b*.02).toFixed(2)}
 $('balance').oninput=risk;$('riskPct').oninput=risk;
 initChart();risk();runScan();setInterval(()=>{if(state.auto)runScan()},30000);
+
+// ===== LIVE TICK STREAM + INTRABAR CANDLE UPDATES =====
+const liveState={connection:null,liveBar:null,lastBarTime:0,priceLine:null,newsTimer:null};
+const tfSeconds={'5m':300,'15m':900,'1h':3600,'4h':14400};
+function updateLiveQuote(t){
+ const symbol=t.symbol||t.Symbol||'';
+ if(symbol && symbol.toUpperCase()!==state.market.toUpperCase())return;
+ const mid=Number(t.mid??t.Mid??t.price??t.Price??t.last);
+ if(!Number.isFinite(mid))return;
+ const bid=Number(t.bid??t.Bid),ask=Number(t.ask??t.Ask);
+ $('price').textContent=pretty(mid);
+ $('priceTime').textContent='LIVE TICK · '+new Date(t.timestamp||t.time||Date.now()).toLocaleTimeString();
+ $('bidAsk').textContent=(Number.isFinite(bid)?'Bid '+pretty(bid):'Bid —')+' · '+(Number.isFinite(ask)?'Ask '+pretty(ask):'Ask —')+' · Spread '+(Number.isFinite(bid)&&Number.isFinite(ask)?pretty(ask-bid):'—');
+ $('quoteMeta').textContent='BiQuote · streaming tick';
+ $('chartStatus').textContent=state.market+' · '+state.tf.toUpperCase()+' · LIVE TICK';
+ $('chartStatus').style.color='#42d6a4';
+ if(state.series){
+   if(!liveState.priceLine){
+     liveState.priceLine=state.series.createPriceLine({price:mid,color:'#f0bd58',lineWidth:2,lineStyle:0,axisLabelVisible:true,title:'LIVE'});
+   } else liveState.priceLine.applyOptions({price:mid});
+   const sec=tfSeconds[state.tf]||300;
+   let stamp=Number(t.timestamp??t.time);
+   if(!Number.isFinite(stamp))stamp=Date.now()/1000;
+   if(stamp>1e12)stamp/=1000;
+   const bucket=Math.floor(stamp/sec)*sec;
+   const latest=liveState.liveBar;
+   if(!latest||bucket>latest.time){
+     const prev=latest?latest.close:mid;
+     liveState.liveBar={time:bucket,open:prev,high:mid,low:mid,close:mid};
+   }else if(bucket===latest.time){
+     latest.high=Math.max(latest.high,mid);latest.low=Math.min(latest.low,mid);latest.close=mid;
+   }else{
+     // Ignore out-of-order ticks; never move the chart backwards.
+     return;
+   }
+   try{state.series.update(liveState.liveBar)}catch(e){
+     // A historical refresh may have advanced the series; start a fresh current bucket.
+     if(bucket>=liveState.lastBarTime){try{state.series.update(liveState.liveBar)}catch(_){}}
+   }
+   liveState.lastBarTime=Math.max(liveState.lastBarTime,bucket);
+ }
+ feed('LIVE STREAM',true);
+}
+async function connectLiveTicks(){
+ if(!window.signalR){feed('REST FALLBACK');return}
+ try{
+   if(liveState.connection){try{await liveState.connection.stop()}catch(e){}}
+   const conn=new signalR.HubConnectionBuilder().withUrl('https://biquote.io/hubs/tick').withAutomaticReconnect().build();
+   conn.on('ReceiveTick',t=>updateLiveQuote(t));
+   conn.onreconnected(async()=>{try{await conn.invoke('Subscribe',state.market)}catch(e){}});
+   await conn.start();await conn.invoke('Subscribe',state.market);
+   liveState.connection=conn;
+   $('chartStatus').textContent=state.market+' · '+state.tf.toUpperCase()+' · STREAM CONNECTED';
+ }catch(e){feed('REST FALLBACK');}
+}
+async function restTickFallback(){
+ if(liveState.connection&&liveState.connection.state===signalR.HubConnectionState.Connected)return;
+ try{
+  const d=await json(API+'/'+encodeURIComponent(state.market)+'?allowStale=false');
+  const q=d.quote||d.data||d;
+  updateLiveQuote({symbol:state.market,mid:q.mid??q.price??q.last,bid:q.bid,ask:q.ask,timestamp:q.timestamp});
+ }catch(e){/* Keep last known chart; next retry will attempt again. */}
+}
+// Reconnect stream whenever instrument changes; also use REST polling as a safety fallback.
+const originalMarketHandler=$('market').onchange;
+$('market').addEventListener('change',()=>{liveState.liveBar=null;liveState.lastBarTime=0;liveState.priceLine=null;connectLiveTicks();});
+document.querySelectorAll('[data-tf]').forEach(btn=>btn.addEventListener('click',()=>{liveState.liveBar=null;liveState.lastBarTime=0;liveState.priceLine=null;}));
+connectLiveTicks();
+setInterval(restTickFallback,2500);
+
+// ===== GOLD / USD NEWS + US ECONOMIC CALENDAR =====
+const NEWS_TERMS=/gold|bullion|precious metal|xau|us dollar|u\\.s\\. dollar|dollar index|dxy|federal reserve|fed |fomc|interest rate|treasury yield|bond yield|inflation|consumer price|cpi|pce|producer price|ppi|nonfarm|payroll|unemployment|jobs report|jobless claims|powell|central bank|geopolit|sanction|war |middle east|oil price|safe haven|real yield/i;
+function impactTag(text){
+ const s=text.toLowerCase();
+ const hawkish=/rate hike|higher for longer|hawkish|strong dollar|dollar rises|yields rise|rising yields|hotter inflation|inflation accelerat|strong jobs|powell signals tightening/.test(s);
+ const dovish=/rate cut|dovish|weaker dollar|dollar falls|yields fall|lower yields|cooling inflation|soft cpi|weak jobs|easing policy|safe haven demand|geopolitical risk/.test(s);
+ if(hawkish&&dovish)return ['MIXED','#f0bd58'];
+ if(hawkish)return ['POTENTIALLY BEARISH GOLD','#ff6484'];
+ if(dovish)return ['POTENTIALLY BULLISH GOLD','#42d6a4'];
+ return ['MARKET CONTEXT','#91a0b7'];
+}
+function safeText(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadGoldNews(){
+ const box=$('newsFeed');if(!box)return;
+ $('newsStatus').textContent='NEWS: UPDATING';
+ try{
+  const d=await json(API+'/News/market?language=en&country=US&maxResults=50');
+  const rows=Array.isArray(d)?d:(d.articles||d.data||[]);
+  const relevant=rows.filter(a=>NEWS_TERMS.test([a.title,a.description,a.category].join(' '))).sort((a,b)=>new Date(b.publishedDate||0)-new Date(a.publishedDate||0)).slice(0,25);
+  if(!relevant.length){box.innerHTML='<div class="small">No gold / USD-related headlines were returned in the provider’s latest batch. Try Finviz News for broader coverage.</div>';}
+  else box.innerHTML=relevant.map(a=>{
+    const title=safeText(a.title||'Market headline'),desc=safeText(a.description||''),pub=safeText(a.publisher||'Market news'),when=a.publishedDate?new Date(a.publishedDate).toLocaleString():'Time unavailable',tag=impactTag([a.title,a.description].join(' '));
+    const url=/^https?:\/\//i.test(a.url||'')?a.url:'#';
+    return `<article style="padding:10px 0;border-bottom:1px solid #1b2b43"><div style="display:flex;gap:7px;justify-content:space-between;align-items:center;flex-wrap:wrap"><span style="font-size:9px;font-weight:900;color:${tag[1]}">${tag[0]}</span><span style="font-size:9px;color:#91a0b7">${when}</span></div><a href="${url}" target="_blank" rel="noopener" style="display:block;color:#eef4ff;text-decoration:none;font-weight:800;font-size:12px;margin:5px 0">${title}</a><div style="font-size:10px;color:#91a0b7">${pub}${desc?' · '+desc.slice(0,260):''}</div></article>`;
+  }).join('');
+  $('newsStatus').textContent='NEWS: '+relevant.length+' MATCHES';
+ }catch(e){box.innerHTML='<div class="small">News feed unavailable: '+safeText(e.message)+'. Open Finviz News for current headlines.</div>';$('newsStatus').textContent='NEWS: OFFLINE'}
+}
+async function loadUSEvents(){
+ const box=$('calendarFeed');if(!box)return;
+ try{
+  const d=await json(API+'/Calendar/upcoming?limit=30&countries=US&importance=medium');
+  const rows=Array.isArray(d)?d:(d.events||d.data||[]);
+  const filtered=rows.filter(e=>/USD|United States|US|Federal|CPI|PCE|payroll|employment|inflation|FOMC|rate|Treasury/i.test([e.currency,e.country,e.title,e.name,e.event].join(' '))).slice(0,12);
+  if(!filtered.length){box.textContent='No upcoming US events returned by the calendar right now.';return}
+  box.innerHTML=filtered.map(e=>{
+   const title=safeText(e.title||e.name||e.event||'US economic release');
+   const dt=e.date||e.datetime||e.releaseTime||e.time;
+   const when=dt?new Date(dt).toLocaleString():'Time not supplied';
+   const imp=safeText(e.importance||e.impact||'Scheduled');
+   return `<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #1b2b43"><div><b style="font-size:11px">${title}</b><div style="font-size:9px;color:#91a0b7">${when}</div></div><span style="font-size:9px;color:#f0bd58">${imp}</span></div>`;
+  }).join('');
+ }catch(e){box.textContent='Economic calendar unavailable: '+e.message}
+}
+function refreshNews(){loadGoldNews();loadUSEvents()}
+if($('newsRefresh'))$('newsRefresh').onclick=refreshNews;
+refreshNews();liveState.newsTimer=setInterval(loadGoldNews,300000);setInterval(loadUSEvents,900000);
+
 </script></body></html>
