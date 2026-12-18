@@ -1,397 +1,109 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10091d">
-<title>NK Sniper Multi-Market V1.1</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>NK Sniper V2 — Internal Market Scanner</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
-:root{
---bg:#10091d;--panel:#20142e;--pink:#ff35bc;
---purple:#a45cff;--orange:#ff9b43;
---green:#35e6a1;--red:#ff526f;--muted:#b5a6c2
-}
-*{box-sizing:border-box}
-body{
-margin:0;background:radial-gradient(ellipse at top,#452052,#10091d 65%);
-color:white;font-family:Arial,sans-serif;padding-bottom:25px
-}
-header{text-align:center;padding:23px 12px 15px}
-.logo{
-font-size:29px;font-weight:900;letter-spacing:3px;
-background:linear-gradient(90deg,#ff35bc,#ff9b43);
--webkit-background-clip:text;color:transparent
-}
-.sub{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:6px}
-.status{color:var(--green);font-size:11px;margin-top:12px}
-main{max-width:850px;margin:auto;padding:10px 13px}
-.panel{
-background:linear-gradient(145deg,#241633,#171020);
-border:1px solid #59366c;border-radius:17px;
-padding:15px;margin-bottom:14px;
-box-shadow:0 8px 25px #0005
-}
-h2{font-size:15px;color:#ffb5eb;margin:0 0 14px}
-h3{font-size:12px;color:#d9b8ff;margin:18px 0 10px}
-.muted{color:var(--muted);font-size:11px;line-height:1.6}
-.markets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.market{
-background:#291b39;border:1px solid #644078;color:white;
-border-radius:10px;padding:14px 3px;font-weight:bold
-}
-.market.active{
-background:linear-gradient(135deg,#a62bba,#ed4c9f);
-border-color:#ffb5eb
-}
-.market small{display:block;font-size:10px;margin-top:5px}
-input,select{
-width:100%;padding:13px;background:#100b19;
-border:1px solid #55376b;border-radius:9px;
-color:white;margin:6px 0 12px;font-size:14px
-}
-label{font-size:11px;color:#c6b5d2}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{cursor:pointer;border:0;border-radius:10px;padding:14px;font-weight:bold;color:white}
-.primary{
-width:100%;background:linear-gradient(90deg,#8b21db,#e42c9c)
-}
-.secondary{background:#382449;border:1px solid #74528b}
-.checks{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.check{
-background:#291b39;padding:13px 9px;border-radius:9px;
-font-size:12px;display:flex;align-items:center;gap:8px
-}
-.check input{width:19px;height:19px;margin:0;accent-color:#ed4cae}
-.result{
-text-align:center;padding:20px 12px;background:#100b19;
-border-radius:12px;border:1px solid #644078
-}
-.signal{font-size:29px;font-weight:900;margin:12px}
-.wait{color:var(--orange)}.buy{color:var(--green)}.sell{color:var(--red)}
-.meter{height:9px;background:#342441;border-radius:10px;overflow:hidden}
-.meter div{height:100%;width:0;background:linear-gradient(90deg,#ff9b43,#ff35bc)}
-.big{font-size:22px;font-weight:bold}
-.stat{background:#291b39;padding:12px;border-radius:9px}
-.stat span{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}
-.stat strong{font-size:17px}
-a{color:#ff91db}
-table{width:100%;font-size:11px;border-collapse:collapse}
-td,th{padding:9px 4px;border-bottom:1px solid #45304f;text-align:left}
-footer{text-align:center;color:#877891;font-size:10px;padding:15px}
-@media(max-width:400px){
-.panel{padding:12px}.checks{gap:7px}.check{font-size:11px}
-}
-</style>
-</head>
+:root{--bg:#080d18;--panel:#101a2b;--panel2:#142238;--line:#263750;--txt:#edf4ff;--muted:#91a4bd;--cyan:#36d7e8;--green:#25d695;--red:#ff637c;--gold:#f5c45b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#142943 0,#080d18 38%);color:var(--txt);font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:18px 15px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1.2px;font-size:18px}.brand span{color:var(--cyan)}.sub{color:var(--muted);font-size:11px;margin-top:3px}
+.wrap{max-width:1100px;margin:auto;padding:14px;display:grid;gap:12px}
+.panel{background:linear-gradient(145deg,#111d30,#0d1727);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 28px #0004}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.grow{flex:1}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}
+select,button{background:#17263b;color:var(--txt);border:1px solid #344b68;border-radius:10px;padding:11px 12px;font:inherit}
+button{cursor:pointer;font-weight:700}button.primary{background:#087e91;border-color:#16aabd}button:disabled{opacity:.5}
+.pill{border:1px solid var(--line);padding:6px 9px;border-radius:99px;font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#0b1422;border:1px solid var(--line);border-radius:12px;padding:11px}.stat b{display:block;font-size:17px;margin-top:4px;overflow-wrap:anywhere}
+#chart{height:340px;width:100%;margin-top:10px}.section{font-weight:850;letter-spacing:.5px;margin-bottom:10px}
+.signal{font-size:25px;font-weight:950;letter-spacing:1px}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{padding:9px;background:#0b1422;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:8px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.level{background:#0b1422;padding:10px;border:1px solid var(--line);border-radius:10px}.level b{display:block;margin-top:5px}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.links a{display:block;text-align:center;padding:13px 8px;background:#15253b;border:1px solid #344b68;border-radius:11px;color:var(--cyan);text-decoration:none;font-weight:750}
+.notice{font-size:12px;line-height:1.55;color:var(--muted);background:#0b1422;border:1px solid var(--line);border-radius:10px;padding:10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 10px 24px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}#chart{height:300px}.links{grid-template-columns:1fr}.levels{grid-template-columns:1fr 1fr 1fr}}
+</style></head>
 <body>
-<header>
-<div class="logo">NK SNIPER</div>
-<div class="sub">MULTI-MARKET SMART TRADING ASSISTANT</div>
-<div class="status">● LOCAL ENGINE ONLINE · V1.1</div>
-</header>
-
-<main>
+<header><div><div class="brand">NK <span>SNIPER</span> V2</div><div class="sub">INTERNAL CHART SCANNER · ICT-STYLE RULE ENGINE</div></div><div class="row"><span class="pill" id="feedStatus">FEED: CONNECTING</span><span class="pill">ANALYSIS ONLY</span></div></header>
+<main class="wrap">
 <section class="panel">
-<h2>SELECT YOUR MARKET</h2>
-<div class="markets">
-<button class="market active" onclick="market('XAUUSD',this)">GOLD<small>XAUUSD</small></button>
-<button class="market" onclick="market('US30',this)">US30<small>DOW JONES</small></button>
-<button class="market" onclick="market('NAS100',this)">NASDAQ<small>NAS100</small></button>
-</div>
-<p class="muted" id="marketInfo">Gold · ICT liquidity strategy</p>
+ <div class="row"><div class="grow"><div class="section">MARKET CONTROL</div><div class="tiny">Choose an instrument and scan its own candle feed.</div></div>
+ <select id="market"><option value="XAUUSD">GOLD · XAUUSD</option><option value="US30">DOW · US30</option><option value="USTEC">NASDAQ 100 · USTEC</option></select>
+ <button class="primary" id="scanBtn">SCAN NOW</button></div>
+ <div class="stats" style="margin-top:12px">
+  <div class="stat"><span class="tiny">LIVE MID PRICE</span><b id="price">—</b></div>
+  <div class="stat"><span class="tiny">FEED SOURCE</span><b id="source" style="font-size:13px">—</b></div>
+  <div class="stat"><span class="tiny">LAST UPDATE</span><b id="updated" style="font-size:13px">—</b></div>
+  <div class="stat"><span class="tiny">CANDLE COUNT</span><b id="count">—</b></div>
+ </div>
 </section>
-
 <section class="panel">
-<h2>LIVE MARKET CHART</h2>
-<p class="muted">TradingView chart. Use your broker's chart to confirm prices and setups.</p>
-<iframe id="chart"
-src="https://s.tradingview.com/widgetembed/?symbol=OANDA%3AXAUUSD&interval=5&hidesidetoolbar=1&symboledit=1&theme=dark&style=1&timezone=Africa%2FJohannesburg"
-style="width:100%;height:370px;border:0;border-radius:10px"
-loading="lazy" allowfullscreen></iframe>
+ <div class="row"><div class="grow"><div class="section">LIVE CANDLE CHART</div><div class="tiny">Chart data: BiQuote · unfinished candles are excluded from signal confirmation.</div></div>
+ <select id="tf"><option value="5m">M5 ENTRY</option><option value="15m">M15 SETUP</option><option value="1h">H1 STRUCTURE</option><option value="4h">H4 DIRECTION</option></select></div>
+ <div id="chart"></div>
 </section>
-
 <section class="panel">
-<h2>SNIPER ANALYSIS</h2>
-<p class="muted">Select your higher-timeframe direction and the confirmations visible on your chart. No EMA or RSI readings required.</p>
-
-<label>H4 MARKET DIRECTION</label>
-<select id="bias">
-<option value="bull">Bullish</option>
-<option value="bear">Bearish</option>
-<option value="neutral">Neutral / unclear</option>
-</select>
-
-<label>SETUP YOU ARE LOOKING FOR</label>
-<select id="direction">
-<option value="buy">BUY setup</option>
-<option value="sell">SELL setup</option>
-</select>
-
-<h3>MARKET STRUCTURE</h3>
-<div class="checks">
-<label class="check"><input type="checkbox" id="bos"> BOS confirmed</label>
-<label class="check"><input type="checkbox" id="choch"> CHOCH confirmed</label>
-<label class="check"><input type="checkbox" id="sweep"> Liquidity sweep</label>
-<label class="check"><input type="checkbox" id="displacement"> Displacement</label>
-</div>
-
-<h3>ENTRY CONFIRMATIONS</h3>
-<div class="checks">
-<label class="check"><input type="checkbox" id="fvg"> FVG present</label>
-<label class="check"><input type="checkbox" id="ob"> Valid order block</label>
-<label class="check"><input type="checkbox" id="retest"> Retest confirmed</label>
-<label class="check"><input type="checkbox" id="volume"> Volume confirmation</label>
-</div>
-
-<h3>OPTIONAL PRICE INFORMATION</h3>
-<div class="grid">
-<div>
-<label>Planned entry price</label>
-<input id="price" type="number" step="any" placeholder="Optional">
-</div>
-<div>
-<label>Stop distance in price units</label>
-<input id="stopDistance" type="number" step="any" placeholder="Optional">
-</div>
-</div>
-
-<button class="primary" onclick="analyze()">⚡ ANALYZE SETUP</button>
-<button class="secondary" onclick="resetAnalysis()" style="width:100%;margin-top:9px">RESET CHECKLIST</button>
+ <div class="section">SNIPER DECISION</div><div class="row" style="align-items:flex-start"><div class="grow"><div class="signal wait" id="signal">WAIT</div><div id="reason" class="muted" style="margin-top:5px">Waiting for candle data and multi-timeframe confirmation.</div></div><span class="pill" id="confidence">CONFIRMATION: —</span></div>
+ <div class="levels" style="margin-top:13px"><div class="level"><span class="tiny">ENTRY REFERENCE</span><b id="entry">—</b></div><div class="level"><span class="tiny">STOP REFERENCE</span><b id="stop">—</b></div><div class="level"><span class="tiny">TARGET · 2R</span><b id="target">—</b></div></div>
+ <div class="tiny" style="margin-top:9px">These are educational chart levels, not guaranteed fills or personalised financial advice. Verify spread and price on your broker.</div>
 </section>
-
+<section class="grid2">
+ <div class="panel"><div class="section">AUTOMATIC ICT CHECKS</div><div class="checks" id="checks">
+ <div class="check"><span>H4 direction</span><b>—</b></div><div class="check"><span>H1 structure</span><b>—</b></div><div class="check"><span>M15 FVG</span><b>—</b></div><div class="check"><span>M15 order block</span><b>—</b></div><div class="check"><span>M5 BOS / CHOCH</span><b>—</b></div><div class="check"><span>Liquidity sweep</span><b>—</b></div></div></div>
+ <div class="panel"><div class="section">FINVIZ MARKET CONFIRMATION</div><div class="tiny" style="margin-bottom:10px">Open Finviz research separately. Its pages are not silently scraped or treated as live scanner data.</div>
+ <div class="links"><a href="https://finviz.com/futures" target="_blank" rel="noopener">Futures</a><a href="https://finviz.com/forex" target="_blank" rel="noopener">Forex</a><a href="https://finviz.com/indices" target="_blank" rel="noopener">Indices</a></div>
+ <div class="notice" style="margin-top:10px">Finviz is a second-opinion research panel. Compare its broader trend with NK Sniper before taking a trade. Finviz coverage and access may vary by instrument and subscription.</div>
+ </div>
+</section>
 <section class="panel">
-<h2>SNIPER DECISION ENGINE</h2>
-<div class="result">
-<div class="muted">CURRENT DECISION</div>
-<div id="signal" class="signal wait">WAIT</div>
-<div id="reason" class="muted">Select your confirmations to begin.</div>
-<div style="margin:18px 0 8px" class="muted">RULE CONFIRMATION SCORE</div>
-<div class="meter"><div id="meter"></div></div>
-<div class="big" id="score">0%</div>
-<p class="muted" id="scoreInfo">No setup analyzed yet.</p>
-</div>
-
-<div class="grid" style="margin-top:12px">
-<div class="stat"><span>ENTRY</span><strong id="outEntry">—</strong></div>
-<div class="stat"><span>STOP LOSS</span><strong id="outSL">—</strong></div>
-<div class="stat"><span>TARGET 1 · 1:2</span><strong id="outTP1">—</strong></div>
-<div class="stat"><span>TARGET 2 · 1:3</span><strong id="outTP2">—</strong></div>
-</div>
-<p class="muted">The score measures checklist confirmations, not the probability of winning. WAIT is preferable when structure is unclear.</p>
+ <div class="section">RISK DISCIPLINE</div><div class="row"><label class="grow">Account balance (ZAR)<br><input id="balance" type="number" value="300" min="0" style="margin-top:6px;width:100%;background:#17263b;color:white;border:1px solid #344b68;border-radius:9px;padding:10px"></label><label class="grow">Risk %<br><input id="risk" type="number" value="1" min="0.1" max="2" step=".1" style="margin-top:6px;width:100%;background:#17263b;color:white;border:1px solid #344b68;border-radius:9px;padding:10px"></label></div><div class="notice" style="margin-top:10px">Risk budget: <b id="riskCash">R3.00</b>. Position size must be calculated using your broker's contract specification and stop distance. This page does not guess lot size.</div>
 </section>
-
-<section class="panel">
-<h2>RISK MANAGEMENT</h2>
-<div class="grid">
-<div><label>Account balance (ZAR)</label><input id="balance" type="number" value="300"></div>
-<div><label>Risk per trade (%)</label><input id="risk" type="number" value="1" min="0.1" max="2" step="0.1"></div>
-<div><label>Entry price</label><input id="riskEntry" type="number" step="any" placeholder="Entry"></div>
-<div><label>Stop loss price</label><input id="riskStop" type="number" step="any" placeholder="Stop loss"></div>
-<div><label>Value per price unit per lot (ZAR)</label><input id="unitValue" type="number" step="any" placeholder="Broker specification"></div>
-<div><label>Lot increment</label><input id="lotStep" type="number" value="0.01" step="any"></div>
-</div>
-<button class="primary" onclick="calculateRisk()">CALCULATE POSITION SIZE</button>
-<div class="grid" style="margin-top:12px">
-<div class="stat"><span>MAXIMUM RISK</span><strong id="riskCash">R0.00</strong></div>
-<div class="stat"><span>ESTIMATED LOT SIZE</span><strong id="lots">—</strong></div>
-</div>
-<p id="riskMsg" class="muted">Use the correct contract value from your broker. Never guess lot size.</p>
-</section>
-
-<section class="panel">
-<h2>DAILY LOSS PROTECTION</h2>
-<div class="grid">
-<div><label>Today's realized loss (ZAR)</label><input id="loss" type="number" value="0" min="0"></div>
-<div><label>Daily loss limit (%)</label><input id="dailyLimit" type="number" value="2" min="0.1"></div>
-</div>
-<button class="secondary" style="width:100%" onclick="dailyCheck()">CHECK DAILY LIMIT</button>
-<div id="dailyStatus" class="muted" style="margin-top:12px">Daily limit not yet checked.</div>
-</section>
-
-<section class="panel">
-<h2>TRADE JOURNAL</h2>
-<div class="grid">
-<div><label>Market</label><select id="journalMarket"><option>XAUUSD</option><option>US30</option><option>NAS100</option></select></div>
-<div><label>Trade result (ZAR)</label><input id="journalResult" type="number" placeholder="Profit / loss"></div>
-</div>
-<button class="primary" onclick="saveTrade()">SAVE TRADE RESULT</button>
-<div id="journal" style="margin-top:12px"></div>
-<button class="secondary" style="width:100%;margin-top:10px" onclick="clearJournal()">CLEAR JOURNAL</button>
-</section>
-
-<footer>
-NK SNIPER V1.1 · RULE-BASED ANALYSIS<br>
-No AI API · No automatic orders · No guaranteed profits
-</footer>
-</main>
-
+<section class="notice"><b>IMPORTANT FEED NOTES</b><br>BiQuote is an independent indicative CFD feed, not your Deriv MT5 feed. Gold and index prices can differ by broker. The NASDAQ mapping uses USTEC as a common Nasdaq-100 CFD symbol; if the feed does not return it, the scanner will show a data error rather than invent prices. No orders are placed. No AI API key is used.</section>
+</main><footer>NK SNIPER V2 · WAIT IS A VALID SIGNAL · PROTECT CAPITAL FIRST</footer>
 <script>
-let selectedMarket="XAUUSD";
-
-function market(name,btn){
-selectedMarket=name;
-document.querySelectorAll(".market").forEach(b=>b.classList.remove("active"));
-btn.classList.add("active");
-const symbols={
-XAUUSD:"OANDA%3AXAUUSD",
-US30:"CAPITALCOM%3AUS30",
-NAS100:"NASDAQ%3ANDX"
-};
-document.getElementById("chart").src=
-"https://s.tradingview.com/widgetembed/?symbol="+symbols[name]+
-"&interval=5&hidesidetoolbar=1&symboledit=1&theme=dark&style=1&timezone=Africa%2FJohannesburg";
-document.getElementById("marketInfo").textContent=name+" · ICT and market structure strategy";
-document.getElementById("journalMarket").value=name;
-resetAnalysis();
-}
-
-function v(id){return Number(document.getElementById(id).value)}
-function c(id){return document.getElementById(id).checked}
-function fmt(n){return Number.isFinite(n)?n.toFixed(3):"—"}
-
-function analyze(){
-const bias=document.getElementById("bias").value;
-const dir=document.getElementById("direction").value;
-const aligned=bias===(dir==="buy"?"bull":"bear");
-const neutral=bias==="neutral";
-
-const rules=[
-["bos",15,"BOS"],
-["choch",10,"CHOCH"],
-["sweep",15,"Liquidity sweep"],
-["displacement",10,"Displacement"],
-["fvg",15,"FVG"],
-["ob",15,"Order block"],
-["retest",10,"Retest"],
-["volume",10,"Volume"]
-];
-
-let score=0,confirmed=[];
-rules.forEach(([id,points,name])=>{
-if(c(id)){score+=points;confirmed.push(name);}
-});
-
-if(aligned)score+=15;
-score=Math.min(score,100);
-
-let decision="WAIT",message="";
-if(neutral){
-message="H4 direction is unclear. Wait for a clearer market structure.";
-}else if(!aligned){
-message="Setup direction conflicts with H4 bias. Avoid counter-trend entries.";
-}else if(score>=75){
-decision="POTENTIAL SETUP";
-message="Strong checklist alignment. Verify entry location, stop placement and candle closure.";
-}else if(score>=55){
-decision="DEVELOPING SETUP";
-message="Some confirmations are present. Wait for more evidence.";
-}else{
-message="Not enough confirmations. Wait for a better setup.";
-}
-
-const el=document.getElementById("signal");
-el.textContent=decision;
-el.className="signal "+(decision==="WAIT"?"wait":dir==="buy"?"buy":"sell");
-document.getElementById("reason").textContent=message;
-document.getElementById("score").textContent=score+"%";
-document.getElementById("meter").style.width=score+"%";
-document.getElementById("scoreInfo").textContent=
-confirmed.length? "Confirmed: "+confirmed.join(" · "):"No structure confirmations selected.";
-
-const price=v("price"),distance=v("stopDistance");
-if(price>0&&distance>0&&decision!=="WAIT"){
-const sl=price+(dir==="buy"?-distance:distance);
-document.getElementById("outEntry").textContent=fmt(price);
-document.getElementById("outSL").textContent=fmt(sl);
-document.getElementById("outTP1").textContent=fmt(price+(dir==="buy"?2*distance:-2*distance));
-document.getElementById("outTP2").textContent=fmt(price+(dir==="buy"?3*distance:-3*distance));
-}else{
-["outEntry","outSL","outTP1","outTP2"].forEach(id=>document.getElementById(id).textContent="—");
-}
-if(price>0)document.getElementById("riskEntry").value=price;
-if(price>0&&distance>0&&decision!=="WAIT"){
-document.getElementById("riskStop").value=price+(dir==="buy"?-distance:distance);
-}
-}
-
-function resetAnalysis(){
-["bos","choch","sweep","displacement","fvg","ob","retest","volume"].forEach(id=>document.getElementById(id).checked=false);
-document.getElementById("signal").textContent="WAIT";
-document.getElementById("signal").className="signal wait";
-document.getElementById("reason").textContent="Select confirmations and analyze your setup.";
-document.getElementById("score").textContent="0%";
-document.getElementById("meter").style.width="0%";
-document.getElementById("scoreInfo").textContent="No setup analyzed yet.";
-["outEntry","outSL","outTP1","outTP2"].forEach(id=>document.getElementById(id).textContent="—");
-}
-
-function calculateRisk(){
-const balance=v("balance"),risk=v("risk"),entry=v("riskEntry"),
-stop=v("riskStop"),unit=v("unitValue"),step=v("lotStep");
-if(balance<=0||risk<=0||risk>2||entry<=0||stop<=0||entry===stop){
-alert("Check balance, risk, entry and stop price.");return;
-}
-const cash=balance*risk/100;
-document.getElementById("riskCash").textContent="R"+cash.toFixed(2);
-if(unit<=0||step<=0){
-document.getElementById("lots").textContent="—";
-document.getElementById("riskMsg").textContent="Enter verified ZAR value per price unit per lot and lot increment.";
-return;
-}
-const raw=cash/(Math.abs(entry-stop)*unit);
-const lots=Math.floor(raw/step)*step;
-document.getElementById("lots").textContent=lots.toFixed(4);
-document.getElementById("riskMsg").textContent=
-"Estimate only. Verify contract size, conversion, spread, commission and minimum lot with your broker.";
-}
-
-function dailyCheck(){
-const balance=v("balance"),loss=v("loss"),limit=v("dailyLimit");
-if(balance<=0||loss<0||limit<=0){alert("Check daily limit inputs.");return;}
-const max=balance*limit/100;
-const el=document.getElementById("dailyStatus");
-el.textContent=loss>=max?
-"⛔ DAILY STOP REACHED. Stop trading for today.":
-"Daily loss: R"+loss.toFixed(2)+" · Remaining: R"+(max-loss).toFixed(2);
-el.style.color=loss>=max?"#ff526f":"#35e6a1";
-}
-
-function getJournal(){
-try{return JSON.parse(localStorage.getItem("nkJournal")||"[]");}
-catch(e){return [];}
-}
-function saveTrade(){
-if(document.getElementById("journalResult").value===""){
-alert("Enter a trade result.");return;
-}
-const entries=getJournal();
-entries.unshift({
-market:document.getElementById("journalMarket").value,
-result:v("journalResult"),date:new Date().toLocaleString()
-});
-localStorage.setItem("nkJournal",JSON.stringify(entries.slice(0,100)));
-document.getElementById("journalResult").value="";
-showJournal();
-}
-function showJournal(){
-const entries=getJournal();
-const total=entries.reduce((a,b)=>a+b.result,0);
-document.getElementById("journal").innerHTML=
-"<p class='muted'>Trades: "+entries.length+" · Net: R"+total.toFixed(2)+"</p>"+
-(entries.length?
-"<table><tr><th>Market</th><th>Result</th><th>Date</th></tr>"+
-entries.map(x=>"<tr><td>"+x.market+"</td><td style='color:"+
-(x.result>=0?"#35e6a1":"#ff526f")+"'>R"+x.result.toFixed(2)+
-"</td><td>"+x.date+"</td></tr>").join("")+"</table>":
-"<p class='muted'>No saved trades yet.</p>");
-}
-function clearJournal(){
-if(confirm("Delete all journal entries?")){
-localStorage.removeItem("nkJournal");showJournal();
-}
-}
-showJournal();
-</script>
-</body>
-</html>
+const API='https://biquote.io/api';
+const $=id=>document.getElementById(id);
+let chart, candleSeries, lastData={}, scanBusy=false;
+function fmt(n){return Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:3}):'—'}
+function setFeed(s,ok=false){$('feedStatus').textContent='FEED: '+s;$('feedStatus').style.color=ok?'#25d695':'#f5c45b'}
+async function getJSON(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function candles(symbol,interval,limit){const d=await getJSON(`${API}/${encodeURIComponent(symbol)}/ohlc?interval=${interval}&limit=${limit}`);if(!d||!Array.isArray(d.bars))throw new Error('Unexpected candle response');return d.bars.map(b=>({time:Math.floor(new Date(b.openTime).getTime()/1000),open:+b.open,high:+b.high,low:+b.low,close:+b.close,isOpen:!!b.isOpen})).filter(b=>Number.isFinite(b.time)&&Number.isFinite(b.close)).sort((a,b)=>a.time-b.time)}
+function closed(bars){return bars.filter(b=>!b.isOpen)}
+function pivots(bars,left=2,right=2){let highs=[],lows=[];for(let i=left;i<bars.length-right;i++){let h=true,l=true;for(let j=i-left;j<=i+right;j++){if(j===i)continue;if(bars[j].high>=bars[i].high)h=false;if(bars[j].low<=bars[i].low)l=false}if(h)highs.push({i,p:bars[i].high});if(l)lows.push({i,p:bars[i].low})}return{highs,lows}}
+function structure(bars){if(bars.length<25)return{dir:'FLAT',bos:false,choch:false,sweep:false,lastHigh:null,lastLow:null};const p=pivots(bars),last=bars.at(-1),ph=p.highs.at(-1),pl=p.lows.at(-1),prev=bars.slice(-12,-1);let dir='FLAT';if(ph&&last.close>ph.p)dir='BULL';else if(pl&&last.close<pl.p)dir='BEAR';else{let a=bars.slice(-20,-10),b=bars.slice(-10);let ah=a.reduce((x,c)=>x+c.close,0)/a.length,bh=b.reduce((x,c)=>x+c.close,0)/b.length;dir=bh>ah?'BULL':bh<ah?'BEAR':'FLAT'}let prior=bars.slice(-25,-5),priorDir=prior.length>2?(prior.at(-1).close>prior[0].close?'BULL':'BEAR'):'FLAT';let sweep=!!(ph&&last.high>ph.p&&last.close<ph.p||pl&&last.low<pl.p&&last.close>pl.p);return{dir,bos:!!(ph&&last.close>ph.p||pl&&last.close<pl.p),choch:dir!=='FLAT'&&priorDir!=='FLAT'&&dir!==priorDir,sweep,lastHigh:ph?.p??null,lastLow:pl?.p??null}}
+function fvg(bars){if(bars.length<3)return null;for(let i=bars.length-1;i>=2;i--){let a=bars[i-2],c=bars[i];if(c.low>a.high)return{side:'BULL',low:a.high,high:c.low};if(c.high<a.low)return{side:'BEAR',low:c.high,high:a.low}}return null}
+function orderBlock(bars,dir){if(bars.length<8)return null;for(let i=bars.length-2;i>=Math.max(2,bars.length-18);i--){let cur=bars[i],next=bars[i+1];if(dir==='BULL'&&cur.close<cur.open&&next.close>cur.high)return{side:'BULL',low:cur.low,high:cur.open};if(dir==='BEAR'&&cur.close>cur.open&&next.close<cur.low)return{side:'BEAR',low:cur.open,high:cur.high}}return null}
+function money(n){return Number.isFinite(n)?n.toFixed(3):'—'}
+function renderChecks(items){$('checks').innerHTML=items.map(([a,b,ok])=>`<div class="check"><span>${a}</span><b style="color:${ok?'#25d695':'#91a4bd'}">${b}</b></div>`).join('')}
+function showSignal(side,reason,entry,stop,target,score){$('signal').textContent=side;$('signal').className='signal '+(side==='BUY'?'buy':side==='SELL'?'sell':'wait');$('reason').textContent=reason;$('entry').textContent=money(entry);$('stop').textContent=money(stop);$('target').textContent=money(target);$('confidence').textContent='CONFIRMATION: '+score+'/6'}
+function updateRisk(){let b=+$('balance').value||0,r=+$('risk').value||0;$('riskCash').textContent='R'+(b*r/100).toFixed(2)}
+async function scan(){if(scanBusy)return;scanBusy=true;$('scanBtn').disabled=true;setFeed('SCANNING');try{
+ const sym=$('market').value,tf=$('tf').value;
+ const [q,h4,h1,m15,m5,displayBars]=await Promise.all([
+ getJSON(`${API}/${sym}?allowStale=false`),
+ candles(sym,'4h',180),candles(sym,'1h',168),candles(sym,'15m',192),candles(sym,'5m',288),tf==='5m'?candles(sym,'5m',288):tf==='15m'?candles(sym,'15m',192):tf==='1h'?candles(sym,'1h',168):candles(sym,'4h',180)
+ ]);
+ const c4=closed(h4),c1=closed(h1),c15=closed(m15),c5=closed(m5),view=closed(displayBars);
+ if(c4.length<30||c1.length<30||c15.length<20||c5.length<20)throw new Error('Not enough closed candles for a reliable scan');
+ const s4=structure(c4),s1=structure(c1),s15=structure(c15),s5=structure(c5),gap=fvg(c15),ob=orderBlock(c15,s15.dir),last=c5.at(-1),sweep=s5.sweep;
+ const bull=s4.dir==='BULL'&&s1.dir==='BULL'&&s15.dir==='BULL'&&s5.dir==='BULL'&&(s5.bos||s5.choch);
+ const bear=s4.dir==='BEAR'&&s1.dir==='BEAR'&&s15.dir==='BEAR'&&s5.dir==='BEAR'&&(s5.bos||s5.choch);
+ const gapOK=!!gap&&gap.side===s15.dir,obOK=!!ob&&ob.side===s15.dir;
+ let side='WAIT',reason='Timeframes are not aligned or the entry trigger is missing. Wait for a cleaner setup.',entry=+q.mid,stop=NaN,target=NaN;
+ if(bull&&gapOK&&obOK){side='BUY';stop=Math.min(s5.lastLow??last.low,last.low);let risk=entry-stop;if(risk>0)target=entry+2*risk;else side='WAIT';reason='H4/H1/M15/M5 bullish alignment with a matching M15 FVG and order-block candidate.'}
+ if(bear&&gapOK&&obOK){side='SELL';stop=Math.max(s5.lastHigh??last.high,last.high);let risk=stop-entry;if(risk>0)target=entry-2*risk;else side='WAIT';reason='H4/H1/M15/M5 bearish alignment with a matching M15 FVG and order-block candidate.'}
+ const score=[s4.dir===s1.dir&&s4.dir!=='FLAT',s1.dir===s15.dir&&s1.dir!=='FLAT',s15.dir===s5.dir&&s15.dir!=='FLAT',gapOK,obOK,sweep||s5.bos||s5.choch].filter(Boolean).length;
+ if(side==='WAIT')showSignal(side,reason,entry,NaN,NaN,score);else showSignal(side,reason,entry,stop,target,score);
+ renderChecks([['H4 direction',s4.dir,s4.dir!=='FLAT'],['H1 structure',s1.dir,s1.dir!=='FLAT'],['M15 FVG',gap?gap.side:'NONE',gapOK],['M15 order block',ob?ob.side:'NONE',obOK],['M5 BOS / CHOCH',s5.bos?'BOS':s5.choch?'CHOCH':'NONE',s5.bos||s5.choch],['Liquidity sweep',sweep?'DETECTED':'NOT FOUND',sweep]]);
+ $('price').textContent=fmt(+q.mid);$('source').textContent=q.source||'BiQuote';$('updated').textContent=q.timestamp?new Date(q.timestamp).toLocaleTimeString():'—';$('count').textContent=view.length+' bars';
+ if(chart&&candleSeries){candleSeries.setData(view.map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close})));chart.timeScale().fitContent()}
+ setFeed('ONLINE',true);lastData={q,s4,s1,s15,s5};
+ }catch(e){setFeed('ERROR');showSignal('WAIT','DATA UNAVAILABLE: '+e.message,NaN,NaN,NaN,0);$('price').textContent='—';$('source').textContent='—';$('updated').textContent='—';$('count').textContent='—'}
+ finally{$('scanBtn').disabled=false;scanBusy=false}}
+function initChart(){const el=$('chart');if(!window.LightweightCharts){el.textContent='Chart library unavailable. Check internet connection.';return}chart=LightweightCharts.createChart(el,{layout:{background:{color:'#0b1422'},textColor:'#a9bad0'},grid:{vertLines:{color:'#1a2a40'},horzLines:{color:'#1a2a40'}},rightPriceScale:{borderColor:'#263750'},timeScale:{borderColor:'#263750',timeVisible:true,secondsVisible:false},crosshair:{mode:1}});candleSeries=chart.addCandlestickSeries({upColor:'#25d695',downColor:'#ff637c',borderUpColor:'#25d695',borderDownColor:'#ff637c',wickUpColor:'#25d695',wickDownColor:'#ff637c'});new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth})).observe(el)}
+$('scanBtn').addEventListener('click',scan);$('market').addEventListener('change',scan);$('tf').addEventListener('change',scan);$('balance').addEventListener('input',updateRisk);$('risk').addEventListener('input',updateRisk);
+initChart();updateRisk();scan();setInterval(scan,60000);
+</script></body></html>
