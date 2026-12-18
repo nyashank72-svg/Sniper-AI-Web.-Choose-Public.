@@ -1,263 +1,534 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070b14">
-<title>NK Sniper Entry Robot — AI Vision Scanner</title>
-<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>NK Sniper Entry Robot V15</title>
+
 <style>
-:root{--bg:#070b14;--panel:#0d1422;--panel2:#111c2d;--line:#1e2b40;--muted:#8da0b9;--text:#edf4ff;--cyan:#46d9f5;--green:#31d69a;--red:#ff647c;--gold:#f5c76a;--blue:#6e9cff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#172c49 0%,#070b14 48%);color:var(--text);font:14px/1.45 Inter,system-ui,Segoe UI,Arial,sans-serif}
-button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#17243a;color:var(--text);font-weight:700}button:disabled{opacity:.5;cursor:not-allowed}.primary{background:linear-gradient(135deg,#087d9d,#1456a6);border:0}.good{color:var(--green)}.bad{color:var(--red)}.muted{color:var(--muted)}.wrap{max-width:1440px;margin:auto;padding:16px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#2ad4e8,#3154a9);display:grid;place-items:center;font-size:21px;font-weight:1000;color:#06111d;box-shadow:0 8px 30px #00c8ee33}.brand h1{font-size:18px;letter-spacing:.4px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:11px}.topright{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pill{border:1px solid var(--line);background:#0e1929;border-radius:999px;padding:7px 10px;font-size:11px;color:var(--muted)}
-.gridstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.stat,.panel{background:linear-gradient(160deg,#111d2d,#0b1220);border:1px solid var(--line);border-radius:15px;box-shadow:0 10px 30px #0003}.stat{padding:13px}.stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat strong{display:block;font-size:20px;margin-top:4px}.stat em{font-style:normal;font-size:11px;color:var(--muted)}
-.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.9fr);gap:12px;align-items:start}.panel{padding:14px;margin-bottom:12px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.panelhead h2{font-size:13px;letter-spacing:.8px;text-transform:uppercase;margin:0}.controls{display:flex;gap:7px;flex-wrap:wrap}.controls select,.controls input,.field{background:#08111e;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0}
-#chart{height:390px;width:100%;border-radius:10px;overflow:hidden;background:#080f1a}.chartfoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:11px;color:var(--muted)}
-.scanhero{padding:15px;border-radius:13px;background:linear-gradient(135deg,#12243a,#101829);border:1px solid #28415d;margin-bottom:11px}.decision{font-size:25px;font-weight:900;letter-spacing:1px}.decision.wait{color:var(--gold)}.decision.buy{color:var(--green)}.decision.sell{color:var(--red)}.scanmeta{font-size:11px;color:var(--muted);margin-top:3px}
-.uploadzone{border:1px dashed #35506e;border-radius:12px;padding:15px;text-align:center;background:#091321}.uploadzone input{max-width:100%;margin:10px auto;color:var(--muted)}.preview{max-width:100%;max-height:210px;border-radius:10px;display:none;margin:10px auto 0}
-.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#080f1b;border:1px solid var(--line);padding:12px;border-radius:10px;min-height:90px;color:#d9e7f8;font-size:12px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fieldwrap label{display:block;font-size:10px;color:var(--muted);margin:0 0 5px;text-transform:uppercase;letter-spacing:.7px}.fieldwrap input,.fieldwrap select{width:100%;background:#080f1b;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px}
-.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}.level{background:#091321;border:1px solid var(--line);padding:9px;border-radius:9px}.level small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase}.level b{font-size:13px}
-.history{display:flex;flex-direction:column;gap:7px;max-height:190px;overflow:auto}.histitem{display:flex;justify-content:space-between;gap:8px;padding:9px;background:#091321;border:1px solid var(--line);border-radius:9px;font-size:11px}
-.notice{font-size:10px;color:var(--muted);line-height:1.5}.statusdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:5px}.statusdot.ok{background:var(--green)}.statusdot.err{background:var(--red)}
-footer{text-align:center;color:#657991;font-size:10px;padding:8px 0 20px}
-@media(max-width:850px){.main{grid-template-columns:1fr}.gridstats{grid-template-columns:repeat(2,1fr)}#chart{height:330px}.wrap{padding:11px}}
-@media(max-width:420px){.brand h1{font-size:15px}.topright{justify-content:flex-end}.pill{font-size:10px}.stat strong{font-size:17px}.panel{padding:11px}}
+:root{
+ --bg:#080d18;--panel:#111a2b;--panel2:#172238;
+ --line:#263550;--text:#edf3ff;--muted:#91a1ba;
+ --green:#19d69b;--red:#ff5570;--gold:#f3bd58;
+ --blue:#54aaff;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:17px 15px;background:#0d1627;
+ border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;flex-wrap:wrap;
+}
+.brand{font-weight:900;font-size:19px;letter-spacing:.5px}
+.brand span{color:var(--gold)}
+.status{font-size:11px;color:var(--green)}
+main{max-width:1150px;margin:auto;padding:13px}
+.panel{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:14px;padding:15px;margin-bottom:13px;
+}
+h2{font-size:15px;margin:0 0 13px}
+h3{font-size:13px;margin:0 0 9px;color:var(--gold)}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{font-size:11px;color:var(--muted);display:block;margin-bottom:6px}
+input,select,textarea{
+ width:100%;background:#0a1221;color:white;
+ border:1px solid var(--line);border-radius:9px;
+ padding:12px;font-size:14px;outline:none;
+}
+textarea{resize:vertical;min-height:65px}
+button{
+ border:0;border-radius:9px;padding:13px 15px;
+ background:var(--gold);color:#101522;font-weight:800;
+ font-size:13px;cursor:pointer;
+}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#253652;color:white}
+.green{background:var(--green);color:#061b17}
+.red{background:var(--red);color:white}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1}
+.preview{
+ width:100%;max-height:340px;object-fit:contain;
+ background:#070b13;border-radius:10px;margin-top:12px;
+ display:none;
+}
+#report{
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ font-size:13px;line-height:1.75;color:#e4edff;
+ background:#0a1221;border:1px solid var(--line);
+ border-radius:10px;padding:13px;min-height:130px;
+}
+.metric{
+ background:var(--panel2);padding:12px;border-radius:10px;
+}
+.metric strong{display:block;font-size:19px;margin-top:7px}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+.gold{color:var(--gold)}
+.history-item{
+ padding:10px 0;border-bottom:1px solid var(--line);
+ font-size:12px;line-height:1.6;
+}
+footer{text-align:center;color:var(--muted);font-size:10px;padding:20px}
+@media(min-width:760px){
+ .columns{display:grid;grid-template-columns:1fr 1fr;gap:13px;align-items:start}
+}
 </style>
 </head>
+
 <body>
-<div class="wrap">
 <header>
- <div class="brand"><div class="logo">NK</div><div><h1>NK SNIPER ENTRY ROBOT</h1><p>AI VISION SCANNER EDITION · SIGNALS ONLY</p></div></div>
- <div class="topright"><span class="pill"><span id="marketDot" class="statusdot"></span><span id="marketStatus">Market feed checking</span></span><span class="pill"><span id="visionDot" class="statusdot"></span><span id="visionStatus">Vision checking</span></span></div>
+ <div class="brand">NK <span>SNIPER</span> V15</div>
+ <div class="status" id="connection">● CHECKING VISION SERVER</div>
 </header>
-<section class="gridstats">
- <div class="stat"><small>XAUUSD PRICE</small><strong id="price">—</strong><em id="priceSource">Waiting for quote</em></div>
- <div class="stat"><small>MARKET BIAS</small><strong id="bias">WAIT</strong><em>Based on loaded candles</em></div>
- <div class="stat"><small>AI SCAN</small><strong id="scanState">READY</strong><em>Screenshot analysis only</em></div>
- <div class="stat"><small>SYSTEM MODE</small><strong class="good">NO EXECUTION</strong><em>Never places trades</em></div>
-</section>
-<div class="main">
- <div>
-  <section class="panel">
-   <div class="panelhead"><h2>Gold market chart</h2><div class="controls">
-    <select id="symbol"><option value="XAUUSD">XAUUSD</option><option value="DXY">DXY</option><option value="USDJPY">USDJPY</option><option value="USDZAR">USDZAR</option></select>
-    <select id="tf"><option value="5m">M5</option><option value="15m">M15</option><option value="1h">H1</option><option value="4h">H4</option></select>
-    <button id="refreshBtn" class="primary">Refresh</button>
-   </div></div>
-   <div id="chart"></div>
-   <div class="chartfoot"><span id="chartStatus">Waiting for market candles…</span><span>Chart feed: main market Worker</span></div>
-  </section>
-  <section class="panel">
-   <div class="panelhead"><h2>AI screenshot scanner</h2><span class="pill">ICT chart review</span></div>
-   <div class="uploadzone">
-    <b>Upload a chart screenshot</b><div class="muted" style="font-size:11px">PNG, JPG or WEBP · maximum 8 MB</div>
-    <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp">
-    <img id="preview" class="preview" alt="Selected chart screenshot">
-    <div class="controls" style="justify-content:center;margin-top:7px">
-     <button id="analyzeBtn" class="primary" disabled>Analyse screenshot</button>
-     <button id="clearBtn">Clear</button>
-    </div>
+
+<main>
+
+ <section class="panel">
+  <h2>PRECISION AI SCANNER</h2>
+  <p class="muted">
+   Upload a trading chart screenshot. AI will inspect visible
+   market structure, ICT concepts and possible trade setups.
+  </p>
+
+  <div class="grid">
+   <div>
+    <label>TRADING INSTRUMENT</label>
+    <select id="symbol">
+     <option value="XAUUSD">XAUUSD — GOLD</option>
+     <option value="BTCUSD">BTCUSD — BITCOIN</option>
+     <option value="GBPUSD">GBPUSD — GBP / USD</option>
+    </select>
    </div>
-   <div class="row2" style="margin-top:10px">
-    <div class="fieldwrap"><label>Symbol</label><select id="visionSymbol"><option>XAUUSD</option><option>BTCUSD</option><option>GBPUSD</option><option>NAS100</option><option>US30</option></select></div>
-    <div class="fieldwrap"><label>Screenshot timeframe</label><select id="visionTf"><option>M5</option><option>M15</option><option>H1</option><option>H4</option><option>D1</option></select></div>
+   <div>
+    <label>CHART TIMEFRAME</label>
+    <select id="timeframe">
+     <option>M5</option>
+     <option>M15</option>
+     <option>M30</option>
+     <option>H1</option>
+     <option>H4</option>
+     <option>D1</option>
+    </select>
    </div>
-   <div style="margin-top:11px"><div class="panelhead"><h2>AI analysis</h2><span id="analysisTime" class="muted" style="font-size:10px">No scan yet</span></div><div id="analysis" class="result">Upload a clear chart screenshot, then tap Analyse screenshot. The AI will review visible price action and report uncertainty where details cannot be verified.</div></div>
+  </div>
+
+  <div style="margin-top:14px">
+   <label>UPLOAD CHART OR TAKE A PHOTO</label>
+   <input id="chartFile" type="file"
+    accept="image/png,image/jpeg,image/webp">
+   <img id="preview" class="preview" alt="Chart preview">
+  </div>
+
+  <div style="margin-top:12px">
+   <label>ADDITIONAL CHART CONTEXT (OPTIONAL)</label>
+   <textarea id="notes" placeholder="Example: H4 bullish, looking for M5 liquidity sweep and FVG entry..."></textarea>
+  </div>
+
+  <div class="actions">
+   <button id="scanBtn" onclick="analyse()">ANALYSE CHART</button>
+   <button class="secondary" onclick="clearScanner()">CLEAR</button>
+  </div>
+  <p id="scanStatus" class="muted">Scanner ready. Waiting for chart.</p>
+ </section>
+
+ <div class="columns">
+
+  <section class="panel">
+   <h2>AI MARKET INTELLIGENCE</h2>
+   <div id="report">Waiting for your chart screenshot...
+
+Upload a chart and press ANALYSE CHART.</div>
+   <div class="actions">
+    <button class="secondary" onclick="copyReport()">COPY REPORT</button>
+   </div>
   </section>
+
+  <section class="panel">
+   <h2>ICT CONFIRMATION CHECKLIST</h2>
+   <div class="metric">
+    <label>MARKET STRUCTURE</label>
+    <strong id="structure">Awaiting scan</strong>
+   </div>
+   <div style="height:9px"></div>
+   <div class="metric">
+    <label>LIQUIDITY</label>
+    <strong id="liquidity">Awaiting scan</strong>
+   </div>
+   <div style="height:9px"></div>
+   <div class="metric">
+    <label>FVG / ORDER BLOCK</label>
+    <strong id="zones">Awaiting scan</strong>
+   </div>
+   <div style="height:9px"></div>
+   <div class="metric">
+    <label>SETUP STATUS</label>
+    <strong id="signal">WAIT</strong>
+   </div>
+   <p class="muted">
+    Checklist is updated from the AI report. It does not
+    independently confirm a live trade.
+   </p>
+  </section>
+
  </div>
- <aside>
-  <section class="panel">
-   <div class="panelhead"><h2>Sniper decision desk</h2><span class="pill">Advisory only</span></div>
-   <div class="scanhero"><div id="decision" class="decision wait">WAIT</div><div id="decisionReason" class="scanmeta">No confirmed setup. Load market data or analyse a screenshot.</div></div>
-   <div class="levels">
-    <div class="level"><small>Entry zone</small><b id="entry">—</b></div>
-    <div class="level"><small>Stop loss</small><b id="sl">—</b></div>
-    <div class="level"><small>Target</small><b id="tp">—</b></div>
+
+ <section class="panel">
+  <h2>SMART RISK CALCULATOR</h2>
+  <div class="grid">
+   <div>
+    <label>ACCOUNT BALANCE (ZAR)</label>
+    <input id="balance" type="number" value="300" min="0">
    </div>
-   <p class="notice" style="margin-top:10px">AI output is an interpretation of the uploaded image, not verified live execution data. Confirm every level on your broker chart before considering a trade.</p>
-  </section>
-  <section class="panel">
-   <div class="panelhead"><h2>Risk calculator</h2><span class="pill">1% guide</span></div>
-   <div class="row2">
-    <div class="fieldwrap"><label>Account balance (ZAR)</label><input id="balance" type="number" min="0" step="1" value="300"></div>
-    <div class="fieldwrap"><label>Risk percent</label><input id="riskPct" type="number" min="0" max="100" step=".1" value="1"></div>
+   <div>
+    <label>RISK PER TRADE (%)</label>
+    <input id="risk" type="number" value="1" min="0.1" max="5" step=".1">
    </div>
-   <div class="levels">
-    <div class="level"><small>Risk amount</small><b id="riskCash">R3.00</b></div>
-    <div class="level"><small>Daily stop guide (2%)</small><b id="dailyStop">R6.00</b></div>
-    <div class="level"><small>Risk discipline</small><b id="riskState" class="good">ON</b></div>
+   <div>
+    <label>ENTRY PRICE</label>
+    <input id="entry" type="number" step="any" placeholder="Entry">
    </div>
-   <p class="notice">Position size depends on your broker's contract size, tick value, account currency and stop distance. This calculator does not guess lot size.</p>
-  </section>
-  <section class="panel">
-   <div class="panelhead"><h2>Scanner history</h2><button id="clearHistory">Clear</button></div>
-   <div id="history" class="history"><div class="muted">No analyses yet.</div></div>
-  </section>
-  <section class="panel">
-   <div class="panelhead"><h2>Connection settings</h2></div>
-   <div class="fieldwrap"><label>Main market Worker</label><input id="marketUrl" value="https://v7newcode.nyashank72.workers.dev"></div>
-   <div class="fieldwrap" style="margin-top:8px"><label>AI Vision Worker</label><input id="visionUrl" value="https://nk-sniper-vision.nyashank72.workers.dev"></div>
-   <p class="notice">These URLs are editable here. API secrets must remain stored as Cloudflare Worker secrets and must never be placed in this page.</p>
-   <button id="saveSettings" style="width:100%;margin-top:5px">Save connection settings</button>
-  </section>
- </aside>
-</div>
-<footer>NK SNIPER ENTRY ROBOT · AI-assisted chart review · No broker connection · No order execution</footer>
-</div>
+   <div>
+    <label>STOP LOSS PRICE</label>
+    <input id="stop" type="number" step="any" placeholder="Stop loss">
+   </div>
+  </div>
+  <div class="actions">
+   <button class="green" onclick="calculateRisk()">CALCULATE RISK</button>
+  </div>
+  <div class="grid" style="margin-top:12px">
+   <div class="metric">
+    <label>MAXIMUM RISK</label>
+    <strong id="riskMoney" class="gold">R3.00</strong>
+   </div>
+   <div class="metric">
+    <label>STOP DISTANCE</label>
+    <strong id="distance">—</strong>
+   </div>
+  </div>
+  <p class="muted">
+   Position size is not calculated here because contract size,
+   account currency conversion and broker specifications differ.
+   Verify lot size with your broker before trading.
+  </p>
+ </section>
+
+ <section class="panel">
+  <h2>SCAN HISTORY</h2>
+  <div id="history" class="muted">No scans recorded yet.</div>
+  <div class="actions">
+   <button class="secondary" onclick="clearHistory()">CLEAR HISTORY</button>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>ROBOT CONFIGURATION</h2>
+  <label>VISION WORKER URL</label>
+  <input id="workerURL" type="url"
+   value="https://nk-sniper-vision.nyashank72.workers.dev">
+  <p class="muted">
+   Your Cloudflare Worker must be deployed with its
+   OPENAI_API_KEY secret configured.
+  </p>
+  <button class="secondary" onclick="checkServer()">TEST CONNECTION</button>
+ </section>
+
+ <section class="panel">
+  <h2>TRADING DISCIPLINE</h2>
+  <div class="muted">
+   ✓ Wait for candle close confirmation.<br>
+   ✓ Confirm higher timeframe direction.<br>
+   ✓ Avoid entering directly into liquidity.<br>
+   ✓ Check news before trading.<br>
+   ✓ Keep risk controlled.<br>
+   ✓ No revenge trading.<br>
+   ✓ No automatic order execution.
+  </div>
+ </section>
+
+</main>
+
+<footer>
+ NK SNIPER ENTRY ROBOT V15 · ANALYSIS ONLY · SOUTH AFRICA
+</footer>
+
 <script>
-(() => {
- "use strict";
- const $ = id => document.getElementById(id);
- const defaultMarket = "https://v7newcode.nyashank72.workers.dev";
- const defaultVision = "https://nk-sniper-vision.nyashank72.workers.dev";
- let marketBase = localStorage.getItem("nk_market_url") || defaultMarket;
- let visionBase = localStorage.getItem("nk_vision_url") || defaultVision;
- $("marketUrl").value = marketBase; $("visionUrl").value = visionBase;
- let selectedImage = null, chart = null, candleSeries = null, historyItems = [];
- const setStatus = (which, state, label) => {
-  $(which+"Dot").className = "statusdot "+(state==="ok"?"ok":state==="err"?"err":"");
-  $(which+"Status").textContent = label;
- };
- function initChart(){
-  if(!window.LightweightCharts){$("chartStatus").textContent="Chart library did not load. Check internet connection.";return;}
-  chart = LightweightCharts.createChart($("chart"), {
-   width:$("chart").clientWidth,height:$("chart").clientHeight,
-   layout:{background:{color:"#080f1a"},textColor:"#9fb2c9"},
-   grid:{vertLines:{color:"#142236"},horzLines:{color:"#142236"}},
-   rightPriceScale:{borderColor:"#26364b"},
-   timeScale:{borderColor:"#26364b",timeVisible:true,secondsVisible:false},
-   crosshair:{mode:LightweightCharts.CrosshairMode.Normal}
+const $ = id => document.getElementById(id);
+
+let selectedImage = null;
+
+const fileInput = $("chartFile");
+
+fileInput.addEventListener("change", async () => {
+ const file = fileInput.files[0];
+ if (!file) return;
+
+ if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+  alert("Please select JPG, PNG or WEBP.");
+  fileInput.value = "";
+  return;
+ }
+
+ if (file.size > 15 * 1024 * 1024) {
+  alert("Please choose an image smaller than 15MB.");
+  fileInput.value = "";
+  return;
+ }
+
+ $("scanStatus").textContent = "Preparing chart image...";
+
+ try {
+  selectedImage = await prepareImage(file);
+  $("preview").src = selectedImage;
+  $("preview").style.display = "block";
+  $("scanStatus").textContent = "Chart ready for analysis.";
+ } catch (e) {
+  selectedImage = null;
+  $("scanStatus").textContent = "Could not load image.";
+  alert(e.message);
+ }
+});
+
+function prepareImage(file) {
+ return new Promise((resolve,reject) => {
+  const reader = new FileReader();
+
+  reader.onerror = () => reject(new Error("Image reading failed"));
+
+  reader.onload = () => {
+   const img = new Image();
+
+   img.onerror = () => reject(new Error("Invalid image"));
+
+   img.onload = () => {
+    const max = 1800;
+    const scale = Math.min(1,max / Math.max(img.width,img.height));
+    const canvas = document.createElement("canvas");
+
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+    resolve(canvas.toDataURL("image/jpeg",0.82));
+   };
+
+   img.src = reader.result;
+  };
+
+  reader.readAsDataURL(file);
+ });
+}
+
+async function analyse() {
+ if (!selectedImage) {
+  alert("Upload or photograph a chart first.");
+  return;
+ }
+
+ const btn = $("scanBtn");
+ btn.disabled = true;
+ btn.textContent = "ANALYSING...";
+ $("scanStatus").textContent = "AI is examining your chart...";
+ $("report").textContent = "Reading chart structure, liquidity and ICT zones...";
+
+ try {
+  const base = $("workerURL").value.trim().replace(/\/+$/,"");
+
+  const response = await fetch(base + "/api/analyze",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    image:selectedImage,
+    symbol:$("symbol").value,
+    timeframe:$("timeframe").value,
+    notes:$("notes").value
+   })
   });
-  candleSeries = chart.addCandlestickSeries({
-   upColor:"#27c994",downColor:"#ff647c",borderUpColor:"#27c994",borderDownColor:"#ff647c",
-   wickUpColor:"#27c994",wickDownColor:"#ff647c"
-  });
-  new ResizeObserver(()=>{if(chart)chart.applyOptions({width:$("chart").clientWidth,height:$("chart").clientHeight});}).observe($("chart"));
+
+  const data = await response.json();
+
+  if (!response.ok || !data.ok) {
+   throw new Error(data.details || data.error || "Analysis failed");
+  }
+
+  $("report").textContent = data.analysis;
+  $("scanStatus").textContent =
+   "Analysis complete · " + new Date().toLocaleTimeString();
+
+  updateChecklist(data.analysis);
+  saveHistory(data);
+
+ } catch(e) {
+  $("scanStatus").textContent = "Scanner error.";
+  $("report").textContent =
+   "ANALYSIS FAILED\n\n" + e.message +
+   "\n\nCheck that the Worker is deployed and OPENAI_API_KEY is configured.";
+ } finally {
+  btn.disabled = false;
+  btn.textContent = "ANALYSE CHART";
  }
- function unixTime(t){
-  if(typeof t==="number") return t>1e12?Math.floor(t/1000):Math.floor(t);
-  const n=Date.parse(t); return Math.floor(n/1000);
+}
+
+function updateChecklist(report) {
+ const text = report.toUpperCase();
+
+ function extract(keys) {
+  for (const key of keys) {
+   const re = new RegExp(
+    "(?:^|\\n)" + key + "\\s*:\\s*([^\\n]+)","i"
+   );
+   const match = report.match(re);
+   if (match) return match[1].trim();
+  }
+  return "Not identified";
  }
- function normaliseBars(payload){
-  let bars = payload?.bars || payload?.data?.bars || payload?.series?.[$("symbol").value]?.bars || [];
-  return bars.map(b=>({time:unixTime(b.time),open:Number(b.open),high:Number(b.high),low:Number(b.low),close:Number(b.close)}))
-   .filter(b=>Number.isFinite(b.time)&&[b.open,b.high,b.low,b.close].every(Number.isFinite))
-   .sort((a,b)=>a.time-b.time)
-   .filter((b,i,a)=>i===0||b.time!==a[i-1].time);
+
+ $("structure").textContent = extract(["STRUCTURE","MARKET DIRECTION"]);
+ $("liquidity").textContent = extract(["LIQUIDITY"]);
+ $("zones").textContent =
+  extract(["FAIR VALUE GAP"]) + " / " +
+  extract(["ORDER BLOCK"]);
+
+ const signal = extract(["SETUP STATUS"]);
+ $("signal").textContent = signal;
+ $("signal").className =
+  /BUY/.test(signal.toUpperCase()) ? "good" :
+  /SELL/.test(signal.toUpperCase()) ? "bad" : "gold";
+}
+
+function calculateRisk() {
+ const balance = Number($("balance").value);
+ const risk = Number($("risk").value);
+ const entry = Number($("entry").value);
+ const stop = Number($("stop").value);
+
+ if (!Number.isFinite(balance) || balance <= 0 ||
+     !Number.isFinite(risk) || risk <= 0 || risk > 5) {
+  alert("Enter a valid balance and risk percentage.");
+  return;
  }
- async function getJSON(url, options={}){
-  const res=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
-  const data=await res.json().catch(()=>({}));
-  if(!res.ok||data.ok===false) throw new Error(data.error||data.message||("HTTP "+res.status));
-  return data;
+
+ const amount = balance * risk / 100;
+ $("riskMoney").textContent =
+  amount.toLocaleString("en-ZA",{style:"currency",currency:"ZAR"});
+
+ if (Number.isFinite(entry) && Number.isFinite(stop) &&
+     entry > 0 && stop > 0) {
+  $("distance").textContent = Math.abs(entry-stop).toFixed(3);
+ } else {
+  $("distance").textContent = "Enter prices";
  }
- async function loadMarket(){
-  const symbol=$("symbol").value, tf=$("tf").value;
-  $("refreshBtn").disabled=true;$("chartStatus").textContent="Loading "+symbol+" "+tf+" candles…";
-  try{
-   const base=marketBase.replace(/\/+$/,"");
-   const [quote,ohlc]=await Promise.all([
-    getJSON(base+"/api/quote?symbol="+encodeURIComponent(symbol)),
-    getJSON(base+"/api/ohlc?symbol="+encodeURIComponent(symbol)+"&interval="+encodeURIComponent(tf))
-   ]);
-   const q=quote.quote||quote.data||quote;
-   const price=Number(q.mid??q.price??q.last??q.bid);
-   $("price").textContent=Number.isFinite(price)?price.toFixed(2):"—";
-   $("priceSource").textContent="Source: "+(q.source||q.provider||"market feed");
-   const bars=normaliseBars(ohlc);
-   if(!bars.length) throw new Error("No usable candle data returned for "+symbol+".");
-   candleSeries.setData(bars);chart.timeScale().fitContent();
-   const last=bars[bars.length-1], first=bars[Math.max(0,bars.length-12)];
-   const up=last.close>first.close;
-   $("bias").textContent=up?"BULLISH":"BEARISH";$("bias").className=up?"good":"bad";
-   $("chartStatus").textContent=bars.length+" candles loaded · "+symbol+" "+tf+" · latest close "+last.close;
-   setStatus("market","ok","Market feed connected");
-  }catch(e){
-   $("chartStatus").textContent="Market feed error: "+e.message;
-   setStatus("market","err","Market feed error");
-  }finally{$("refreshBtn").disabled=false;}
- }
- async function checkVision(){
-  try{
-   const d=await getJSON(visionBase.replace(/\/+$/,"")+"/health");
-   setStatus("vision","ok",d.service||"Vision online");
-  }catch(e){setStatus("vision","err","Vision unavailable");}
- }
- $("imageInput").addEventListener("change",e=>{
-  const f=e.target.files&&e.target.files[0]; selectedImage=null;
-  $("preview").style.display="none";$("analyzeBtn").disabled=true;
-  if(!f)return;
-  if(!["image/png","image/jpeg","image/webp"].includes(f.type)){alert("Choose a PNG, JPG or WEBP image.");e.target.value="";return;}
-  if(f.size>8*1024*1024){alert("Image is larger than 8 MB. Please choose a smaller screenshot.");e.target.value="";return;}
-  const reader=new FileReader();
-  reader.onload=()=>{selectedImage=reader.result;$("preview").src=selectedImage;$("preview").style.display="block";$("analyzeBtn").disabled=false;};
-  reader.readAsDataURL(f);
+}
+
+function saveHistory(data) {
+ let items = [];
+
+ try {
+  items = JSON.parse(localStorage.getItem("nkV15History") || "[]");
+ } catch(e) {}
+
+ items.unshift({
+  symbol:data.symbol,
+  timeframe:data.timeframe,
+  time:new Date().toLocaleString(),
+  analysis:data.analysis
  });
- $("clearBtn").addEventListener("click",()=>{$("imageInput").value="";selectedImage=null;$("preview").style.display="none";$("analyzeBtn").disabled=true;$("analysis").textContent="Upload a clear chart screenshot, then tap Analyse screenshot.";$("scanState").textContent="READY";});
- function extractDecision(text){
-  const s=String(text||"").toUpperCase();
-  if(/\b(SELL|SHORT)\b/.test(s)&&!/\b(NO SELL|AVOID SELL)\b/.test(s))return "SELL";
-  if(/\b(BUY|LONG)\b/.test(s)&&!/\b(NO BUY|AVOID BUY)\b/.test(s))return "BUY";
-  return "WAIT";
+
+ items = items.slice(0,10);
+ localStorage.setItem("nkV15History",JSON.stringify(items));
+ renderHistory();
+}
+
+function renderHistory() {
+ let items = [];
+
+ try {
+  items = JSON.parse(localStorage.getItem("nkV15History") || "[]");
+ } catch(e) {}
+
+ $("history").innerHTML = "";
+
+ if (!items.length) {
+  $("history").textContent = "No scans recorded yet.";
+  return;
  }
- function extractLevel(text, labels){
-  for(const label of labels){
-   const re=new RegExp(label+"\\s*[:=@-]?\\s*\\$?([0-9][0-9,]*(?:\\.[0-9]+)?)","i");
-   const m=String(text||"").match(re);if(m)return m[1];
-  }return "—";
- }
- function addHistory(decision, symbol, tf, summary){
-  historyItems.unshift({decision,symbol,tf,summary,time:new Date().toLocaleTimeString()});
-  historyItems=historyItems.slice(0,15);
-  $("history").innerHTML=historyItems.map(x=>`<div class="histitem"><span><b class="${x.decision==="BUY"?"good":x.decision==="SELL"?"bad":""}">${x.decision}</b> · ${x.symbol} ${x.tf}<br><span class="muted">${escapeHTML(x.summary)}</span></span><span class="muted">${x.time}</span></div>`).join("");
- }
- function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
- $("analyzeBtn").addEventListener("click",async()=>{
-  if(!selectedImage)return;
-  $("analyzeBtn").disabled=true;$("scanState").textContent="SCANNING";$("analysis").textContent="Sending screenshot securely to your Vision Worker…";
-  try{
-   const result=await getJSON(visionBase.replace(/\/+$/,"")+"/api/analyze",{
-    method:"POST",body:JSON.stringify({
-     image:selectedImage,
-     symbol:$("visionSymbol").value,
-     timeframe:$("visionTf").value,
-     question:"Analyse only what is visible in this chart. Assess market structure, trend, liquidity sweeps, BOS, CHOCH, fair value gaps, order blocks, support/resistance and risk. Return a cautious BUY, SELL or WAIT assessment. If the screenshot does not clearly support a setup, choose WAIT. Do not invent prices or levels. State uncertainty and explain invalidation. This is analysis only; never place trades."
-    })
-   });
-   const analysis=typeof result.analysis==="string"?result.analysis:JSON.stringify(result.analysis??result,null,2);
-   $("analysis").textContent=analysis;$("analysisTime").textContent="Received "+new Date().toLocaleTimeString();
-   const decision=extractDecision(analysis);
-   $("decision").textContent=decision;$("decision").className="decision "+decision.toLowerCase();
-   $("decisionReason").textContent="AI screenshot interpretation · verify on broker chart";
-   $("entry").textContent=extractLevel(analysis,["ENTRY","ENTRY ZONE","ENTRY PRICE"]);
-   $("sl").textContent=extractLevel(analysis,["STOP LOSS","SL","INVALIDATION"]);
-   $("tp").textContent=extractLevel(analysis,["TAKE PROFIT","TARGET","TP"]);
-   $("scanState").textContent="COMPLETE";setStatus("vision","ok","Vision analysis complete");
-   addHistory(decision,$("visionSymbol").value,$("visionTf").value,analysis.replace(/\s+/g," ").slice(0,95));
-  }catch(e){
-   $("analysis").textContent="Vision request failed: "+e.message+"\n\nCheck that the Worker is deployed, /api/analyze is available, and OPENAI_API_KEY is set as a Cloudflare secret.";
-   $("scanState").textContent="ERROR";setStatus("vision","err","Vision request failed");
-  }finally{$("analyzeBtn").disabled=!selectedImage;}
+
+ items.forEach(item => {
+  const div = document.createElement("div");
+  div.className = "history-item";
+
+  const heading = document.createElement("strong");
+  heading.textContent = item.symbol + " · " + item.timeframe;
+
+  const time = document.createElement("div");
+  time.textContent = item.time;
+
+  const content = document.createElement("div");
+  content.textContent = item.analysis.slice(0,220) + "...";
+
+  div.append(heading,time,content);
+  $("history").appendChild(div);
  });
- $("refreshBtn").addEventListener("click",loadMarket);
- $("symbol").addEventListener("change",loadMarket);$("tf").addEventListener("change",loadMarket);
- $("saveSettings").addEventListener("click",()=>{
-  const m=$("marketUrl").value.trim(),v=$("visionUrl").value.trim();
-  if(!/^https:\/\/.+/.test(m)||!/^https:\/\/.+/.test(v)){alert("Enter valid HTTPS Worker URLs.");return;}
-  marketBase=m;visionBase=v;localStorage.setItem("nk_market_url",m);localStorage.setItem("nk_vision_url",v);
-  checkVision();loadMarket();alert("Worker URLs saved on this device.");
- });
- $("clearHistory").addEventListener("click",()=>{historyItems=[];$("history").innerHTML='<div class="muted">No analyses yet.</div>';});
- function calcRisk(){
-  const b=Math.max(0,Number($("balance").value)||0),p=Math.max(0,Math.min(100,Number($("riskPct").value)||0));
-  $("riskCash").textContent="R"+(b*p/100).toFixed(2);$("dailyStop").textContent="R"+(b*.02).toFixed(2);
-  $("riskState").textContent=p<=1?"ON":"HIGH";$("riskState").className=p<=1?"good":"bad";
+}
+
+function clearHistory() {
+ if (!confirm("Delete all saved scan history?")) return;
+ localStorage.removeItem("nkV15History");
+ renderHistory();
+}
+
+function clearScanner() {
+ selectedImage = null;
+ fileInput.value = "";
+ $("preview").removeAttribute("src");
+ $("preview").style.display = "none";
+ $("notes").value = "";
+ $("report").textContent = "Waiting for your chart screenshot...";
+ $("scanStatus").textContent = "Scanner ready.";
+}
+
+async function copyReport() {
+ try {
+  await navigator.clipboard.writeText($("report").textContent);
+  alert("Report copied.");
+ } catch(e) {
+  alert("Copy unavailable. Select the report text manually.");
  }
- $("balance").addEventListener("input",calcRisk);$("riskPct").addEventListener("input",calcRisk);
- initChart();calcRisk();checkVision();loadMarket();
-})();
+}
+
+async function checkServer() {
+ $("connection").textContent = "● TESTING...";
+
+ try {
+  const base = $("workerURL").value.trim().replace(/\/+$/,"");
+  const response = await fetch(base + "/health");
+  const data = await response.json();
+
+  if (!response.ok || !data.ok) throw new Error("Server unavailable");
+
+  $("connection").textContent =
+   "● VISION ONLINE · " + data.version;
+  $("connection").style.color = "var(--green)";
+
+ } catch(e) {
+  $("connection").textContent = "● SERVER CONNECTION FAILED";
+  $("connection").style.color = "var(--red)";
+ }
+}
+
+calculateRisk();
+renderHistory();
+checkServer();
 </script>
 </body>
 </html>
