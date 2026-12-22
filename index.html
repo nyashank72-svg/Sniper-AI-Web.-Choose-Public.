@@ -22,6 +22,7 @@
 <div class="footer">NK SNIPER V9 • ANALYSIS MODE • BROKER DISCONNECTED</div>
 </main>
 
+
 <script>
 /*
  NK SNIPER V9 — RULE-BASED SIGNAL ENGINE
@@ -148,6 +149,53 @@
     return direction==="BUY" ? bullEngulf||bullPin : bearEngulf||bearPin;
   }
 
+
+  // Detect a confirmed structure break followed by a retest of the broken level.
+  // Only closed candles are passed into this function.
+  function detectBreakRetest(bars, direction, atrValue) {
+    if (bars.length < 25) return null;
+    const tol = Math.max((atrValue || 0) * 0.18, num(bars.at(-1).close) * 0.00008);
+    const start = Math.max(5, bars.length - 32);
+    const end = bars.length - 2; // leave latest candle for retest confirmation
+    for (let i = end; i >= start; i--) {
+      const prior = bars.slice(Math.max(0, i - 24), i);
+      const levels = swings(prior, 2, 2);
+      const level = direction === "SELL"
+        ? levels.lows.at(-1)?.price
+        : levels.highs.at(-1)?.price;
+      if (!Number.isFinite(level)) continue;
+      const before = bars[i - 1], br = bars[i];
+      const broke = direction === "SELL"
+        ? num(before.close) >= level && num(br.close) < level - tol * 0.15
+        : num(before.close) <= level && num(br.close) > level + tol * 0.15;
+      if (!broke) continue;
+
+      const breakBody = Math.abs(num(br.close) - num(br.open));
+      const breakRange = Math.max(num(br.high) - num(br.low), 1e-9);
+      if (breakBody / breakRange < 0.50) continue;
+
+      // A retest must happen after the break and near the broken level.
+      const later = bars.slice(i + 1);
+      if (later.length < 1) continue;
+      const retest = later.at(-1);
+      const touched = direction === "SELL"
+        ? num(retest.high) >= level - tol && num(retest.high) <= level + tol * 2.5
+        : num(retest.low) <= level + tol && num(retest.low) >= level - tol * 2.5;
+      const rejected = direction === "SELL"
+        ? num(retest.close) < level && num(retest.close) < num(retest.open)
+        : num(retest.close) > level && num(retest.close) > num(retest.open);
+      if (touched && rejected) {
+        return {
+          type: direction === "SELL" ? "BROKEN SUPPORT RETEST" : "BROKEN RESISTANCE RETEST",
+          level, low: level - tol, high: level + tol,
+          breakIndex: i, retestIndex: bars.length - 1,
+          confirmed: true
+        };
+      }
+    }
+    return null;
+  }
+
   function analyze({h4,m15,m5,rr=2}) {
     const H4=validBars(h4).slice(0,-1);
     const M15=validBars(m15).slice(0,-1);
@@ -168,8 +216,10 @@
     const bos=direction==="BUY"?st.bullBOS:direction==="SELL"?st.bearBOS:false;
     const choch=direction==="BUY"?st.bullCHOCH:direction==="SELL"?st.bearCHOCH:false;
     const zones=direction?imbalanceAndOrderBlock(M5,direction):[];
-    const zone=zones.at(-1);
-    const inZone=!!zone && price>=zone.low-a*0.15 && price<=zone.high+a*0.15;
+    const breakRetest=direction?detectBreakRetest(M5,direction,a):null;
+    if(breakRetest) zones.push(breakRetest);
+    const zone=breakRetest || zones.at(-1);
+    const inZone=!!zone && price>=zone.low-a*0.20 && price<=zone.high+a*0.20;
     const candle=!!direction && candleConfirm(M5,direction);
     const last=M5.at(-1), body=Math.abs(num(last.close)-num(last.open));
     const displacement=!!a && body>=a*0.65 &&
@@ -188,11 +238,11 @@
     // Require HTF agreement, a structural break, a location and candle confirmation.
     const aligned=direction &&
       m15Trend.includes(direction==="BUY"?"BULLISH":"BEARISH") &&
-      (bos||choch) && inZone && candle;
+      (bos||choch||!!breakRetest) && inZone && candle;
     if(!aligned) return {
       signal:"WAIT",status:"NO_CONFIRMED_SETUP",score,maxScore:9,
       h4Trend,m15Trend,structure:st,zones,reasons:reasons.concat([
-        !bos&&!choch?"No confirmed BOS/CHOCH":"",
+        !bos&&!choch&&!breakRetest?"No confirmed BOS/CHOCH or break-and-retest":"",
         !inZone?"Price is not retesting a detected OB/FVG zone":"",
         !candle?"No bullish/bearish rejection candle":""
       ].filter(Boolean)),
@@ -210,8 +260,8 @@
     const target=direction==="BUY"?entry+risk*multiple:entry-risk*multiple;
     return {
       signal:direction,status:"CONFIRMED_RULE_BASED_SETUP",score,maxScore:9,
-      h4Trend,m15Trend,structure:st,zones,activeZone:zone,
-      confirmations:{bos,choch,inZone,displacement,candle},
+      h4Trend,m15Trend,structure:st,zones,activeZone:zone,breakRetest,
+      confirmations:{bos,choch,breakRetest:!!breakRetest,inZone,displacement,candle},
       entry,stopLoss:stop,takeProfit:target,riskDistance:risk,
       rewardRisk:multiple,lastClosedPrice:price,
       note:"Analysis only. Verify spread, news, session and broker symbol pricing before any trade."
@@ -223,80 +273,50 @@
 
 const $=id=>document.getElementById(id);
 let market='XAUUSD',tf='5m',frequency=60,timer=null,autoOn=false;
-function choose(group,attr,cb){
-  document.querySelectorAll(`#${group} .chip`).forEach(b=>b.addEventListener('click',()=>{
-    document.querySelectorAll(`#${group} .chip`).forEach(x=>x.classList.remove('active'));
-    b.classList.add('active'); cb(b.dataset[attr]);
-  }));
-}
+function choose(group,attr,cb){document.querySelectorAll(`#${group} .chip`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`#${group} .chip`).forEach(x=>x.classList.remove('active'));b.classList.add('active');cb(b.dataset[attr]);}));}
 choose('markets','market',v=>{market=v;$('marketLabel').textContent=`${market} • ${tf}`;});
 choose('timeframes','tf',v=>{tf=v;$('marketLabel').textContent=`${market} • ${tf}`;});
 choose('frequency','sec',v=>frequency=Number(v));
 function fmt(n){return Number.isFinite(Number(n))?Number(n).toFixed(2):'—';}
 function render(result){
-  const side=result.signal||'WAIT';
-  $('signal').textContent=side;
-  $('signal').className='signal '+(side==='BUY'?'buy':side==='SELL'?'sell':'wait');
-  $('entry').textContent=fmt(result.entry);
-  $('sl').textContent=fmt(result.stopLoss);
-  $('tp').textContent=fmt(result.takeProfit);
-  $('signalStatus').textContent=result.status||'Waiting';
-  const checks=result.confirmations||{};
-  $('strategyList').innerHTML=[
-    `– H4 direction: <b>${result.h4Trend||'—'}</b>`,
-    `– M15 confirmation: <b>${result.m15Trend||'—'}</b>`,
-    `– BOS / CHOCH: <b>${checks.bos||checks.choch?'✓':'○'}</b>`,
-    `– OB / FVG zone: <b>${result.activeZone?.type||'not confirmed'}</b>`,
-    `– Candle confirmation: <b>${checks.candle?'✓':'○'}</b>`
-  ].join('<br>');
-  $('released').textContent=new Date().toLocaleTimeString();
-  const mins=Number($('expiry').value||30);
-  $('expires').textContent=new Date(Date.now()+mins*60000).toLocaleTimeString();
-  $('disclaimer').textContent=result.note||result.reasons?.join(' • ')||
-    'Rule-based analysis only. No broker connection or orders are enabled.';
+ const side=result.signal||'WAIT'; $('signal').textContent=side;
+ $('signal').className='signal '+(side==='BUY'?'buy':side==='SELL'?'sell':'wait');
+ $('entry').textContent=fmt(result.entry); $('sl').textContent=fmt(result.stopLoss); $('tp').textContent=fmt(result.takeProfit);
+ $('signalStatus').textContent=result.status||'Waiting';
+ const c=result.confirmations||{};
+ $('strategyList').innerHTML=[
+  `– H4 direction: <b>${result.h4Trend||'—'}</b>`,
+  `– M15 confirmation: <b>${result.m15Trend||'—'}</b>`,
+  `– BOS / CHOCH: <b>${c.bos||c.choch?'✓':'○'}</b>`,
+  `– Support/resistance retest: <b>${c.breakRetest?'✓':'○'}</b>`,
+  `– OB / FVG: <b>${result.activeZone?.type||'not confirmed'}</b>`,
+  `– Rejection candle: <b>${c.candle?'✓':'○'}</b>`
+ ].join('<br>');
+ $('released').textContent=new Date().toLocaleTimeString();
+ $('expires').textContent=new Date(Date.now()+Number($('expiry').value||30)*60000).toLocaleTimeString();
+ $('disclaimer').textContent=result.note||result.reasons?.join(' • ')||'Rule-based analysis only. No broker connection or orders are enabled.';
 }
 async function fetchBars(base,symbol,interval){
-  const url=`${base}/api/ohlc?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=120`;
-  const response=await fetch(url,{cache:'no-store'});
-  const data=await response.json();
-  if(!response.ok||!data.ok) throw new Error(data.error||`Worker returned ${response.status}`);
-  if(!Array.isArray(data.bars)) throw new Error(`No candle array for ${interval}`);
-  return data.bars;
+ const r=await fetch(`${base}/api/ohlc?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=120`,{cache:'no-store'});
+ const d=await r.json(); if(!r.ok||!d.ok) throw new Error(d.error||`Worker returned ${r.status}`);
+ if(!Array.isArray(d.bars)) throw new Error(`No candle array for ${interval}`); return d.bars;
 }
 async function scan(){
-  const base=$('api').value.trim().replace(/\/+$/,'');
-  if(!base){$('connection').textContent='● API NOT CONNECTED';$('hint').textContent='Paste your deployed Cloudflare Worker URL in Settings first.';$('signalStatus').textContent='No market data';return;}
-  $('scan').disabled=true;$('connection').textContent='● SCANNING';$('hint').textContent='Loading closed H4, M15 and M5 candles…';
-  try{
-    const [h4,m15,m5]=await Promise.all([
-      fetchBars(base,market,'4h'),
-      fetchBars(base,market,'15m'),
-      fetchBars(base,market,'5m')
-    ]);
-    const result=window.NKSniperEngine.analyze({h4,m15,m5,rr:Number($('rr').value||2)});
-    render(result);
-    $('connection').textContent='● API CONNECTED';
-    $('hint').textContent=`${market} • H4 / M15 / M5 • Twelve Data/Worker candles • closed candles only`;
-    $('lastChecked').textContent='CHECKED '+new Date().toLocaleTimeString();
-  }catch(err){
-    $('connection').textContent='● CONNECTION / DATA ERROR';
-    $('hint').textContent=err.message;
-    $('signal').textContent='WAIT';$('signal').className='signal wait';
-    $('signalStatus').textContent='Scan failed — no signal';
-    $('entry').textContent=$('sl').textContent=$('tp').textContent='—';
-  }finally{$('scan').disabled=false;}
+ const base=$('api').value.trim().replace(/\/+$/,'');
+ if(!base){$('connection').textContent='● API NOT CONNECTED';$('hint').textContent='Paste your deployed Cloudflare Worker URL in Settings first.';$('signalStatus').textContent='No market data';return;}
+ $('scan').disabled=true;$('connection').textContent='● SCANNING';$('hint').textContent='Loading closed H4, M15 and M5 candles…';
+ try{
+  const [h4,m15,m5]=await Promise.all([fetchBars(base,market,'4h'),fetchBars(base,market,'15m'),fetchBars(base,market,'5m')]);
+  const result=window.NKSniperEngine.analyze({h4,m15,m5,rr:Number($('rr').value||2)}); render(result);
+  $('connection').textContent='● API CONNECTED';$('hint').textContent=`${market} • H4 / M15 / M5 • closed candles only`;
+  $('lastChecked').textContent='CHECKED '+new Date().toLocaleTimeString();
+ }catch(e){$('connection').textContent='● CONNECTION / DATA ERROR';$('hint').textContent=e.message;$('signal').textContent='WAIT';$('signal').className='signal wait';$('signalStatus').textContent='Scan failed — no signal';$('entry').textContent=$('sl').textContent=$('tp').textContent='—';}
+ finally{$('scan').disabled=false;}
 }
 $('scan').addEventListener('click',scan);
-$('auto').addEventListener('click',()=>{
-  autoOn=!autoOn;
-  if(autoOn){scan();timer=setInterval(scan,frequency*1000);$('auto').textContent='STOP AUTO SCAN';}
-  else{clearInterval(timer);timer=null;$('auto').textContent='START AUTO SCAN';}
-});
-document.querySelectorAll('#frequency .chip').forEach(b=>b.addEventListener('click',()=>{
-  if(autoOn){clearInterval(timer);timer=setInterval(scan,frequency*1000);}
-}));
-$('save').addEventListener('click',()=>{
-  $('hint').textContent='Settings applied to this session. Press SCAN NOW to test.';
-});
+$('auto').addEventListener('click',()=>{autoOn=!autoOn;if(autoOn){scan();timer=setInterval(scan,frequency*1000);$('auto').textContent='STOP AUTO SCAN';}else{clearInterval(timer);timer=null;$('auto').textContent='START AUTO SCAN';}});
+document.querySelectorAll('#frequency .chip').forEach(b=>b.addEventListener('click',()=>{if(autoOn){clearInterval(timer);timer=setInterval(scan,frequency*1000);}}));
+$('save').addEventListener('click',()=>{$('hint').textContent='Settings applied. Press SCAN NOW to test.';});
 </script>
+
 </body></html>
